@@ -44,7 +44,7 @@ The pause menu is a side panel over a blurred frame of the game, and Load Game s
   <img src="docs/images/settings-controls.jpg" alt="The Controls tab: a keyboard and a mouse with the keys in use marked by color" width="49%">
 </p>
 
-Everything is in the game's five languages: English, French, German, Italian and Spanish.
+Everything is in the game's five languages, English, French, German, Italian and Spanish, and also in Ukrainian and Russian.
 
 Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in the next version: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 

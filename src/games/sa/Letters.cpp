@@ -81,8 +81,20 @@ namespace parallax::sa::localization
             }
         }
 
+        // What the translation left in English: "Pay 'n' Spray". Such a text has no letter of the translation's own,
+        // and one that looks like no Cyrillic letter.
+        bool IsEnglish(std::string_view text)
+        {
+            return std::ranges::none_of(text, IsExtra) &&
+                   std::ranges::any_of(text, [](char letter) { return IsLatin(letter) && !kLatin.contains(letter); });
+        }
+
         std::string DecodeSanLtd(std::string_view text)
         {
+            if (IsEnglish(text))
+            {
+                return std::string(text);
+            }
             const auto inWord = [](char letter) { return IsLatin(letter) || IsExtra(letter); };
             std::string result;
             result.reserve(text.size() * 2);

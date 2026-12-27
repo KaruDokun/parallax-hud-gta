@@ -36,15 +36,21 @@ namespace parallax::sa
 
         // From the top of the column to its bottom.
         constexpr std::array kHeadings{
-            Heading{Section::Personal, map_icons::kArrow, {"PERSONAL", "PERSONNEL", "PERSÖNLICH", "PERSONALE", "PERSONAL"}},
-            Heading{Section::Missions, map_icons::kBook, {"MISSIONS", "MISSIONS", "MISSIONEN", "MISSIONI", "MISIONES"}},
-            Heading{Section::Activities, 54, {"ACTIVITIES", "ACTIVITÉS", "AKTIVITÄTEN", "ATTIVITÀ", "ACTIVIDADES"}},
-            Heading{Section::Vehicles, map_icons::kCar, {"VEHICLES", "VÉHICULES", "FAHRZEUGE", "VEICOLI", "VEHÍCULOS"}},
+            Heading{Section::Personal, map_icons::kArrow, {"PERSONAL", "PERSONNEL", "PERSÖNLICH", "PERSONALE", "PERSONAL",
+                                                           "ОСОБИСТЕ", "ЛИЧНОЕ"}},
+            Heading{Section::Missions, map_icons::kBook, {"MISSIONS", "MISSIONS", "MISSIONEN", "MISSIONI", "MISIONES",
+                                                          "МІСІЇ", "МИССИИ"}},
+            Heading{Section::Activities, 54, {"ACTIVITIES", "ACTIVITÉS", "AKTIVITÄTEN", "ATTIVITÀ", "ACTIVIDADES",
+                                              "РОЗВАГИ", "РАЗВЛЕЧЕНИЯ"}},
+            Heading{Section::Vehicles, map_icons::kCar, {"VEHICLES", "VÉHICULES", "FAHRZEUGE", "VEICOLI", "VEHÍCULOS",
+                                                         "ТРАНСПОРТ", "ТРАНСПОРТ"}},
             Heading{Section::AmmuNation, 6, localization::Same("AMMU-NATION")},
-            Heading{Section::Style, 45, {"STYLE", "STYLE", "STIL", "STILE", "ESTILO"}},
+            Heading{Section::Style, 45, {"STYLE", "STYLE", "STIL", "STILE", "ESTILO", "СТИЛЬ", "СТИЛЬ"}},
             Heading{Section::Food, 50,
-                    {"FOOD & DRINK", "MANGER ET BOIRE", "ESSEN & TRINKEN", "CIBO E BEVANDE", "COMIDA Y BEBIDA"}},
-            Heading{Section::Services, 22, {"SERVICES", "SERVICES", "DIENSTE", "SERVIZI", "SERVICIOS"}},
+                    {"FOOD & DRINK", "MANGER ET BOIRE", "ESSEN & TRINKEN", "CIBO E BEVANDE", "COMIDA Y BEBIDA",
+                     "ЇЖА ТА НАПОЇ", "ЕДА И НАПИТКИ"}},
+            Heading{Section::Services, 22, {"SERVICES", "SERVICES", "DIENSTE", "SERVIZI", "SERVICIOS", "ПОСЛУГИ",
+                                            "УСЛУГИ"}},
         };
         static_assert(kHeadings.size() == static_cast<std::size_t>(Section::Count));
 

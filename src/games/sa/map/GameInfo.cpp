@@ -5,7 +5,6 @@
 #include <CLocalisation.h>
 #include <CMenuManager.h>
 #include <CRadar.h>
-#include <CText.h>
 #include <CTheScripts.h>
 #include <CWorld.h>
 #include <common.h>
@@ -69,24 +68,29 @@ namespace parallax::sa::game_info
 
     std::string WaypointName()
     {
-        return localization::FromGame(TheText.Get("LG_49")); // from the legend of the stock map
+        return localization::GameName("LG_49"); // from the legend of the stock map
     }
 
     std::string Distance(float meters)
     {
+        static constexpr localization::Text kFeet{localization::Same("ft", "фт", "фт")};
+        static constexpr localization::Text kMiles{localization::Same("mi", "миль", "миль")};
+        static constexpr localization::Text kMeters{localization::Same("m", "м", "м")};
+        static constexpr localization::Text kKilometers{localization::Same("km", "км", "км")};
         if (!CLocalisation::Metric())
         {
             constexpr float kFeetInMeter = 3.28084f;
             constexpr float kMetersInMile = 1609.344f;
             const float feet = meters * kFeetInMeter;
-            return feet < 1000.0f ? std::format("{:.0f} ft", feet) : std::format("{:.2f} mi", meters / kMetersInMile);
+            return feet < 1000.0f ? std::format("{:.0f} {}", feet, Tr(kFeet))
+                                   : std::format("{:.2f} {}", meters / kMetersInMile, Tr(kMiles));
         }
         if (meters < 1000.0f)
         {
-            return std::format("{:.0f} m", meters);
+            return std::format("{:.0f} {}", meters, Tr(kMeters));
         }
-        // Every other language of the game writes a comma in its numbers.
-        std::string kilometers = std::format("{:.2f} km", meters / 1000.0f);
+        // Every language but English writes a comma in its numbers.
+        std::string kilometers = std::format("{:.2f} {}", meters / 1000.0f, Tr(kKilometers));
         if (localization::Current() != localization::Language::English)
         {
             std::ranges::replace(kilometers, '.', ',');

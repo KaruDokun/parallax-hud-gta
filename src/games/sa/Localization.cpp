@@ -7,41 +7,46 @@
 #include <format>
 
 #include "core/Log.h"
+#include "games/sa/ModSettings.h"
+#include "games/sa/Translations.h"
 
 namespace parallax::sa::localization
 {
     namespace
     {
         // The game has one letter table for all its texts, but the player can change the language, and a translation
-        // may replace only one of them. So the letters are recognized anew each time: it is one search in a table.
+        // may replace only one of them. So the name of Los Santos is looked up every time, and read anew when it is
+        // another one than before.
         Letters LoadedLetters()
         {
+            static std::string known;
+            static Letters letters = Letters::Game;
             const std::string_view losSantos = TheText.Get("LA");
-            const Letters letters = RecognizeLetters(losSantos);
-            static Letters known = Letters::Game;
-            if (letters != known)
+            if (losSantos == known)
             {
-                known = letters;
-                if (letters == Letters::SanLtd)
+                return letters;
+            }
+            known = losSantos;
+            letters = RecognizeLetters(losSantos);
+            if (letters == Letters::SanLtd)
+            {
+                log::Info("The game's texts are in Russian, in the letters of SanLtd Team");
+            }
+            else if (letters == Letters::Unknown)
+            {
+                std::string bytes;
+                for (const char letter : losSantos)
                 {
-                    log::Info("The game's texts are in Russian, in the letters of SanLtd Team");
+                    bytes += std::format(" {:02X}", static_cast<unsigned char>(letter));
                 }
-                else if (letters == Letters::Unknown)
-                {
-                    std::string bytes;
-                    for (const char letter : losSantos)
-                    {
-                        bytes += std::format(" {:02X}", static_cast<unsigned char>(letter));
-                    }
-                    log::Warning("The game's texts are in a translation that the mod doesn't know, so names on the map "
-                                 "can look wrong. Los Santos is:{}", bytes);
-                }
+                log::Warning("The game's texts are in a translation that the mod doesn't know, so names on the map "
+                             "can look wrong. Los Santos is:{}", bytes);
             }
             return letters;
         }
     }
 
-    Language Current()
+    Language OfGame()
     {
         const int language = FrontEndMenuManager.m_nPrefsLanguage;
         if (language < static_cast<int>(Language::English) || language > static_cast<int>(Language::Spanish))
@@ -51,31 +56,68 @@ namespace parallax::sa::localization
         return static_cast<Language>(language);
     }
 
+    bool GameIsRussian()
+    {
+        return LoadedLetters() == Letters::SanLtd;
+    }
+
+    Language Current()
+    {
+        switch (mod_settings::MenuLanguage())
+        {
+        case mod_settings::Menus::English:
+            return Language::English;
+        case mod_settings::Menus::Ukrainian:
+            return Language::Ukrainian;
+        case mod_settings::Menus::Russian:
+            return Language::Russian;
+        case mod_settings::Menus::LikeGame:
+            break;
+        }
+        return GameIsRussian() ? Language::Russian : OfGame();
+    }
+
     std::string_view Tr(const Text& text)
     {
-        std::string_view translated;
         switch (Current())
         {
         case Language::English:
             break;
         case Language::French:
-            translated = text.french;
-            break;
+            return text.french;
         case Language::German:
-            translated = text.german;
-            break;
+            return text.german;
         case Language::Italian:
-            translated = text.italian;
-            break;
+            return text.italian;
         case Language::Spanish:
-            translated = text.spanish;
-            break;
+            return text.spanish;
+        case Language::Ukrainian:
+            return text.ukrainian;
+        case Language::Russian:
+            return text.russian;
         }
-        return translated.empty() ? text.english : translated;
+        return text.english;
     }
 
     std::string FromGame(std::string_view text)
     {
         return Decode(text, LoadedLetters());
+    }
+
+    std::string GameName(const std::string& key)
+    {
+        const Language language = Current();
+        // A translated game knows better what it calls its places.
+        if (!(language == Language::Russian && GameIsRussian()))
+        {
+            if (const translations::Translation* translation = translations::For(language))
+            {
+                if (const auto name = translation->names.find(key); name != translation->names.end())
+                {
+                    return name->second;
+                }
+            }
+        }
+        return FromGame(TheText.Get(key.c_str()));
     }
 }

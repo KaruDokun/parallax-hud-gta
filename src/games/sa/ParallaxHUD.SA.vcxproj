@@ -212,6 +212,7 @@
     <ClCompile Include="SettingsScreen.cpp" />
     <ClCompile Include="StartScreen.cpp" />
     <ClCompile Include="StartupLoad.cpp" />
+    <ClCompile Include="Translations.cpp" />
     <ClCompile Include="VideoSettings.cpp" />
     <ClCompile Include="Widgets.cpp" />
   </ItemGroup>
@@ -283,6 +284,7 @@
     <ClInclude Include="SettingsScreen.h" />
     <ClInclude Include="StartScreen.h" />
     <ClInclude Include="StartupLoad.h" />
+    <ClInclude Include="Translations.h" />
     <ClInclude Include="VideoSettings.h" />
     <ClInclude Include="Widgets.h" />
   </ItemGroup>

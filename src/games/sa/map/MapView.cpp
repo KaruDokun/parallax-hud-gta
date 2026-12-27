@@ -81,7 +81,7 @@ namespace parallax::sa::map_screen
 
         void DrawBar(Painter& painter, const View& view)
         {
-            static constexpr Text kTitle{"MAP", "CARTE", "KARTE", "MAPPA", "MAPA"};
+            static constexpr Text kTitle{"MAP", "CARTE", "KARTE", "MAPPA", "MAPA", "КАРТА", "КАРТА"};
 
             const float opacity = 1.0f - view.indexOpened;
             const float width = painter.GetCanvas().Width();

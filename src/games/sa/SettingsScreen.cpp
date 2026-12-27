@@ -220,7 +220,8 @@ namespace parallax::sa::settings_screen
 
         void DrawHeader(Painter& painter, float opacity)
         {
-            static constexpr Text kSettings{"SETTINGS", "PARAMÈTRES", "EINSTELLUNGEN", "IMPOSTAZIONI", "AJUSTES"};
+            static constexpr Text kSettings{"SETTINGS", "PARAMÈTRES", "EINSTELLUNGEN", "IMPOSTAZIONI", "AJUSTES",
+                                            "НАЛАШТУВАННЯ", "НАСТРОЙКИ"};
             painter.DrawString({kMargin, kHeaderTop}, Tr(kSettings),
                                {fonts::Heading(), kHeaderSize, kWhite.Faded(opacity), 0.02f});
         }
@@ -389,19 +390,25 @@ namespace parallax::sa::settings_screen
         std::span<const Prompt> CurrentPrompts()
         {
             static constexpr Text kRestoreAll{"RESTORE ALL", "TOUT RÉINITIALISER", "ALLES ZURÜCKSETZEN",
-                                              "RIPRISTINA TUTTO", "RESTABLECER TODO"};
+                                              "RIPRISTINA TUTTO", "RESTABLECER TODO", "СКИНУТИ ВСЕ", "СБРОСИТЬ ВСЁ"};
             static constexpr Text kRestoreDefaults{"RESTORE DEFAULTS", "VALEURS PAR DÉFAUT", "STANDARDWERTE",
-                                                   "VALORI PREDEFINITI", "VALORES PREDETERMINADOS"};
-            static constexpr Text kApply{"APPLY", "APPLIQUER", "ÜBERNEHMEN", "APPLICA", "APLICAR"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS"};
+                                                   "VALORI PREDEFINITI", "VALORES PREDETERMINADOS",
+                                                   "СКИНУТИ ВКЛАДКУ", "СБРОСИТЬ ВКЛАДКУ"};
+            static constexpr Text kApply{"APPLY", "APPLIQUER", "ÜBERNEHMEN", "APPLICA", "APLICAR", "ЗАСТОСУВАТИ",
+                                         "ПРИМЕНИТЬ"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
             static constexpr Text kRestoreTabQuestion{
                 "RESTORE THIS TAB'S DEFAULTS?", "RÉINITIALISER CET ONGLET\u00A0?", "DIESEN TAB ZURÜCKSETZEN?",
-                "RIPRISTINARE QUESTA SCHEDA?", "¿RESTABLECER ESTA PESTAÑA?"};
+                "RIPRISTINARE QUESTA SCHEDA?", "¿RESTABLECER ESTA PESTAÑA?",
+                "СКИНУТИ НАЛАШТУВАННЯ ЦІЄЇ ВКЛАДКИ?",
+                "СБРОСИТЬ НАСТРОЙКИ ЭТОЙ ВКЛАДКИ?"};
             static constexpr Text kRestoreAllQuestion{
                 "RESTORE ALL SETTINGS?", "RÉINITIALISER TOUS LES PARAMÈTRES\u00A0?", "ALLE EINSTELLUNGEN ZURÜCKSETZEN?",
-                "RIPRISTINARE TUTTE LE IMPOSTAZIONI?", "¿RESTABLECER TODOS LOS AJUSTES?"};
-            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ"};
-            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO"};
+                "RIPRISTINARE TUTTE LE IMPOSTAZIONI?", "¿RESTABLECER TODOS LOS AJUSTES?",
+                "СКИНУТИ ВСІ НАЛАШТУВАННЯ?",
+                "СБРОСИТЬ ВСЕ НАСТРОЙКИ?"};
+            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
+            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
 
             static constexpr std::array<Prompt, 3> kNormal{{
                 {kRestoreAll, "R"},

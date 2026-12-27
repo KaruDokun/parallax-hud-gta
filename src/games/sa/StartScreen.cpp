@@ -105,21 +105,23 @@ namespace parallax::sa::start_screen
         // The prompts of the current screen.
         std::span<const Prompt> CurrentPrompts()
         {
-            static constexpr Text kStory{"STORY", "HISTOIRE", "STORY", "STORIA", "HISTORIA"};
-            static constexpr Text kSettings{"SETTINGS", "PARAMÈTRES", "EINSTELLUNGEN", "IMPOSTAZIONI", "AJUSTES"};
+            static constexpr Text kStory{"STORY", "HISTOIRE", "STORY", "STORIA", "HISTORIA", "СЮЖЕТ", "СЮЖЕТ"};
+            static constexpr Text kSettings{"SETTINGS", "PARAMÈTRES", "EINSTELLUNGEN", "IMPOSTAZIONI", "AJUSTES",
+                                            "НАЛАШТУВАННЯ", "НАСТРОЙКИ"};
             static constexpr Text kQuitGame{"QUIT GAME", "QUITTER LE JEU", "SPIEL BEENDEN", "ESCI DAL GIOCO",
-                                            "SALIR DEL JUEGO"};
-            static constexpr Text kContinue{"CONTINUE", "CONTINUER", "FORTSETZEN", "CONTINUA", "CONTINUAR"};
+                                            "SALIR DEL JUEGO", "ВИЙТИ З ГРИ", "ВЫЙТИ ИЗ ИГРЫ"};
+            static constexpr Text kContinue{"CONTINUE", "CONTINUER", "FORTSETZEN", "CONTINUA", "CONTINUAR",
+                                            "ПРОДОВЖИТИ", "ПРОДОЛЖИТЬ"};
             static constexpr Text kLoadGame{"LOAD GAME", "CHARGER UNE PARTIE", "SPIEL LADEN", "CARICA PARTITA",
-                                            "CARGAR PARTIDA"};
+                                            "CARGAR PARTIDA", "ЗАВАНТАЖИТИ ГРУ", "ЗАГРУЗИТЬ ИГРУ"};
             static constexpr Text kNewGame{"NEW GAME", "NOUVELLE PARTIE", "NEUES SPIEL", "NUOVA PARTITA",
-                                           "NUEVA PARTIDA"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS"};
+                                           "NUEVA PARTIDA", "НОВА ГРА", "НОВАЯ ИГРА"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
             static constexpr Text kQuitQuestion{"QUIT TO DESKTOP?", "QUITTER VERS LE BUREAU\u00A0?",
                                                 "ZUM DESKTOP BEENDEN?", "USCIRE AL DESKTOP?",
-                                                "¿SALIR AL ESCRITORIO?"};
-            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ"};
-            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO"};
+                                                "¿SALIR AL ESCRITORIO?", "ВИЙТИ З ГРИ?", "ВЫЙТИ ИЗ ИГРЫ?"};
+            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
+            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
 
             static constexpr std::array<Prompt, 3> kMain{{
                 {kSettings, "Z"},

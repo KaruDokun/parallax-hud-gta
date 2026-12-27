@@ -5,7 +5,6 @@
 #include <CPickups.h>
 #include <CPools.h>
 #include <CRadar.h>
-#include <CText.h>
 #include <CTheScripts.h>
 #include <CTheZones.h>
 
@@ -143,8 +142,7 @@ namespace parallax::sa::blips
 
         std::string LegendText(int number)
         {
-            const std::string key = std::format("LG_{:02}", number);
-            return localization::FromGame(TheText.Get(key.c_str()));
+            return localization::GameName(std::format("LG_{:02}", number));
         }
 
         // The game gives its colors as 0xRRGGBBAA. They are made for a small radar, and a little darker than this map.

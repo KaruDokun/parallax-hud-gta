@@ -5,6 +5,17 @@
 
 namespace parallax::sa::mod_settings
 {
+    // The language of the mod's own texts. The game's own setting doesn't know Ukrainian and Russian.
+    enum class Menus
+    {
+        LikeGame,
+        English,
+        Ukrainian,
+        Russian,
+    };
+    Menus MenuLanguage();
+    void SetMenuLanguage(Menus language);
+
     // The map hides the places where the player has never been.
     bool MapFog();
     void SetMapFog(bool on);
