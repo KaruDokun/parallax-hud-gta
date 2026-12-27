@@ -40,7 +40,7 @@ namespace parallax::sa::baker
     namespace
     {
         // Goes up whenever the same game files give another map.
-        constexpr std::uint64_t kBakerVersion = 2;
+        constexpr std::uint64_t kBakerVersion = 3;
 
         // Tells the log how long every step took.
         class Steps
@@ -159,7 +159,7 @@ namespace parallax::sa::baker
         Parts parts = FindParts(world, ground, workers);
 
         steps.Begin("what is visible", 0.34f);
-        std::vector<std::uint8_t> visible = FindVisibleFaces(world, parts.kinds, workers);
+        std::vector<std::uint8_t> visible = FindVisibleFaces(world, parts, workers);
 
         steps.Begin("roads", 0.16f);
         bake::SceneBuilder scene;
