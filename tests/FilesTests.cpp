@@ -232,6 +232,21 @@ TEST_CASE("the road network knows the directions of its lanes")
     CHECK(ReadRoadNetwork(squares).links.size() == 2);
 }
 
+TEST_CASE("a node far above its road gets the height of its neighbors")
+{
+    const std::vector<Vec3> tunnel{{0, 0, 10}, {50, 0, 10}, {60, 0, 45}, {70, 0, 12}, {120, 0, 12}};
+    const std::vector<Vec3> mountain{{0, 100, 10}, {50, 100, 25}, {100, 100, 45}};
+    const std::uint16_t square = test::SquareOf(tunnel[0]);
+    std::vector<std::vector<std::byte>> squares(kPathSquares);
+    squares[square] = test::MakeRoads(square, {.roads = {tunnel, mountain}});
+    const RoadNetwork network = ReadRoadNetwork(squares);
+    REQUIRE(network.nodes.size() == 8);
+    CHECK(network.nodes[1].position == tunnel[1]);
+    CHECK(network.nodes[2].position == Vec3{60, 0, 11});
+    CHECK(network.nodes[3].position == tunnel[3]);
+    CHECK(network.nodes[7].position == mountain[2]);
+}
+
 TEST_CASE("the ways of people on foot are a network of their own")
 {
     const std::vector<Vec3> road{{0, 0, 10}, {50, 0, 10}};
