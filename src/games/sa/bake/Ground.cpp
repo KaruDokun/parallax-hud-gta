@@ -482,10 +482,10 @@ namespace parallax::sa::baker
 
             Ground Find(const files::RoadNetwork& roads, const std::vector<std::vector<Vec3>>& tracks)
             {
-                std::vector<Vec3> ways = roads.footpaths;
-                for (const files::RoadNode& node : roads.nodes)
+                std::vector<Vec3> ways;
+                for (const std::vector<files::RoadNode>* nodes : {&roads.footNodes, &roads.nodes})
                 {
-                    ways.push_back(node.position);
+                    std::ranges::transform(*nodes, std::back_inserter(ways), &files::RoadNode::position);
                 }
                 FindReachable(Ways(ways));
                 for (const std::vector<Vec3>& track : tracks)

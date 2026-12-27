@@ -115,7 +115,7 @@ namespace
                                                                               {"brickwall", 8, 0xFFA05040, false},
                                                                               {"radiomast", 32, 0xFFA0A0A0, true},
                                                                               {"leaves", 8, 0xFF208020, true}})},
-                                             {"nodes" + std::to_string(square) + ".dat", test::MakeRoads(square, nodes, 1, 1)}}));
+                                             {"nodes" + std::to_string(square) + ".dat", test::MakeRoads(square, {.roads = {nodes}})}}));
             folder_.Write("data/gta.dat", "IDE DATA\\MAPS\\tiny.IDE\nIPL DATA\\MAPS\\tiny.IPL\n");
             folder_.Write("data/maps/tiny.ide", "objs\n1, island, tiny, 299, 0\n2, street, tiny, 299, 0\n3, house, tiny, 299, 0\n"
                                                 "4, mast, tiny, 299, 4\n5, veg_tree, tiny, 299, 4\n6, bridge, tiny, 299, 0\nend\n");

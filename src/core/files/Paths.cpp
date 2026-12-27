@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <format>
 #include <map>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -94,6 +95,36 @@ namespace parallax::files
         {
             return square << 16 | index;
         }
+
+        std::vector<RoadLink> ReadFootLinks(const std::vector<Square>& squares,
+                                            const std::unordered_map<std::uint32_t, std::uint32_t>& numbers)
+        {
+            std::set<std::pair<std::uint32_t, std::uint32_t>> pairs;
+            for (std::uint32_t s = 0; s < squares.size(); ++s)
+            {
+                const Square& square = squares[s];
+                for (std::uint32_t i = square.roadNodeCount; i < square.nodes.size(); ++i)
+                {
+                    const StoredNode& node = square.nodes[i];
+                    const std::uint32_t from = numbers.at(Key(s, i));
+                    const std::size_t end = node.firstLink + (node.flags & kLinkCount);
+                    for (std::size_t j = node.firstLink; j < std::min(end, square.links.size()); ++j)
+                    {
+                        const auto to = numbers.find(Key(square.links[j].square, square.links[j].index));
+                        if (to != numbers.end() && to->second != from)
+                        {
+                            pairs.insert(std::minmax(from, to->second));
+                        }
+                    }
+                }
+            }
+            std::vector<RoadLink> links;
+            for (const auto& [first, second] : pairs)
+            {
+                links.push_back({.first = first, .second = second, .lanes = 1, .twoWay = true, .forth = 1, .back = 1});
+            }
+            return links;
+        }
     }
 
     RoadNetwork ReadRoadNetwork(const std::vector<std::vector<std::byte>>& files)
@@ -116,7 +147,9 @@ namespace parallax::files
         }
 
         RoadNetwork network;
-        std::unordered_map<std::uint32_t, std::uint32_t> numbers; // of the nodes for cars
+        // The numbers of the nodes for cars, and those for people.
+        std::unordered_map<std::uint32_t, std::uint32_t> numbers;
+        std::unordered_map<std::uint32_t, std::uint32_t> footNumbers;
         for (std::uint32_t s = 0; s < squares.size(); ++s)
         {
             const Square& square = squares[s];
@@ -125,7 +158,8 @@ namespace parallax::files
                 const StoredNode& node = square.nodes[i];
                 if (i >= square.roadNodeCount)
                 {
-                    network.footpaths.push_back(Position(node));
+                    footNumbers[Key(s, i)] = static_cast<std::uint32_t>(network.footNodes.size());
+                    network.footNodes.push_back({Position(node)});
                 }
                 else if ((node.flags & kBoats) == 0)
                 {
@@ -190,6 +224,7 @@ namespace parallax::files
         {
             network.links.push_back(link);
         }
+        network.footLinks = ReadFootLinks(squares, footNumbers);
         return network;
     }
 

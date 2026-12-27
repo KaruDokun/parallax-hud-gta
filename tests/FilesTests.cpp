@@ -216,7 +216,7 @@ TEST_CASE("the road network knows the directions of its lanes")
     const std::vector<Vec3> nodes{{0, 0, 10}, {50, 0, 10}, {100, 0, 12.5f}};
     const std::uint16_t square = test::SquareOf(nodes[0]);
     std::vector<std::vector<std::byte>> squares(kPathSquares);
-    squares[square] = test::MakeRoads(square, nodes, 2, 0);
+    squares[square] = test::MakeRoads(square, {.roads = {nodes}, .lanesForth = 2, .lanesBack = 0});
     const RoadNetwork network = ReadRoadNetwork(squares);
     REQUIRE(network.nodes.size() == 3);
     REQUIRE(network.links.size() == 2);
@@ -230,6 +230,23 @@ TEST_CASE("the road network knows the directions of its lanes")
     // A damaged square is left out, the others stay.
     squares[square == 0 ? 1 : 0] = Text("damaged");
     CHECK(ReadRoadNetwork(squares).links.size() == 2);
+}
+
+TEST_CASE("the ways of people on foot are a network of their own")
+{
+    const std::vector<Vec3> road{{0, 0, 10}, {50, 0, 10}};
+    const std::vector<Vec3> path{{0, 20, 10}, {30, 25, 11}, {60, 20, 10}};
+    const std::uint16_t square = test::SquareOf(road[0]);
+    std::vector<std::vector<std::byte>> squares(kPathSquares);
+    squares[square] = test::MakeRoads(square, {.roads = {road}, .footpaths = {path}});
+    const RoadNetwork network = ReadRoadNetwork(squares);
+    CHECK(network.nodes.size() == 2);
+    CHECK(network.links.size() == 1);
+    REQUIRE(network.footNodes.size() == 3);
+    CHECK(network.footNodes[1].position == path[1]);
+    REQUIRE(network.footLinks.size() == 2);
+    CHECK(network.footLinks[1].first == 1);
+    CHECK(network.footLinks[1].second == 2);
 }
 
 TEST_CASE("water has shapes with three or four corners, and tracks have points")
