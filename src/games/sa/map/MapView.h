@@ -51,6 +51,9 @@ namespace parallax::sa::map_screen
     // The dark bar at the top hides the map behind it.
     inline constexpr float kBarHeight = 106.0f;
 
+    // Adds the places of the texts that lie on the map without a background: the money and the prompts.
+    void AddTexts(const render::Painter& painter, const View& view, std::vector<render::Rect>& areas);
+
     // Adds the parts of the canvas that the texts around the map, the card and the pins take: names on the map keep away
     // from them.
     void AddFrameAreas(const render::Painter& painter, const View& view, std::vector<render::Rect>& areas);

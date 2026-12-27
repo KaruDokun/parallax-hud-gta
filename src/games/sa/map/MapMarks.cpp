@@ -110,7 +110,16 @@ namespace parallax::sa
         }
     }
 
-    void MapMarks::Update(const Projection& projection, std::optional<Vec2> cursor, float seconds)
+    render::Rect MapMarks::AreaOf(const Placed& placed) const
+    {
+        constexpr float kHalf = map_icons::kWidth * 0.5f;
+        const bool tip = HasTip(blips_[placed.index]);
+        return {placed.place.x - kHalf, placed.place.y - (tip ? map_icons::kHeight : kHalf), placed.place.x + kHalf,
+                placed.place.y + (tip ? 0.0f : kHalf)};
+    }
+
+    void MapMarks::Update(const Projection& projection, std::optional<Vec2> cursor, std::span<const render::Rect> texts,
+                          float seconds)
     {
         constexpr float kMargin = 50.0f; // an icon leaves the screen after its place
         const float unitsPerMeter = projection.UnitsPerMeter();
@@ -125,16 +134,22 @@ namespace parallax::sa
             mark.icon = !HasTip(blip) || (mark.apart * unitsPerMeter > (mark.icon ? kRoomToStay : kRoomToAppear) &&
                                           (!shop || projection.Distance() < (mark.icon ? kShopsStay : kShopsAppear)));
             mark.grown = std::clamp(mark.grown + (mark.icon ? step : -step), 0.0f, 1.0f);
-            const bool visible = mark.shown && (!shop || projection.Distance() < kShopsUntil);
-            mark.opacity = std::clamp(mark.opacity + (visible ? step : -step), 0.0f, 1.0f);
-
             std::optional<Vec2> place = projection.Place(blip.x, blip.y, blip.z, kMargin);
-            if (!place || mark.opacity == 0.0f)
+            bool isBehindText = false;
+            if (place)
             {
-                continue;
+                place->x += static_cast<float>(mark.aside) * kPitch * mark.grown;
+                const render::Rect area = AreaOf({i, *place});
+                isBehindText = std::ranges::any_of(texts, [&area](const render::Rect& text)
+                                                   { return area.left < text.right && text.left < area.right &&
+                                                            area.top < text.bottom && text.top < area.bottom; });
             }
-            place->x += static_cast<float>(mark.aside) * kPitch * mark.grown;
-            placed_.push_back({i, *place});
+            const bool visible = mark.shown && !isBehindText && (!shop || projection.Distance() < kShopsUntil);
+            mark.opacity = std::clamp(mark.opacity + (visible ? step : -step), 0.0f, 1.0f);
+            if (place && mark.opacity > 0.0f)
+            {
+                placed_.push_back({i, *place});
+            }
         }
         std::ranges::sort(placed_, {}, [](const Placed& placed) { return placed.place.y; });
 
@@ -163,7 +178,8 @@ namespace parallax::sa
             const Mark& mark = marks_[placed.index];
             const float height = HasTip(blips_[placed.index]) ? map_icons::kSignHeight * mark.grown : 0.0f;
             const float distance = std::hypot(cursor.x - placed.place.x, cursor.y - (placed.place.y - height));
-            if (mark.shown && distance < std::lerp(kSquareReach, kIconReach, mark.grown) && distance < nearest)
+            const float reach = std::lerp(kSquareReach, kIconReach, mark.grown);
+            if (mark.shown && mark.opacity > 0.5f && distance < reach && distance < nearest)
             {
                 nearest = distance;
                 found = i;
@@ -205,10 +221,7 @@ namespace parallax::sa
             const Mark& mark = marks_[placed.index];
             if (mark.shown && mark.icon)
             {
-                constexpr float kHalf = map_icons::kWidth * 0.5f;
-                const bool tip = HasTip(blips_[placed.index]);
-                areas.push_back({placed.place.x - kHalf, placed.place.y - (tip ? map_icons::kHeight : kHalf),
-                                 placed.place.x + kHalf, placed.place.y + (tip ? 0.0f : kHalf)});
+                areas.push_back(AreaOf(placed));
             }
         }
     }

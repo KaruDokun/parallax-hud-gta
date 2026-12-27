@@ -69,6 +69,16 @@ namespace parallax::sa::map_screen
         // Text right on the map, which is light in some places and dark in others.
         constexpr TextOutline kOutline{kDark.WithAlpha(235), 2.2f};
 
+        TextStyle MoneyStyle()
+        {
+            return {fonts::HeadingBold(), kMoneySize, kWhite, 0.03f};
+        }
+
+        TextStyle PromptStyle()
+        {
+            return {fonts::Heading(), kPromptSize, kWhite, 0.04f};
+        }
+
         void DrawBar(Painter& painter, const View& view)
         {
             static constexpr Text kTitle{"MAP", "CARTE", "KARTE", "MAPPA", "MAPA"};
@@ -88,7 +98,7 @@ namespace parallax::sa::map_screen
                              kGold.Faded(opacity));
 
             painter.DrawOutlinedString({width - kPromptRight, kMoneyTop}, view.money,
-                                       {fonts::HeadingBold(), kMoneySize, kWhite, 0.03f}, kOutline, TextAlign::Right);
+                                       MoneyStyle(), kOutline, TextAlign::Right);
         }
 
         void DrawPlace(Painter& painter, const View& view)
@@ -106,11 +116,17 @@ namespace parallax::sa::map_screen
             painter.DrawStringInRect(box, view.place, style);
         }
 
+        // The middle of the lowest prompt, from the top of the canvas.
+        float LowestPrompt(const Painter& painter)
+        {
+            return painter.GetCanvas().Height() - kPromptBottom - widgets::kKeyHeight * 0.5f;
+        }
+
         void DrawPromptColumn(Painter& painter, std::span<const widgets::Prompt> prompts)
         {
             const float right = painter.GetCanvas().Width() - kPromptRight;
-            float centerY = painter.GetCanvas().Height() - kPromptBottom - widgets::kKeyHeight * 0.5f;
-            const TextStyle style{fonts::Heading(), kPromptSize, kWhite, 0.04f};
+            float centerY = LowestPrompt(painter);
+            const TextStyle style = PromptStyle();
             const float capHeight = style.font ? style.font->CapHeight(style.size) : 0.0f;
             for (auto prompt = prompts.rbegin(); prompt != prompts.rend(); ++prompt)
             {
@@ -258,6 +274,24 @@ namespace parallax::sa::map_screen
     bool IsOnPlayer(Vec2 cursor, Vec2 player)
     {
         return std::hypot(cursor.x - player.x, cursor.y - player.y) <= kPlayerRadius;
+    }
+
+    void AddTexts(const Painter& painter, const View& view, std::vector<Rect>& areas)
+    {
+        const float right = painter.GetCanvas().Width() - kPromptRight;
+        if (!view.money.empty())
+        {
+            areas.push_back({right - painter.MeasureString(view.money, MoneyStyle()), kMoneyTop, right,
+                             kMoneyTop + kMoneySize});
+        }
+        float centerY = LowestPrompt(painter);
+        for (auto prompt = view.prompts.rbegin(); prompt != view.prompts.rend(); ++prompt)
+        {
+            const float keyWidth = prompt->key ? widgets::KeyWidth(painter, prompt->key) : 0.0f;
+            const float width = keyWidth + kPromptGap + painter.MeasureString(Tr(prompt->label), PromptStyle());
+            areas.push_back({right - width, centerY - widgets::kKeyHeight * 0.5f, right, centerY + widgets::kKeyHeight * 0.5f});
+            centerY -= kPromptPitch;
+        }
     }
 
     void AddFrameAreas(const Painter& painter, const View& view, std::vector<Rect>& areas)

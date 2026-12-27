@@ -39,8 +39,9 @@ namespace parallax::sa
         }
 
         // Finds the marks on the screen, and the one that the cursor points at; no cursor if it points at something
-        // else. Call once per frame; `seconds` is the time since the last one.
-        void Update(const Projection& projection, std::optional<render::Vec2> cursor, float seconds);
+        // else. Marks behind one of the texts fade out. Call once per frame; `seconds` is the time since the last one.
+        void Update(const Projection& projection, std::optional<render::Vec2> cursor, std::span<const render::Rect> texts,
+                    float seconds);
 
         // A mark on the screen.
         struct Target
@@ -77,6 +78,7 @@ namespace parallax::sa
         };
 
         void FindRoom();
+        render::Rect AreaOf(const Placed& placed) const; // that the icon of a mark covers
         Target TargetOf(const Placed& placed, float size) const;
         std::optional<std::size_t> FindPointed(render::Vec2 cursor) const;
 

@@ -321,6 +321,7 @@ namespace parallax::sa::map_screen
         state.onWaypoint = false;
         state.goal.reset();
         state.way = {};
+        state.texts.clear();
         const map::HeightGrid& ground = state.scene->heights.surface;
         state.districts.Read(ground);
         if (mod_settings::MapFog())
@@ -421,7 +422,8 @@ namespace parallax::sa::map_screen
         const bool dragged = state.press && state.press->held;
         state.marks.Filter([&](const blips::Blip& blip) { return state.index.Shows(blip); });
         state.marks.Choose(ChosenPlace(state));
-        state.marks.Update(projection, covered || dragged ? std::nullopt : std::optional(cursor), state.frameSeconds);
+        state.marks.Update(projection, covered || dragged ? std::nullopt : std::optional(cursor), state.texts,
+                           state.frameSeconds);
         const std::optional<MapMarks::Target> pointed = state.marks.Pointed();
         std::optional<render::Vec2> waypointRing;
         if (const auto mark = state.goal ? state.marks.At(state.goal->x, state.goal->y) : std::nullopt)
@@ -456,6 +458,8 @@ namespace parallax::sa::map_screen
             .indexWidth = MapIndex::kPanelWidth,
         };
 
+        state.texts.clear();
+        AddTexts(painter, view, state.texts);
         std::vector<render::Rect> taken{state.index.Area()};
         AddFrameAreas(painter, view, taken);
         state.marks.AddAreas(taken);

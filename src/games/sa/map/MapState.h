@@ -5,10 +5,12 @@
 
 #include <chrono>
 #include <optional>
+#include <vector>
 
 #include "core/map/Camera.h"
 #include "core/map/Renderer.h"
 #include "core/map/Scene.h"
+#include "core/render/Geometry.h"
 #include "games/sa/map/Districts.h"
 #include "games/sa/map/Fog.h"
 #include "games/sa/map/GameInfo.h"
@@ -47,6 +49,7 @@ namespace parallax::sa::map_screen
         MapNames names;
         MapMarks marks;
         MapIndex index;
+        std::vector<render::Rect> texts; // around the map, where they were in the frame before
         Clock::time_point openedAt;
         Clock::time_point drawnAt;
         float frameSeconds = 0.0f;
