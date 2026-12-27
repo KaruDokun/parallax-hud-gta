@@ -448,7 +448,7 @@ namespace parallax::sa::pause_menu
 
         void HandleMap(const CMenuManager& menu)
         {
-            if (!BackPressed())
+            if (map_screen::TakesAllKeys() || !BackPressed())
             {
                 map_screen::HandleInput();
                 return;

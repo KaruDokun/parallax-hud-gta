@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -184,6 +184,7 @@
     <ClCompile Include="LoadScreen.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="map\Blips.cpp" />
+    <ClCompile Include="map\BugReport.cpp" />
     <ClCompile Include="map\Districts.cpp" />
     <ClCompile Include="map\Fog.cpp" />
     <ClCompile Include="map\GameInfo.cpp" />
@@ -256,6 +257,7 @@
     <ClInclude Include="Icons.h" />
     <ClInclude Include="LoadScreen.h" />
     <ClInclude Include="map\Blips.h" />
+    <ClInclude Include="map\BugReport.h" />
     <ClInclude Include="map\Districts.h" />
     <ClInclude Include="map\Fog.h" />
     <ClInclude Include="map\GameInfo.h" />
