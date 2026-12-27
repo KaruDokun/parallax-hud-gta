@@ -33,7 +33,7 @@ namespace parallax::sa::baker
                 {Surface::Tarmac, Pattern(
                     R"(snpdwargrn1|snpedtest|rodeo3sjm|lombard_sfe$|ws_whitestripe|^white$|ws_bridgepave)")},
                 {Surface::Dirt, Pattern(
-                    R"(des_roadedge|grifnewtex1b|golf_gravel)")},
+                    R"(des_roadedge|grifnewtex1b|golf_gravel|mountroad|farmroad)")},
                 {Surface::Pavement, Pattern(
                     R"(tenniscourt|vgs_shopwall01|hseconcblend|aarprt8las|monobloc|driveway|smear_cement|stonesand|)"
                     R"(concreteground|greyground|skategrnd|pier\d*_ground|walkway|beachwalk|sidewgrass|macpath|indund_)")},
@@ -88,7 +88,7 @@ namespace parallax::sa::baker
 
     bool IsTrack(std::string_view texture)
     {
-        static const Pattern track(R"(track|trail|gravel|dirt|mud|stones256|rocks)");
+        static const Pattern track(R"(track|trail|gravel|dirt|mud|stones256|rocks|mountroad|farmroad)");
         return track.IsIn(texture);
     }
 

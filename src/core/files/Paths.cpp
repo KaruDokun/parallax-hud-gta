@@ -1,6 +1,7 @@
 #include "core/files/Paths.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <format>
 #include <map>
@@ -125,6 +126,41 @@ namespace parallax::files
             }
             return links;
         }
+
+        // In two places of the game a node lies on the hill or the roof above its road. No road is as steep as the ones that
+        // lead there, so the node gets the height of its neighbors.
+        void MendHeights(RoadNetwork& network)
+        {
+            constexpr float kSteepest = 2.5f;
+            constexpr float kHighest = 10.0f; // meters
+            struct Around
+            {
+                float heights = 0.0f;
+                int count = 0;
+                bool isSteep = true; // all of its roads
+            };
+            std::vector<Around> around(network.nodes.size());
+            for (const RoadLink& link : network.links)
+            {
+                const Vec3& first = network.nodes[link.first].position;
+                const Vec3& second = network.nodes[link.second].position;
+                const float climb = std::fabs(first.z - second.z);
+                const bool isSteep = climb > kHighest && climb > kSteepest * FlatDistance(first, second);
+                for (const auto& [node, other] : {std::pair(link.first, second.z), std::pair(link.second, first.z)})
+                {
+                    around[node].heights += other;
+                    ++around[node].count;
+                    around[node].isSteep = around[node].isSteep && isSteep;
+                }
+            }
+            for (std::size_t i = 0; i < around.size(); ++i)
+            {
+                if (around[i].count > 0 && around[i].isSteep)
+                {
+                    network.nodes[i].position.z = around[i].heights / static_cast<float>(around[i].count);
+                }
+            }
+        }
     }
 
     RoadNetwork ReadRoadNetwork(const std::vector<std::vector<std::byte>>& files)
@@ -225,6 +261,7 @@ namespace parallax::files
             network.links.push_back(link);
         }
         network.footLinks = ReadFootLinks(squares, footNumbers);
+        MendHeights(network);
         return network;
     }
 

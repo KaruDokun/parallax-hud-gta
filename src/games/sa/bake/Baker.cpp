@@ -31,6 +31,7 @@
 #include "games/sa/bake/RoadLines.h"
 #include "games/sa/bake/RoadShapes.h"
 #include "games/sa/bake/Sea.h"
+#include "games/sa/bake/TunnelMouths.h"
 #include "games/sa/bake/Visibility.h"
 #include "games/sa/bake/World.h"
 #include "games/sa/bake/Zones.h"
@@ -166,10 +167,12 @@ namespace parallax::sa::baker
         bake::SceneExtras extras;
         RoadLines roads;
         RoadShapes roadShapes;
+        std::vector<TunnelMouth> mouths;
         {
             const SurfaceFinder surfaces = MakeGroundFinder(world, parts);
             roads = FindRoadLines(world, ground, parts, visible, surfaces, network, tracks, workers);
             roadShapes = MakeRoadShapes(roads.lines, surfaces, workers);
+            mouths = FindTunnelMouths(world, parts, roads.lines, workers);
             extras.roads = MakeRoadGraph(network, roads.lines);
         }
         extras.bars = MakeBars(world, ground, parts, level, archives, workers, scene);
@@ -178,6 +181,7 @@ namespace parallax::sa::baker
 
         steps.Begin("buildings", 0.05f);
         std::vector<std::uint8_t> plates = FindPlates(world, ground, parts);
+        AddTunnelMouths(mouths, scene);
         AddBuildings(world, ground, parts, plates, level.entrances, workers, scene);
 
         steps.Begin("zones", 0.09f);
@@ -187,11 +191,11 @@ namespace parallax::sa::baker
             archives = {};
             ground.cover = {};
 
-            steps.Begin("the land", 0.10f);
-            LandHeights heights = AddLand(world, ground, parts, plates, water, zones, workers, scene);
-
             steps.Begin("the sea", 0.01f);
             AddSea(ground, water, zones, workers, scene);
+
+            steps.Begin("the land", 0.10f);
+            LandHeights heights = AddLand(world, ground, parts, plates, water, zones, workers, scene);
 
             steps.Begin("the light", 0.08f);
             zones.ForgetLabels();
@@ -199,7 +203,7 @@ namespace parallax::sa::baker
             heights = {};
             world = {};
             parts = {};
-            AddRoads(roads, roadShapes, ground, light.surface, zones, workers, scene);
+            AddRoads(roads, roadShapes, mouths, ground, light.surface, zones, workers, scene);
             extras.light = std::move(light.light);
             extras.obstacles = MakeObstacles(light.tops);
         }
