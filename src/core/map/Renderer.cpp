@@ -290,6 +290,7 @@ namespace parallax::map
             float offset;
             float opacity;
         };
+        constexpr std::size_t kBandEdges = 6;
 
         // A line faces the camera, so it is equally wide everywhere on the screen. Every point gives a row of
         // vertices, one for each edge.
@@ -300,9 +301,9 @@ namespace parallax::map
             const float half = line.width * 0.5f * scale;
             const float glow = std::max(line.glow * scale, 0.5f);
             const float dim = line.glow > 0.0f ? kGlowOpacity : 0.0f;
-            const std::array<Edge, 6> edges{{{-half - glow, 0.0f}, {-half - 0.5f, dim}, {-half + 0.5f, 1.0f},
-                                             {half - 0.5f, 1.0f}, {half + 0.5f, dim}, {half + glow, 0.0f}}};
-            std::array<std::uint32_t, 6> colors{};
+            const std::array<Edge, kBandEdges> edges{{{-half - glow, 0.0f}, {-half - 0.5f, dim}, {-half + 0.5f, 1.0f},
+                                                      {half - 0.5f, 1.0f}, {half + 0.5f, dim}, {half + glow, 0.0f}}};
+            std::array<std::uint32_t, kBandEdges> colors{};
             for (std::size_t i = 0; i < edges.size(); ++i)
             {
                 const auto alpha = static_cast<std::uint32_t>(static_cast<float>(line.color >> 24) * edges[i].opacity);
@@ -398,18 +399,6 @@ namespace parallax::map
             }
             const float height = static_cast<float>(viewport.Height);
             const float pixelsPerRadian = height * 0.5f / std::tan(kFieldOfView * 0.5f);
-            static std::vector<Vertex> vertices;
-            static std::vector<std::uint16_t> indices;
-            vertices.clear();
-            indices.clear();
-            for (const Line& line : lines)
-            {
-                MakeBand(line, camera, pixelsPerRadian, height / 1080.0f, vertices, indices);
-            }
-            if (indices.empty())
-            {
-                return;
-            }
 
             device->SetFVF(kVertexFormat);
             device->SetTexture(0, nullptr);
@@ -420,8 +409,12 @@ namespace parallax::map
             device->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
             device->SetRenderState(D3DRS_STENCILENABLE, FALSE);
             SetShift(device, camera, 6.0f);
+            static std::vector<Vertex> vertices;
+            static std::vector<std::uint16_t> indices;
+            vertices.clear();
+            indices.clear();
             constexpr int kBehind = 90; // how opaque it is there, of 255
-            for (const bool behind : {true, false})
+            const auto draw = [&](bool behind)
             {
                 device->SetRenderState(D3DRS_ZFUNC, behind ? D3DCMP_GREATER : D3DCMP_LESSEQUAL);
                 device->SetRenderState(D3DRS_TEXTUREFACTOR, D3DCOLOR_ARGB(behind ? kBehind : 255, 0, 0, 0));
@@ -430,7 +423,28 @@ namespace parallax::map
                                                indices.data(), D3DFMT_INDEX16, vertices.data(), sizeof(Vertex));
                 stats.triangles += triangles;
                 ++stats.drawCalls;
+            };
+            const auto drawAll = [&]
+            {
+                if (!indices.empty())
+                {
+                    draw(true);
+                    draw(false);
+                }
+                vertices.clear();
+                indices.clear();
+            };
+            for (const Line& line : lines)
+            {
+                // Indices have 16 bits, so many lines need more than one call.
+                constexpr std::size_t kMost = 0xFFFF;
+                if (vertices.size() + (line.points.size() + 1) * kBandEdges > kMost)
+                {
+                    drawAll();
+                }
+                MakeBand(line, camera, pixelsPerRadian, height / 1080.0f, vertices, indices);
             }
+            drawAll();
         }
 
         // Fills the screen with a picture of the same size, pixel by pixel.
