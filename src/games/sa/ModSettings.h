@@ -8,4 +8,8 @@ namespace parallax::sa::mod_settings
     // The map hides the places where the player has never been.
     bool MapFog();
     void SetMapFog(bool on);
+
+    // The map shows the territories of the gangs.
+    bool MapTerritories();
+    void SetMapTerritories(bool on);
 }

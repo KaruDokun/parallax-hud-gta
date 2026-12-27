@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <span>
 #include <utility>
 
 #include "core/map/Outline.h"
@@ -78,52 +79,61 @@ namespace parallax::sa
         }
     }
 
-    void MapOverlay::Read(const Districts& districts, const map::HeightGrid& ground, const Fog& fog)
+    void MapOverlay::Read(const Districts& districts, const map::HeightGrid& ground, const Fog& fog, bool showTerritories)
     {
         districts_ = &districts;
         ground_ = &ground;
+        fog_ = &fog;
         bordered_ = nullptr;
         border_.clear();
         route_.clear();
-        const std::vector<Territory> territories = ReadTerritories();
-        territories_ = Outline(territories, false, fog);
-        attacked_ = Outline(territories, true, fog);
-        MakeCover(territories, fog);
+        territories_ = ReadTerritories();
+        showTerritories_ = showTerritories;
+        peaceful_ = Outline(false);
+        attacked_ = Outline(true);
+        MakeCover();
         CollectLines();
     }
 
-    std::vector<map::Line> MapOverlay::Outline(const std::vector<Territory>& territories, bool attacked,
-                                               const Fog& fog) const
+    void MapOverlay::ShowTerritories(bool show)
     {
-        std::vector<map::Line> lines;
-        for (int gang = 0; gang < static_cast<int>(kGangColors.size()); ++gang)
+        if (show != showTerritories_)
         {
-            std::vector<Area> areas;
-            std::vector<float> xs;
-            std::vector<float> ys;
-            for (const Territory& territory : territories)
+            showTerritories_ = show;
+            MakeCover();
+            CollectLines();
+        }
+    }
+
+    std::vector<map::Line> MapOverlay::Outline(bool attacked) const
+    {
+        // Every territory is won or lost alone, so each has its own frame, also beside others of the same gang. The frames
+        // of neighbors stand side by side.
+        constexpr float kInset = 2.5f; // meters
+        std::vector<map::Line> lines;
+        for (const Territory& territory : territories_)
+        {
+            if (territory.attacked != attacked)
             {
-                if (territory.gang == gang && territory.attacked == attacked)
-                {
-                    areas.push_back(territory.area);
-                    xs.insert(xs.end(), {territory.area.left, territory.area.right});
-                    ys.insert(ys.end(), {territory.area.bottom, territory.area.top});
-                }
+                continue;
             }
-            const auto inside = [&](float x, float y)
-            { return std::ranges::any_of(areas, [&](const Area& area) { return area.Contains(x, y); }); };
-            for (const auto& line : map::TraceBorders(std::move(xs), std::move(ys), inside, 0.0f))
-            {
-                const std::uint32_t color = attacked ? kAttackColor : kGangColors[gang];
-                map::Line border{map::LayOnGround(line, true, *ground_), true, color, attacked ? 4.0f : 2.0f, 0.0f};
-                std::ranges::move(OutsideOfFog(std::move(border), fog), std::back_inserter(lines));
-            }
+            const float left = territory.area.left + kInset;
+            const float bottom = territory.area.bottom + kInset;
+            const float right = territory.area.right - kInset;
+            const float top = territory.area.top - kInset;
+            const std::vector<map::GroundPoint> corners{{left, bottom}, {right, bottom}, {right, top}, {left, top}};
+            const std::uint32_t color = attacked ? kAttackColor : kGangColors[territory.gang];
+            map::Line frame{map::LayOnGround(corners, true, *ground_), true, color, attacked ? 4.0f : 2.0f, 0.0f};
+            std::ranges::move(OutsideOfFog(std::move(frame), *fog_), std::back_inserter(lines));
         }
         return lines;
     }
 
-    void MapOverlay::MakeCover(const std::vector<Territory>& territories, const Fog& fog)
+    void MapOverlay::MakeCover()
     {
+        const Fog& fog = *fog_;
+        const std::span<const Territory> territories =
+            showTerritories_ ? std::span<const Territory>(territories_) : std::span<const Territory>();
         map::Cover& cover = overlay_.cover;
         ++overlay_.coverVersion;
         if (territories.empty() && fog.Empty())
@@ -215,7 +225,7 @@ namespace parallax::sa
 
     void MapOverlay::Update()
     {
-        if (attacked_.empty())
+        if (attacked_.empty() || !showTerritories_)
         {
             return;
         }
@@ -233,10 +243,14 @@ namespace parallax::sa
     void MapOverlay::CollectLines()
     {
         std::vector<map::Line>& lines = overlay_.lines;
-        lines = territories_;
-        if (flash_)
+        lines.clear();
+        if (showTerritories_)
         {
-            lines.insert(lines.end(), attacked_.begin(), attacked_.end());
+            lines = peaceful_;
+            if (flash_)
+            {
+                lines.insert(lines.end(), attacked_.begin(), attacked_.end());
+            }
         }
         lines.insert(lines.end(), border_.begin(), border_.end());
         lines.insert(lines.end(), route_.begin(), route_.end());

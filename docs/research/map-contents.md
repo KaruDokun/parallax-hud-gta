@@ -56,7 +56,9 @@ The waypoint is the game's own: a mark with the sprite `RADAR_SPRITE_WAYPOINT` w
 
 ## Territories
 
-They exist after the gang wars have begun (`CGangWars::bGangWarsActive`). For every zone the game has a `CZoneInfo` (`0xBA1DF0`; plugin-sdk has the structure, but not the array) with the strength of each gang, a color that is mixed from them, and two bits for the radar: hidden, shown, or flashing because of an attack. The map uses the colors at 60 % of their strength, and draws a line around all neighboring zones of the same gang.
+They exist after the gang wars have begun (`CGangWars::bGangWarsActive`). For every zone the game has a `CZoneInfo` (`0xBA1DF0`; plugin-sdk has the structure, but not the array) with the strength of each gang, a color that is mixed from them, and two bits for the radar: hidden, shown, or flashing because of an attack. The map uses the colors at 60 % of their strength. Every zone is won or lost alone, so each has its own frame, also beside zones of the same gang. Their sizes are those of the stock map, which also lets some of them reach into the sea.
+
+The key **G**, or L1 on a gamepad, hides the territories and shows them again. The choice is kept in `ParallaxHUD/settings.json`.
 
 ## Fog
 
