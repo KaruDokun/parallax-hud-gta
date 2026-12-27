@@ -84,7 +84,7 @@ Two things that don't work:
 | A city from 1 km | About 190 to 270 thousand triangles |
 | Light | One gray picture, 4096 x 4096, with the relief, the soft shade beside buildings and their shadows |
 | Exact ground | The part `SURF`: a height for every 8 meters. Marks, borders and the route stand on it |
-| Roads | The part `ROAD`: 2,146 junctions and 2,952 roads, for the route to the waypoint |
+| Roads | The part `ROAD`: 2,139 junctions and 2,945 roads, for the route to the waypoint |
 
 What the game adds to the scene is in [map-contents.md](map-contents.md).
 

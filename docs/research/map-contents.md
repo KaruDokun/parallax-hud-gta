@@ -48,7 +48,7 @@ The index at the left shows one section at a time, then one kind of place, then 
 
 The waypoint is the game's own: a mark with the sprite `RADAR_SPRITE_WAYPOINT` whose handle is in `CMenuManager::m_nTargetBlipIndex`. The radar shows it as well.
 
-- The road network has 2,142 junctions and 2,948 roads from the game's path nodes. The course of a road is the middle of the one that is drawn, not a line from node to node.
+- The road network has 2,139 junctions and 2,945 roads from the game's path nodes. The course of a road is the middle of the one that is drawn, not a line from node to node.
 - In the nodes' links (`m_naviNodes`), bits 8 to 10 are the lanes **towards** the node that the link belongs to, bits 11 to 13 the lanes away from it. Checked on the map: with this reading, the opposite carriageway is on the left in 11,908 of 13,039 cases, and traffic drives on the right.
 - The search is A*. Driving against a one-way road counts eight times its length, which leaves it for places without any other way out.
 - The line starts at the player, goes straight to the nearest road and leaves the last road where it is the nearest to the waypoint. If the way to the roads is longer than the way to the waypoint, the whole line is straight.
