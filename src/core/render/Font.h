@@ -5,7 +5,8 @@
 // is a small textured rectangle. Atlases are built for the exact pixel size on screen, so text stays
 // sharp at every resolution. Spacing uses the font's own kerning, plus optional tracking.
 //
-// Uses stb_truetype (third_party/stb). Text is UTF-8; characters outside the atlas draw as '?'.
+// Uses stb_truetype (third_party/stb). Text is UTF-8; characters outside the atlas draw as '?'. A line with letters
+// that the font lacks, such as Cyrillic ones, is drawn with its stand-in instead, if that one has them.
 
 #pragma once
 
@@ -60,6 +61,10 @@ namespace parallax::render
         // The file name without extension, for the log.
         const std::string& Name() const;
 
+        // The font for lines with letters that this one lacks. It is drawn with capitals as high as this font's, so
+        // nothing in the layout has to know about it. It must live as long as this font.
+        void SetStandIn(const Font* font);
+
         // Height of capital letters above the baseline at the given font size.
         float CapHeight(float size) const;
 
@@ -94,6 +99,10 @@ namespace parallax::render
         struct Impl;
 
         Font();
+        // The stand-in if this line needs it, otherwise nullptr.
+        const Font* StandInFor(std::string_view text) const;
+        // How much larger the stand-in is drawn.
+        float StandInScale() const;
         const Atlas* GetAtlas(float pixelSize) const;
 
         std::unique_ptr<Impl> impl_;

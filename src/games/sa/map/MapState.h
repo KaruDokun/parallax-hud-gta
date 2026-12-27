@@ -53,6 +53,7 @@ namespace parallax::sa::map_screen
         Clock::time_point openedAt;
         Clock::time_point drawnAt;
         float frameSeconds = 0.0f;
+        int frames = 0; // since the map opened
         int mouseX = 0;
         int mouseY = 0;
         bool mousePoints = false; // the ring is at the mouse, not in the middle
@@ -63,5 +64,6 @@ namespace parallax::sa::map_screen
         Way way;
         // The player's own Frame Limiter setting while the map keeps the limiter off.
         std::optional<bool> savedLimiter;
+        bool menuHidden = false; // the menu is marked as closed while a frame goes to the screen
     };
 }

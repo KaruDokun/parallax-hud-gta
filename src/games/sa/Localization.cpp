@@ -2,20 +2,43 @@
 
 #include <plugin.h>
 #include <CMenuManager.h>
+#include <CText.h>
 
-#include <array>
+#include <format>
+
+#include "core/Log.h"
 
 namespace parallax::sa::localization
 {
     namespace
     {
-        // The game's fonts number accented letters in their own way, from 0x80. The same letters in UTF-8.
-        constexpr std::array kGameLetters{
-            "À", "Á", "Â", "Ä", "Æ", "Ç", "È", "É", "Ê", "Ë", "Ì", "Í", "Î", "Ï", "Ò", "Ó",
-            "Ô", "Ö", "Ù", "Ú", "Û", "Ü", "ß", "à", "á", "â", "ä", "æ", "ç", "è", "é", "ê",
-            "ë", "ì", "í", "î", "ï", "ò", "ó", "ô", "ö", "ù", "ú", "û", "ü", "Ñ", "ñ", "¿",
-        };
-        constexpr unsigned char kFirstGameLetter = 0x80;
+        // The game has one letter table for all its texts, but the player can change the language, and a translation
+        // may replace only one of them. So the letters are recognized anew each time: it is one search in a table.
+        Letters LoadedLetters()
+        {
+            const std::string_view losSantos = TheText.Get("LA");
+            const Letters letters = RecognizeLetters(losSantos);
+            static Letters known = Letters::Game;
+            if (letters != known)
+            {
+                known = letters;
+                if (letters == Letters::SanLtd)
+                {
+                    log::Info("The game's texts are in Russian, in the letters of SanLtd Team");
+                }
+                else if (letters == Letters::Unknown)
+                {
+                    std::string bytes;
+                    for (const char letter : losSantos)
+                    {
+                        bytes += std::format(" {:02X}", static_cast<unsigned char>(letter));
+                    }
+                    log::Warning("The game's texts are in a translation that the mod doesn't know, so names on the map "
+                                 "can look wrong. Los Santos is:{}", bytes);
+                }
+            }
+            return letters;
+        }
     }
 
     Language Current()
@@ -53,52 +76,6 @@ namespace parallax::sa::localization
 
     std::string FromGame(std::string_view text)
     {
-        std::string result;
-        result.reserve(text.size());
-        for (const char letter : text)
-        {
-            const auto code = static_cast<unsigned char>(letter);
-            if (code >= ' ' && code < 0x7F)
-            {
-                result += letter;
-            }
-            else if (code >= kFirstGameLetter && code < kFirstGameLetter + kGameLetters.size())
-            {
-                result += kGameLetters[code - kFirstGameLetter];
-            }
-            else
-            {
-                result += '?';
-            }
-        }
-        return result;
-    }
-
-    std::string Upper(std::string_view text)
-    {
-        std::string result;
-        result.reserve(text.size());
-        for (std::size_t i = 0; i < text.size(); ++i)
-        {
-            const auto byte = static_cast<unsigned char>(text[i]);
-            if (byte >= 'a' && byte <= 'z')
-            {
-                result += static_cast<char>(byte - 'a' + 'A');
-                continue;
-            }
-            // Accented Latin-1 letters are two bytes in UTF-8, C3 followed by A0..BE for à..þ.
-            // Their capitals are 0x20 lower (C3 80..9E), except ÷ (C3 B7), which is not a letter.
-            // ß and ÿ have no capital in Latin-1 and stay as they are.
-            if (byte == 0xC3 && i + 1 < text.size())
-            {
-                const auto next = static_cast<unsigned char>(text[i + 1]);
-                result += static_cast<char>(byte);
-                result += static_cast<char>(next >= 0xA0 && next <= 0xBE && next != 0xB7 ? next - 0x20 : next);
-                ++i;
-                continue;
-            }
-            result += static_cast<char>(byte);
-        }
-        return result;
+        return Decode(text, LoadedLetters());
     }
 }

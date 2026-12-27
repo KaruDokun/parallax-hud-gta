@@ -30,11 +30,28 @@ namespace parallax::sa::fonts
             "SairaExtraCondensed/SairaExtraCondensed-Bold.ttf",
         };
 
+        // The Cyrillic fonts that stand in for them when the game's texts are Russian, in Slot order as well.
+        constexpr std::array<const char*, kSlotCount> kCyrillicFiles{
+            "WixMadeforText/WixMadeforText-Regular.ttf",
+            "WixMadeforText/WixMadeforText-Medium.ttf",
+            "WixMadeforText/WixMadeforText-Bold.ttf",
+            "SofiaSansExtraCondensed/SofiaSansExtraCondensed-SemiBold.ttf",
+            "SofiaSansExtraCondensed/SofiaSansExtraCondensed-Bold.ttf",
+        };
+
+        using Fonts = std::array<std::unique_ptr<render::Font>, kSlotCount>;
+
         // A function-local static, so it is constructed on first use rather than at an unspecified
         // point among the other globals.
-        std::array<std::unique_ptr<render::Font>, kSlotCount>& Loaded()
+        Fonts& Loaded()
         {
-            static std::array<std::unique_ptr<render::Font>, kSlotCount> fonts;
+            static Fonts fonts;
+            return fonts;
+        }
+
+        Fonts& LoadedCyrillic()
+        {
+            static Fonts fonts;
             return fonts;
         }
 
@@ -50,6 +67,11 @@ namespace parallax::sa::fonts
         for (int slot = 0; slot < kSlotCount; ++slot)
         {
             Loaded()[slot] = render::Font::Load(folder / kFiles[slot]);
+            LoadedCyrillic()[slot] = render::Font::Load(folder / kCyrillicFiles[slot]);
+            if (Loaded()[slot])
+            {
+                Loaded()[slot]->SetStandIn(LoadedCyrillic()[slot].get());
+            }
         }
 
         // Atlas textures belong to RenderWare and must be freed before it shuts down; the fonts
@@ -59,11 +81,14 @@ namespace parallax::sa::fonts
 
     void ReleaseAtlases()
     {
-        for (const auto& font : Loaded())
+        for (const Fonts* fonts : {&Loaded(), &LoadedCyrillic()})
         {
-            if (font)
+            for (const auto& font : *fonts)
             {
-                font->ReleaseAtlases();
+                if (font)
+                {
+                    font->ReleaseAtlases();
+                }
             }
         }
     }

@@ -169,6 +169,7 @@
     <ClCompile Include="Fonts.cpp" />
     <ClCompile Include="FrameCapture.cpp" />
     <ClCompile Include="GameStart.cpp" />
+    <ClCompile Include="Letters.cpp" />
     <ClCompile Include="Localization.cpp" />
     <ClCompile Include="KeyBindings.cpp" />
     <ClCompile Include="KeyboardPicture.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="Fonts.h" />
     <ClInclude Include="FrameCapture.h" />
     <ClInclude Include="GameStart.h" />
+    <ClInclude Include="Letters.h" />
     <ClInclude Include="Localization.h" />
     <ClInclude Include="KeyBindings.h" />
     <ClInclude Include="KeyboardPicture.h" />

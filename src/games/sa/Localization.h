@@ -13,6 +13,8 @@
 #include <string>
 #include <string_view>
 
+#include "games/sa/Letters.h" // Upper
+
 namespace parallax::sa::localization
 {
     // The game's languages, in the order the game numbers them (eLanguage).
@@ -48,7 +50,4 @@ namespace parallax::sa::localization
 
     // Text of the game itself, such as the name of a district, in UTF-8.
     std::string FromGame(std::string_view text);
-
-    // Capital letters, including accented ones (é -> É). Text is UTF-8.
-    std::string Upper(std::string_view text);
 }
