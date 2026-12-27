@@ -1,0 +1,173 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{9F45426F-9F8D-4D93-92AA-DE34516F8314}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>ParallaxHUD</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <!-- Only the other projects need the library, so it doesn't belong to the results in bin. -->
+    <OutDir>$(IntDir)</OutDir>
+    <ExternalIncludePath>$(IncludePath);$(ParallaxRoot)third_party;$(ExternalIncludePath)</ExternalIncludePath>
+  </PropertyGroup>
+  <!-- Making the map takes billions of steps, so this code is optimized in Debug builds too. It changes seldom, and as a
+       project of its own it is not compiled again with every change of the mod. -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <ExternalWarningLevel>Level3</ExternalWarningLevel>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/sdl- /utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ParallaxRoot)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <SupportJustMyCode>false</SupportJustMyCode>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <DebugInformationFormat>None</DebugInformationFormat>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\core\bake\Filters.h" />
+    <ClInclude Include="..\..\..\core\bake\Grid.h" />
+    <ClInclude Include="..\..\..\core\bake\Pattern.h" />
+    <ClInclude Include="..\..\..\core\bake\PointIndex.h" />
+    <ClInclude Include="..\..\..\core\bake\Polygons.h" />
+    <ClInclude Include="..\..\..\core\bake\Pool.h" />
+    <ClInclude Include="..\..\..\core\bake\Progress.h" />
+    <ClInclude Include="..\..\..\core\bake\Raster.h" />
+    <ClInclude Include="..\..\..\core\bake\Regions.h" />
+    <ClInclude Include="..\..\..\core\bake\SceneBuilder.h" />
+    <ClInclude Include="..\..\..\core\bake\SceneWriter.h" />
+    <ClInclude Include="..\..\..\core\bake\Sets.h" />
+    <ClInclude Include="..\..\..\core\bake\Simplify.h" />
+    <ClInclude Include="..\..\..\core\bake\Tiles.h" />
+    <ClInclude Include="..\..\..\core\bake\Workers.h" />
+    <ClInclude Include="..\..\..\core\bake\Write.h" />
+    <ClInclude Include="..\..\..\core\files\Archive.h" />
+    <ClInclude Include="..\..\..\core\files\Bytes.h" />
+    <ClInclude Include="..\..\..\core\files\Level.h" />
+    <ClInclude Include="..\..\..\core\files\Model.h" />
+    <ClInclude Include="..\..\..\core\files\Paths.h" />
+    <ClInclude Include="..\..\..\core\files\RenderWare.h" />
+    <ClInclude Include="..\..\..\core\files\TextTable.h" />
+    <ClInclude Include="..\..\..\core\files\Textures.h" />
+    <ClInclude Include="..\..\..\core\map\SceneFormat.h" />
+    <ClInclude Include="..\..\..\core\Vec3.h" />
+    <ClInclude Include="Baker.h" />
+    <ClInclude Include="Bars.h" />
+    <ClInclude Include="Buildings.h" />
+    <ClInclude Include="FaceIndex.h" />
+    <ClInclude Include="Ground.h" />
+    <ClInclude Include="HeightGrids.h" />
+    <ClInclude Include="Land.h" />
+    <ClInclude Include="Light.h" />
+    <ClInclude Include="Palette.h" />
+    <ClInclude Include="Parts.h" />
+    <ClInclude Include="RoadGraph.h" />
+    <ClInclude Include="RoadLayers.h" />
+    <ClInclude Include="RoadLines.h" />
+    <ClInclude Include="RoadShapes.h" />
+    <ClInclude Include="Sea.h" />
+    <ClInclude Include="Shading.h" />
+    <ClInclude Include="SurfaceFinder.h" />
+    <ClInclude Include="SurfaceNames.h" />
+    <ClInclude Include="Visibility.h" />
+    <ClInclude Include="WaterMap.h" />
+    <ClInclude Include="World.h" />
+    <ClInclude Include="ZoneCutter.h" />
+    <ClInclude Include="Zones.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\third_party\clipper2\clipper.engine.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\clipper2\clipper.offset.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\clipper2\clipper.rectclip.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\clipper2\clipper.triangulation.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\meshoptimizer\allocator.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\meshoptimizer\simplifier.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\meshoptimizer\vcacheoptimizer.cpp" />
+    <ClCompile Include="..\..\..\..\third_party\meshoptimizer\vfetchoptimizer.cpp" />
+    <ClCompile Include="..\..\..\core\bake\Filters.cpp" />
+    <ClCompile Include="..\..\..\core\bake\Pattern.cpp" />
+    <ClCompile Include="..\..\..\core\bake\Polygons.cpp" />
+    <ClCompile Include="..\..\..\core\bake\Regions.cpp" />
+    <ClCompile Include="..\..\..\core\bake\SceneBuilder.cpp" />
+    <ClCompile Include="..\..\..\core\bake\SceneWriter.cpp" />
+    <ClCompile Include="..\..\..\core\bake\Simplify.cpp" />
+    <ClCompile Include="..\..\..\core\bake\Workers.cpp" />
+    <ClCompile Include="..\..\..\core\files\Archive.cpp" />
+    <ClCompile Include="..\..\..\core\files\Level.cpp" />
+    <ClCompile Include="..\..\..\core\files\Model.cpp" />
+    <ClCompile Include="..\..\..\core\files\Paths.cpp" />
+    <ClCompile Include="..\..\..\core\files\TextTable.cpp" />
+    <ClCompile Include="..\..\..\core\files\Textures.cpp" />
+    <ClCompile Include="Baker.cpp" />
+    <ClCompile Include="Bars.cpp" />
+    <ClCompile Include="Buildings.cpp" />
+    <ClCompile Include="Ground.cpp" />
+    <ClCompile Include="HeightGrids.cpp" />
+    <ClCompile Include="Land.cpp" />
+    <ClCompile Include="Light.cpp" />
+    <ClCompile Include="Parts.cpp" />
+    <ClCompile Include="RoadGraph.cpp" />
+    <ClCompile Include="RoadLayers.cpp" />
+    <ClCompile Include="RoadLines.cpp" />
+    <ClCompile Include="RoadShapes.cpp" />
+    <ClCompile Include="Sea.cpp" />
+    <ClCompile Include="Shading.cpp" />
+    <ClCompile Include="SurfaceNames.cpp" />
+    <ClCompile Include="Visibility.cpp" />
+    <ClCompile Include="WaterMap.cpp" />
+    <ClCompile Include="World.cpp" />
+    <ClCompile Include="ZoneCutter.cpp" />
+    <ClCompile Include="Zones.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

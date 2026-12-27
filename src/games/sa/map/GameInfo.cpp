@@ -2,13 +2,15 @@
 
 #include <plugin.h>
 #include <CClock.h>
+#include <CLocalisation.h>
 #include <CMenuManager.h>
 #include <CRadar.h>
+#include <CText.h>
 #include <CTheScripts.h>
-#include <CTheZones.h>
 #include <CWorld.h>
 #include <common.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <format>
 
@@ -65,11 +67,31 @@ namespace parallax::sa::game_info
         }
     }
 
-    std::string PlaceName(float x, float y, float z)
+    std::string WaypointName()
     {
-        CZone* zone = CTheZones::FindSmallestZoneForPosition(CVector(x, y, z), false);
-        const char* name = zone ? zone->GetTranslatedName() : nullptr;
-        return name ? localization::FromGame(name) : std::string();
+        return localization::FromGame(TheText.Get("LG_49")); // from the legend of the stock map
+    }
+
+    std::string Distance(float meters)
+    {
+        if (!CLocalisation::Metric())
+        {
+            constexpr float kFeetInMeter = 3.28084f;
+            constexpr float kMetersInMile = 1609.344f;
+            const float feet = meters * kFeetInMeter;
+            return feet < 1000.0f ? std::format("{:.0f} ft", feet) : std::format("{:.2f} mi", meters / kMetersInMile);
+        }
+        if (meters < 1000.0f)
+        {
+            return std::format("{:.0f} m", meters);
+        }
+        // Every other language of the game writes a comma in its numbers.
+        std::string kilometers = std::format("{:.2f} km", meters / 1000.0f);
+        if (localization::Current() != localization::Language::English)
+        {
+            std::ranges::replace(kilometers, '.', ',');
+        }
+        return kilometers;
     }
 
     std::string Time()

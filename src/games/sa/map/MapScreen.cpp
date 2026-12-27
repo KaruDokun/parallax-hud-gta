@@ -5,20 +5,15 @@
 #define NOMINMAX
 
 #include <plugin.h>
-#include <CAudioEngine.h>
 #include <CMenuManager.h>
-#include <CPad.h>
 #include <RenderWare.h>
-#include <eAudioEvents.h>
 #include <extensions/Screen.h>
 
 #include <algorithm>
-#include <array>
 #include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <optional>
-#include <system_error>
 #include <vector>
 
 #include "core/Input.h"
@@ -31,63 +26,29 @@
 #include "core/render/Color.h"
 #include "core/render/Painter.h"
 #include "games/sa/Localization.h"
+#include "games/sa/ModSettings.h"
 #include "games/sa/Widgets.h"
 #include "games/sa/map/GameInfo.h"
+#include "games/sa/map/MapBaking.h"
+#include "games/sa/map/MapControls.h"
+#include "games/sa/map/MapIcons.h"
+#include "games/sa/map/MapMarks.h"
+#include "games/sa/map/MapState.h"
 #include "games/sa/map/MapTools.h"
 #include "games/sa/map/MapView.h"
+#include "games/sa/map/Projection.h"
 
 namespace parallax::sa::map_screen
 {
     namespace
     {
-        using Clock = std::chrono::steady_clock;
         using localization::Text;
         using widgets::Prompt;
 
-        // How far the camera is from the player when the map opens.
-        constexpr float kOpeningDistance = 1500.0f;
         constexpr float kFadeInSeconds = 0.18f;
-
-        // Per second, while a key is held.
-        constexpr float kZoomSpeed = 1.6f;
-        constexpr float kMoveSpeed = 0.7f; // parts of the camera's distance
-        constexpr float kTurnSpeed = 1.4f; // radians
-        // One notch of the mouse wheel.
-        constexpr float kZoomPerNotch = 0.22f;
-        // How far the mouse turns the map, in radians for one unit of the canvas.
-        constexpr float kTurnPerUnit = 0.004f;
-        // The mouse has to move so far, in units of the canvas, before a press becomes a drag.
-        constexpr float kDragThreshold = 6.0f;
 
         // What the map fades in from: the shade of the pause menu.
         constexpr render::Color kShade = render::Color::FromHex(0x16201A);
-
-        // The left button is down.
-        struct Press
-        {
-            int x = 0;
-            int y = 0;
-            std::optional<map::Vector> held; // the place of the map that the mouse drags
-        };
-
-        struct State
-        {
-            std::optional<map::Scene> scene;
-            bool failed = false; // the scene file is there but can't be used
-            bool open = false;
-            map::Renderer renderer;
-            map::CameraMotion motion;
-            Clock::time_point openedAt;
-            Clock::time_point drawnAt;
-            float frameSeconds = 0.0f;
-            int mouseX = 0;
-            int mouseY = 0;
-            bool mousePoints = false; // the ring is at the mouse, not in the middle
-            std::optional<Press> press;
-            bool onWaypoint = false; // the ring is on the pin of the waypoint
-            // The player's own Frame Limiter setting while the map keeps the limiter off.
-            std::optional<bool> savedLimiter;
-        };
 
         // A function-local static, constructed on first use (see Log.cpp for why).
         State& Current()
@@ -107,20 +68,6 @@ namespace parallax::sa::map_screen
         }
 
         // --- Loading --------------------------------------------------------------------------------
-
-        // Debug builds take the scene that the research scripts have made. Release builds look next to the mod.
-        std::filesystem::path SceneFile()
-        {
-#if defined(PARALLAX_DEV_ASSETS)
-            const std::filesystem::path research =
-                std::filesystem::path(PARALLAX_DEV_ASSETS).parent_path() / "bin" / "research" / "map-scene.bin";
-            if (std::filesystem::exists(research))
-            {
-                return research;
-            }
-#endif
-            return AssetDirectory() / "map-scene.bin";
-        }
 
         // The speed of the map means nothing without the video card and the resolution.
         void LogVideoCard(IDirect3DDevice9* device)
@@ -149,233 +96,19 @@ namespace parallax::sa::map_screen
             {
                 return false;
             }
-            const std::filesystem::path file = SceneFile();
-            std::error_code error;
-            if (!std::filesystem::exists(file, error))
+            const std::optional<std::filesystem::path> file = map_baking::SceneFile();
+            if (!file)
             {
-                log::Info("Map: there is no scene file, so the stock map opens");
+                log::Info("Map: the 3D map isn't ready, so the stock map opens");
                 return false;
             }
-            state.scene = map::LoadScene(device, file);
+            state.scene = map::LoadScene(device, *file);
             state.failed = !state.scene;
             if (state.scene)
             {
                 LogVideoCard(device);
             }
             return state.scene.has_value();
-        }
-
-        // --- Keys, mouse and gamepad ----------------------------------------------------------------
-
-        float Aspect()
-        {
-            return SCREEN_WIDTH / SCREEN_HEIGHT;
-        }
-
-        // 1, -1 or 0: which of two directions is held down.
-        float Direction(bool forward, bool backward)
-        {
-            return (forward ? 1.0f : 0.0f) - (backward ? 1.0f : 0.0f);
-        }
-
-        void PlaySound(eAudioEvents sound)
-        {
-            AudioEngine.ReportFrontendAudioEvent(sound, 0.0f, 1.0f);
-        }
-
-        // Where the ring is: at the mouse, or in the middle of the screen while keys or a gamepad move the map.
-        map::ScreenPoint Cursor(const State& state)
-        {
-            if (!state.mousePoints)
-            {
-                return {};
-            }
-            return {static_cast<float>(state.mouseX) / SCREEN_WIDTH * 2.0f - 1.0f,
-                    1.0f - static_cast<float>(state.mouseY) / SCREEN_HEIGHT * 2.0f};
-        }
-
-        // The place on the map that the ring points at.
-        map::Vector PlaceUnderCursor(const State& state)
-        {
-            const map::Heights& heights = state.scene->heights;
-            const map::Camera camera = map::MakeCamera(state.motion.Current(), state.motion.Ground(), Aspect(), heights);
-            return map::PickGround(camera, Cursor(state), heights.ground);
-        }
-
-        void Zoom(State& state, float amount)
-        {
-            state.motion.Zoom(amount, Cursor(state), Aspect(), state.scene->heights);
-        }
-
-        // `right` and `up` go from -1 to 1.
-        void Move(State& state, float right, float up)
-        {
-            const float step = state.motion.Target().distance * kMoveSpeed * state.frameSeconds;
-            state.motion.Pan(right * step, up * step);
-        }
-
-        void Turn(State& state, float part)
-        {
-            state.motion.Turn(part * kTurnSpeed * state.frameSeconds);
-        }
-
-        void ToggleFlatView(State& state)
-        {
-            state.motion.SetFlat(!state.motion.IsFlat());
-        }
-
-        // Goes to the player, no farther away than when the map opens.
-        void CenterOnPlayer(State& state)
-        {
-            state.mousePoints = false;
-            if (!game_info::MarksHidden())
-            {
-                const game_info::Player player = game_info::FindPlayer();
-                state.motion.FlyTo(player.x, player.y, std::min(state.motion.Target().distance, kOpeningDistance));
-            }
-        }
-
-        // Sets the waypoint at the place under the ring, or removes the one that the ring is on.
-        void ToggleWaypoint(State& state)
-        {
-            if (game_info::MarksHidden())
-            {
-                return;
-            }
-            if (state.onWaypoint)
-            {
-                game_info::RemoveWaypoint();
-                PlaySound(AE_FRONTEND_BACK);
-                return;
-            }
-            const map::Vector place = PlaceUnderCursor(state);
-            const float edge = map::kEdge - 1.0f;
-            const bool set = game_info::SetWaypoint({std::clamp(place.x, -edge, edge), std::clamp(place.y, -edge, edge)});
-            PlaySound(set ? AE_FRONTEND_SELECT : AE_FRONTEND_ERROR);
-        }
-
-        void HandleKeyboard(State& state)
-        {
-            constexpr std::array kMoveKeys{static_cast<int>('W'), static_cast<int>('A'), static_cast<int>('S'),
-                                           static_cast<int>('D'), VK_UP, VK_LEFT, VK_DOWN, VK_RIGHT};
-            if (std::ranges::any_of(kMoveKeys, [](int key) { return input::Pressed(key); }))
-            {
-                state.mousePoints = false;
-            }
-            Move(state,
-                 Direction(input::IsDown('D') || input::IsDown(VK_RIGHT), input::IsDown('A') || input::IsDown(VK_LEFT)),
-                 Direction(input::IsDown('W') || input::IsDown(VK_UP), input::IsDown('S') || input::IsDown(VK_DOWN)));
-            Turn(state, Direction(input::IsDown('E'), input::IsDown('Q')));
-
-            const float away =
-                Direction(input::IsDown(VK_SUBTRACT) || input::IsDown(VK_OEM_MINUS) || input::IsDown(VK_NEXT),
-                          input::IsDown(VK_ADD) || input::IsDown(VK_OEM_PLUS) || input::IsDown(VK_PRIOR));
-            Zoom(state, away * kZoomSpeed * state.frameSeconds);
-
-            if (input::Pressed('T'))
-            {
-                ToggleFlatView(state);
-            }
-            if (input::Pressed('C'))
-            {
-                CenterOnPlayer(state);
-            }
-            if (input::Pressed(VK_RETURN))
-            {
-                ToggleWaypoint(state);
-            }
-        }
-
-        // The left button drags the map or, with a click, sets the waypoint. The right one turns the map, the wheel
-        // zooms.
-        void HandleMouse(State& state)
-        {
-            // The game window reports the mouse here, in pixels, while a menu is open.
-            const int x = std::clamp(FrontEndMenuManager.m_nMouseTempPosX, 0, static_cast<int>(SCREEN_WIDTH));
-            const int y = std::clamp(FrontEndMenuManager.m_nMouseTempPosY, 0, static_cast<int>(SCREEN_HEIGHT));
-            const int movedX = x - state.mouseX;
-            const bool moved = movedX != 0 || y != state.mouseY;
-            state.mouseX = x;
-            state.mouseY = y;
-            const float pixelsPerUnit = render::Canvas(SCREEN_WIDTH, SCREEN_HEIGHT).Scale();
-
-            if (moved || input::Pressed(VK_LBUTTON))
-            {
-                state.mousePoints = true;
-            }
-            if (input::Pressed(VK_LBUTTON))
-            {
-                state.press = Press{x, y, std::nullopt};
-            }
-            if (state.press)
-            {
-                Press& press = *state.press;
-                const float distance = std::hypot(static_cast<float>(x - press.x), static_cast<float>(y - press.y));
-                if (!press.held && distance > kDragThreshold * pixelsPerUnit)
-                {
-                    press.held = PlaceUnderCursor(state);
-                }
-                if (press.held)
-                {
-                    state.motion.Drag(*press.held, Cursor(state), state.frameSeconds, Aspect(), state.scene->heights);
-                }
-                if (!input::IsDown(VK_LBUTTON))
-                {
-                    if (press.held)
-                    {
-                        state.motion.Release();
-                    }
-                    // Losing the window's focus also ends the press, but it isn't a click. Neither is a click on the
-                    // bar, which hides the map.
-                    else if (input::Released(VK_LBUTTON) && static_cast<float>(y) > kBarHeight * pixelsPerUnit)
-                    {
-                        ToggleWaypoint(state);
-                    }
-                    state.press.reset();
-                }
-            }
-
-            if (input::IsDown(VK_RBUTTON))
-            {
-                state.motion.Turn(static_cast<float>(movedX) / pixelsPerUnit * kTurnPerUnit);
-            }
-
-            const CMouseControllerState& mouse = CPad::NewMouseControllerState;
-            Zoom(state, Direction(mouse.wheelDown != 0, mouse.wheelUp != 0) * kZoomPerNotch);
-        }
-
-        // The left stick moves the map, the right one turns and zooms it, and the triggers zoom too. The buttons are
-        // the same as in GTA 6: pressing the left stick goes to the player, pressing the right one switches between
-        // 2D and 3D, Square sets the waypoint.
-        void HandleGamepad(State& state)
-        {
-            // While a menu is open, the game keeps the keyboard and the mouse out of this state.
-            const CPad* pad = CPad::GetPad(0);
-            const CControllerState& now = pad->NewState;
-            const CControllerState& before = pad->OldState;
-            const auto stick = [](short value) { return std::clamp(static_cast<float>(value) / 128.0f, -1.0f, 1.0f); };
-
-            if (now.LeftStickX != 0 || now.LeftStickY != 0)
-            {
-                state.mousePoints = false;
-                Move(state, stick(now.LeftStickX), -stick(now.LeftStickY));
-            }
-            Turn(state, stick(now.RightStickX));
-            const float away = stick(now.RightStickY) + Direction(now.LeftShoulder2 != 0, now.RightShoulder2 != 0);
-            Zoom(state, std::clamp(away, -1.0f, 1.0f) * kZoomSpeed * state.frameSeconds);
-
-            if (now.ShockButtonL != 0 && before.ShockButtonL == 0)
-            {
-                CenterOnPlayer(state);
-            }
-            if (now.ShockButtonR != 0 && before.ShockButtonR == 0)
-            {
-                ToggleFlatView(state);
-            }
-            if (now.ButtonSquare != 0 && before.ButtonSquare == 0)
-            {
-                ToggleWaypoint(state);
-            }
         }
 
         // --- What the screen shows ------------------------------------------------------------------
@@ -389,10 +122,16 @@ namespace parallax::sa::map_screen
             static constexpr Text kSet{"SET WAYPOINT", "PLACER UN REPÈRE", "WEGPUNKT SETZEN", "IMPOSTA TAPPA", "FIJAR DESTINO"};
             static constexpr Text kRemove{"REMOVE WAYPOINT", "RETIRER LE REPÈRE", "WEGPUNKT ENTFERNEN", "RIMUOVI TAPPA",
                                           "QUITAR DESTINO"};
+            static constexpr Text kIndex{"INDEX", "INDEX", "INDEX", "INDICE", "ÍNDICE"};
+            static constexpr Text kSelect{"SELECT", "CHOISIR", "AUSWÄHLEN", "SELEZIONA", "SELECCIONAR"};
             static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS"};
 
             const bool flat = state.motion.IsFlat();
             std::vector<Prompt> prompts;
+            if (!state.marks.All().empty())
+            {
+                prompts.push_back({kIndex, "TAB"});
+            }
             if (!game_info::MarksHidden())
             {
                 prompts.push_back({kCenter, "C"});
@@ -402,7 +141,11 @@ namespace parallax::sa::map_screen
             {
                 prompts.push_back({kTurn, "Q / E"});
             }
-            if (!game_info::MarksHidden())
+            if (state.index.IsOpen() && !state.index.Place())
+            {
+                prompts.push_back({kSelect, "ENTER"});
+            }
+            else if (!game_info::MarksHidden())
             {
                 prompts.push_back({state.onWaypoint ? kRemove : kSet, "ENTER"});
             }
@@ -410,46 +153,103 @@ namespace parallax::sa::map_screen
             return prompts;
         }
 
-        // Where a point of the world is on the canvas; nothing if it is out of view.
-        std::optional<render::Vec2> ToCanvas(const map::Camera& camera, const render::Canvas& canvas, float x, float y, float z)
-        {
-            const auto [sx, sy, sz, w] = map::Project(camera, x, y, z);
-            if (w <= 0.0f || std::abs(sx) > w || std::abs(sy) > w)
-            {
-                return std::nullopt;
-            }
-            return render::Vec2{(sx / w * 0.5f + 0.5f) * canvas.Width(), (0.5f - sy / w * 0.5f) * canvas.Height()};
-        }
-
-        std::optional<PlayerMark> MarkPlayer(const map::Camera& camera, const render::Canvas& canvas)
+        std::optional<PlayerMark> MarkPlayer(const Projection& projection)
         {
             if (game_info::MarksHidden())
             {
                 return std::nullopt;
             }
             const game_info::Player player = game_info::FindPlayer();
-            const std::optional<render::Vec2> position = ToCanvas(camera, canvas, player.x, player.y, player.z);
+            const std::optional<render::Vec2> position = projection.Place(player.x, player.y, player.z);
             // The arrow lies on the ground, so its direction on the screen follows from a second point ahead.
             constexpr float kAhead = 20.0f;
-            const auto [ax, ay, az, aw] = map::Project(camera, player.x - std::sin(player.heading) * kAhead,
-                                                       player.y + std::cos(player.heading) * kAhead, player.z);
-            if (!position || aw <= 0.0f)
+            const std::optional<render::Vec2> ahead =
+                projection.Place(player.x - std::sin(player.heading) * kAhead,
+                                 player.y + std::cos(player.heading) * kAhead, player.z, 1000.0f);
+            if (!position || !ahead)
             {
                 return std::nullopt;
             }
-            const float dx = (ax / aw * 0.5f + 0.5f) * canvas.Width() - position->x;
-            const float dy = (0.5f - ay / aw * 0.5f) * canvas.Height() - position->y;
-            return PlayerMark{*position, std::atan2(dx, -dy)};
+            return PlayerMark{*position, std::atan2(ahead->x - position->x, position->y - ahead->y)};
         }
 
-        std::optional<render::Vec2> MarkWaypoint(const State& state, const map::Camera& camera, const render::Canvas& canvas)
+        // Finds the way again when the waypoint has changed.
+        void FollowWaypoint(State& state)
         {
-            const std::optional<game_info::Place> place = game_info::Waypoint();
-            if (!place || game_info::MarksHidden())
+            const std::optional<game_info::Place> goal =
+                game_info::MarksHidden() ? std::nullopt : game_info::Waypoint();
+            if (goal == state.goal)
+            {
+                return;
+            }
+            state.goal = goal;
+            state.way = {};
+            if (goal)
+            {
+                const game_info::Player player = game_info::FindPlayer();
+                state.way = FindWay(*state.scene, {player.x, player.y, player.z}, goal->x, goal->y);
+            }
+            state.overlay.ShowRoute(state.way.points);
+        }
+
+        std::optional<render::Vec2> MarkWaypoint(const State& state, const Projection& projection)
+        {
+            if (!state.goal)
             {
                 return std::nullopt;
             }
-            return ToCanvas(camera, canvas, place->x, place->y, state.scene->heights.ground.At(place->x, place->y));
+            const auto [x, y] = *state.goal;
+            return projection.Place(x, y, state.scene->heights.surface.At(x, y));
+        }
+
+        // The district that the player points at; from afar, where only the names of counties are shown, the county.
+        // Nobody knows what is in the fog.
+        const District* DistrictAt(const State& state, const map::Vector& place)
+        {
+            if (state.fog.Hides(place.x, place.y))
+            {
+                return nullptr;
+            }
+            const bool counties = state.motion.Current().distance > kCountiesFrom;
+            return counties ? state.districts.CountyAt(place.x, place.y) : state.districts.At(place.x, place.y);
+        }
+
+        // The place that is highlighted in the index. The ring stays on it until the player moves the map or points at
+        // something else with the mouse.
+        const blips::Blip* ChosenPlace(const State& state)
+        {
+            const blips::Blip* place = state.index.Place();
+            const bool mouseOnMap = state.mousePoints && !MouseOnIndex(state);
+            const map::View& target = state.motion.Target();
+            return place && !mouseOnMap && std::hypot(target.x - place->x, target.y - place->y) < 1.0f ? place : nullptr;
+        }
+
+        // The name of the district around a place; empty in the fog.
+        std::string DistrictName(const State& state, float x, float y)
+        {
+            return state.fog.Hides(x, y) ? std::string() : state.districts.NameAt(x, y);
+        }
+
+        // What the ring points at.
+        std::optional<Card> DescribeTarget(const State& state)
+        {
+            const std::optional<MapMarks::Target> target = state.marks.Pointed();
+            // To the waypoint it is the length of the route, to other places the direct way.
+            const std::string wayLength = game_info::Distance(state.way.length);
+            if (!target)
+            {
+                return state.onWaypoint ? std::optional(Card{game_info::WaypointName(),
+                                                             DistrictName(state, state.goal->x, state.goal->y), wayLength})
+                                        : std::nullopt;
+            }
+            const blips::Blip& blip = *target->blip;
+            if (state.onWaypoint)
+            {
+                return Card{blip.name, DistrictName(state, blip.x, blip.y), wayLength};
+            }
+            const game_info::Player player = game_info::FindPlayer();
+            return Card{blip.name, DistrictName(state, blip.x, blip.y),
+                        game_info::Distance(std::hypot(blip.x - player.x, blip.y - player.y))};
         }
 
         // --- The frame limiter ----------------------------------------------------------------------
@@ -475,6 +275,7 @@ namespace parallax::sa::map_screen
 
     void Install()
     {
+        map_icons::Install();
         plugin::Events::d3dLostEvent += [] { Current().renderer.ReleaseVideoMemory(); };
         plugin::Events::shutdownRwEvent += []
         {
@@ -492,6 +293,8 @@ namespace parallax::sa::map_screen
         {
             return false;
         }
+        const Clock::time_point begin = Clock::now();
+        const game_info::Player player = game_info::FindPlayer();
         if (game_info::MarksHidden())
         {
             // The stock map opens in the middle then, because the player's place would tell nothing.
@@ -499,7 +302,6 @@ namespace parallax::sa::map_screen
         }
         else
         {
-            const game_info::Player player = game_info::FindPlayer();
             state.motion.JumpTo(player.x, player.y, kOpeningDistance, state.scene->heights);
         }
         state.open = true;
@@ -507,13 +309,30 @@ namespace parallax::sa::map_screen
         state.mouseY = std::clamp(FrontEndMenuManager.m_nMouseTempPosY, 0, static_cast<int>(SCREEN_HEIGHT));
         state.mousePoints = false;
         state.press.reset();
+        state.scrolled = 0.0f;
         state.onWaypoint = false;
+        state.goal.reset();
+        state.way = {};
+        const map::HeightGrid& ground = state.scene->heights.surface;
+        state.districts.Read(ground);
+        if (mod_settings::MapFog())
+        {
+            state.fog.Read(game_info::MarksHidden() ? std::nullopt : std::optional(map::GroundPoint{player.x, player.y}));
+        }
+        else
+        {
+            state.fog.Clear();
+        }
+        state.overlay.Read(state.districts, ground, state.fog);
+        state.names.Read(state.districts.All(), ground, state.fog);
+        state.marks.Read(ground);
+        state.index.Fill(state.marks.All(), state.districts, player.x, player.y);
         state.openedAt = state.drawnAt = Clock::now();
         state.frameSeconds = 0.0f;
         LiftFrameLimiter(state);
         map_tools::Reset();
         input::Consume(); // the key that opened the map must not act on it
-        log::Info("Map opened");
+        log::Info("Map opened in {:.1f} ms", SecondsBetween(begin, Clock::now()) * 1000.0f);
         return true;
     }
 
@@ -535,6 +354,12 @@ namespace parallax::sa::map_screen
         return Current().open;
     }
 
+    bool GoBack()
+    {
+        State& state = Current();
+        return state.open && LeaveList(state);
+    }
+
     void HandleInput()
     {
         State& state = Current();
@@ -542,9 +367,7 @@ namespace parallax::sa::map_screen
         {
             return;
         }
-        HandleMouse(state);
-        HandleKeyboard(state);
-        HandleGamepad(state);
+        HandleControls(state);
 #if defined(DEBUG)
         map_tools::HandleInput(state.motion.Current());
 #endif
@@ -566,37 +389,86 @@ namespace parallax::sa::map_screen
 
         const map::Camera camera = map::MakeCamera(state.motion.Current(), state.motion.Ground(), Aspect(),
                                                    state.scene->heights);
-        state.renderer.Draw(device, *state.scene, camera);
-        const float mapSeconds = SecondsBetween(now, Clock::now());
+        const map::Vector place = PlaceUnderCursor(state);
+        const District* district = DistrictAt(state, place);
+        state.overlay.ShowBorder(district);
+        FollowWaypoint(state);
+        state.overlay.Update();
+        state.renderer.Draw(device, *state.scene, state.overlay.Get(), camera);
+        [[maybe_unused]] const Clock::time_point sceneDrawn = Clock::now();
 
         const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
         render::Painter painter(canvas);
+        const Projection projection(camera, canvas);
 
-        const map::ScreenPoint pointed = Cursor(state);
-        const render::Vec2 cursor{(pointed.x * 0.5f + 0.5f) * canvas.Width(), (0.5f - pointed.y * 0.5f) * canvas.Height()};
-        const std::optional<render::Vec2> waypoint = MarkWaypoint(state, camera, canvas);
-        state.onWaypoint = waypoint && IsOnWaypoint(cursor, *waypoint);
-        const map::Vector place = PlaceUnderCursor(state);
+        const map::ScreenPoint ring = Cursor(state);
+        render::Vec2 cursor{(ring.x * 0.5f + 0.5f) * canvas.Width(), (0.5f - ring.y * 0.5f) * canvas.Height()};
+        const std::optional<PlayerMark> player = MarkPlayer(projection);
+        std::optional<render::Vec2> waypoint = MarkWaypoint(state, projection);
+        // At a mark the waypoint is a ring around its icon instead of a pin.
+        const bool atMark = state.goal && state.marks.At(state.goal->x, state.goal->y);
+        state.onWaypoint = waypoint && !atMark && IsOnWaypoint(cursor, *waypoint);
+        // The player and the waypoint lie on top of the marks. While the mouse drags the map, it points at nothing.
+        const bool covered = state.onWaypoint || (player && IsOnPlayer(cursor, player->position));
+        const bool dragged = state.press && state.press->held;
+        state.marks.Filter([&](const blips::Blip& blip) { return state.index.Shows(blip); });
+        state.marks.Choose(ChosenPlace(state));
+        state.marks.Update(projection, covered || dragged ? std::nullopt : std::optional(cursor), state.frameSeconds);
+        const std::optional<MapMarks::Target> pointed = state.marks.Pointed();
+        std::optional<render::Vec2> waypointRing;
+        if (const auto mark = state.goal ? state.marks.At(state.goal->x, state.goal->y) : std::nullopt)
+        {
+            waypoint.reset();
+            waypointRing = mark->center;
+            state.onWaypoint = pointed && pointed->blip == mark->blip;
+        }
+        const std::optional<Card> card = DescribeTarget(state);
+        // The ring closes around what it points at.
+        if (pointed)
+        {
+            cursor = pointed->center;
+        }
+        else if (state.onWaypoint)
+        {
+            cursor = WaypointCenter(*waypoint);
+        }
         const std::vector<Prompt> prompts = Prompts(state);
         const View view{
             .time = game_info::Time(),
             .money = game_info::Money(),
-            .place = game_info::PlaceName(place.x, place.y, place.z),
-            .player = MarkPlayer(camera, canvas),
+            .place = district ? district->name : std::string(),
+            .card = card,
+            .player = player,
             .waypoint = waypoint,
+            .waypointRing = waypointRing,
             .cursor = cursor,
+            .pointer = MouseOnIndex(state) ? std::optional(MouseOnCanvas(state)) : std::nullopt,
             .prompts = prompts,
+            .indexOpened = state.index.Opened(),
+            .indexWidth = MapIndex::kPanelWidth,
         };
-        map_screen::Draw(painter, view);
 
-        const float covered = 1.0f - SecondsBetween(state.openedAt, now) / kFadeInSeconds;
-        painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kShade.Faded(covered));
+        std::vector<render::Rect> taken{state.index.Area()};
+        AddFrameAreas(painter, view, taken);
+        state.marks.AddAreas(taken);
+        state.names.Update(projection, painter, taken, state.frameSeconds);
+        state.names.Draw(painter);
+        state.marks.Draw(painter, state.lastCamera == camera.combined);
+        state.lastCamera = camera.combined;
+        DrawPlaces(painter, view);
+        DrawFrame(painter, view);
+        state.index.Draw(painter, state.frameSeconds);
+        DrawPointer(painter, view);
+
+        const float fade = 1.0f - SecondsBetween(state.openedAt, now) / kFadeInSeconds;
+        painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kShade.Faded(fade));
 
 #if defined(DEBUG)
-        map_tools::CountFrame(state.motion.Current(), state.renderer, state.frameSeconds, mapSeconds);
+        map_tools::CountFrame(state.motion.Current(), state.renderer,
+                              {.frame = state.frameSeconds,
+                               .scene = SecondsBetween(now, sceneDrawn),
+                               .contents = SecondsBetween(sceneDrawn, Clock::now())});
         map_tools::DrawPanel(painter, state.motion.Current(), state.renderer);
-#else
-        static_cast<void>(mapSeconds);
 #endif
     }
 }

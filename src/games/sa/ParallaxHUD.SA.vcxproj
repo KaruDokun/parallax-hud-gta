@@ -54,7 +54,9 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>games/sa/Precompiled.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>games/sa/Precompiled.h</ForcedIncludeFiles>
       <WarningLevel>Level3</WarningLevel>
       <ExternalWarningLevel>Level3</ExternalWarningLevel>
       <LanguageStandard>stdcpplatest</LanguageStandard>
@@ -106,18 +108,62 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\core\Input.cpp" />
-    <ClCompile Include="..\..\core\Log.cpp" />
-    <ClCompile Include="..\..\core\map\Camera.cpp" />
-    <ClCompile Include="..\..\core\map\Renderer.cpp" />
-    <ClCompile Include="..\..\core\map\Scene.cpp" />
-    <ClCompile Include="..\..\core\Module.cpp" />
-    <ClCompile Include="..\..\core\render\Canvas.cpp" />
-    <ClCompile Include="..\..\core\render\Font.cpp" />
-    <ClCompile Include="..\..\core\render\Image.cpp" />
-    <ClCompile Include="..\..\core\render\Painter.cpp" />
-    <ClCompile Include="..\..\core\render\Pixels.cpp" />
-    <ClCompile Include="..\..\core\render\StbImplementation.cpp" />
+    <ClCompile Include="..\..\core\Input.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\Log.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\map\Camera.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\map\Outline.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\map\Renderer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\map\Roads.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\map\Scene.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\Module.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\Canvas.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\Font.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\Image.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\Painter.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\Pixels.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\StbImplementation.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="Brightness.cpp" />
     <ClCompile Include="ControlsTab.cpp" />
     <ClCompile Include="Fonts.cpp" />
@@ -127,18 +173,34 @@
     <ClCompile Include="KeyBindings.cpp" />
     <ClCompile Include="KeyboardPicture.cpp" />
     <ClCompile Include="Missions.cpp" />
+    <ClCompile Include="ModSettings.cpp" />
     <ClCompile Include="GameSettings.cpp" />
     <ClCompile Include="Icons.cpp" />
     <ClCompile Include="LoadScreen.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="map\Blips.cpp" />
+    <ClCompile Include="map\Districts.cpp" />
+    <ClCompile Include="map\Fog.cpp" />
     <ClCompile Include="map\GameInfo.cpp" />
+    <ClCompile Include="map\MapBaking.cpp" />
+    <ClCompile Include="map\MapControls.cpp" />
+    <ClCompile Include="map\MapIcons.cpp" />
+    <ClCompile Include="map\MapIndex.cpp" />
+    <ClCompile Include="map\MapMarks.cpp" />
+    <ClCompile Include="map\MapNames.cpp" />
+    <ClCompile Include="map\MapOverlay.cpp" />
+    <ClCompile Include="map\MapRoute.cpp" />
     <ClCompile Include="map\MapScreen.cpp" />
     <ClCompile Include="map\MapTools.cpp" />
     <ClCompile Include="map\MapView.cpp" />
+    <ClCompile Include="map\Territories.cpp" />
     <ClCompile Include="Panorama.cpp" />
     <ClCompile Include="PauseBackdrop.cpp" />
     <ClCompile Include="PauseMenu.cpp" />
     <ClCompile Include="PauseMenuView.cpp" />
+    <ClCompile Include="Precompiled.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="RadioPreview.cpp" />
     <ClCompile Include="RenderTest.cpp" />
     <ClCompile Include="SaveInfo.cpp" />
@@ -157,8 +219,12 @@
     <ClInclude Include="..\..\core\Log.h" />
     <ClInclude Include="..\..\core\map\Camera.h" />
     <ClInclude Include="..\..\core\map\HeightGrid.h" />
+    <ClInclude Include="..\..\core\map\Outline.h" />
+    <ClInclude Include="..\..\core\map\Overlay.h" />
     <ClInclude Include="..\..\core\map\Renderer.h" />
+    <ClInclude Include="..\..\core\map\Roads.h" />
     <ClInclude Include="..\..\core\map\Scene.h" />
+    <ClInclude Include="..\..\core\map\SceneFormat.h" />
     <ClInclude Include="..\..\core\Module.h" />
     <ClInclude Include="..\..\core\render\Canvas.h" />
     <ClInclude Include="..\..\core\render\Color.h" />
@@ -177,17 +243,34 @@
     <ClInclude Include="KeyBindings.h" />
     <ClInclude Include="KeyboardPicture.h" />
     <ClInclude Include="Missions.h" />
+    <ClInclude Include="ModSettings.h" />
     <ClInclude Include="GameSettings.h" />
     <ClInclude Include="Icons.h" />
     <ClInclude Include="LoadScreen.h" />
+    <ClInclude Include="map\Blips.h" />
+    <ClInclude Include="map\Districts.h" />
+    <ClInclude Include="map\Fog.h" />
     <ClInclude Include="map\GameInfo.h" />
+    <ClInclude Include="map\GameZones.h" />
+    <ClInclude Include="map\MapBaking.h" />
+    <ClInclude Include="map\MapControls.h" />
+    <ClInclude Include="map\MapIcons.h" />
+    <ClInclude Include="map\MapIndex.h" />
+    <ClInclude Include="map\MapMarks.h" />
+    <ClInclude Include="map\MapNames.h" />
+    <ClInclude Include="map\MapOverlay.h" />
+    <ClInclude Include="map\MapRoute.h" />
     <ClInclude Include="map\MapScreen.h" />
+    <ClInclude Include="map\MapState.h" />
     <ClInclude Include="map\MapTools.h" />
     <ClInclude Include="map\MapView.h" />
+    <ClInclude Include="map\Projection.h" />
+    <ClInclude Include="map\Territories.h" />
     <ClInclude Include="Panorama.h" />
     <ClInclude Include="PauseBackdrop.h" />
     <ClInclude Include="PauseMenu.h" />
     <ClInclude Include="PauseMenuView.h" />
+    <ClInclude Include="Precompiled.h" />
     <ClInclude Include="RadioPreview.h" />
     <ClInclude Include="RenderTest.h" />
     <ClInclude Include="SaveInfo.h" />
@@ -200,6 +283,11 @@
     <ClInclude Include="StartupLoad.h" />
     <ClInclude Include="VideoSettings.h" />
     <ClInclude Include="Widgets.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="bake\ParallaxHUD.SA.Baker.vcxproj">
+      <Project>{9f45426f-9f8d-4d93-92aa-de34516f8314}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
