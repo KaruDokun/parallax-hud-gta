@@ -10,14 +10,19 @@ A GTA 6-style user interface for the classic 3D-era GTA games — starting with 
 
 ![The start screen: a live view of Grove Street with the title and three key prompts](docs/images/start-screen.jpg)
 
+| The 3D map | A route to the waypoint |
+|---|---|
+| ![Las Venturas on the 3D map: casinos as plain blue buildings, with icons and names](docs/images/map.jpg) | ![Los Santos from above, with a route from Jefferson to Mulholland](docs/images/map-route.jpg) |
+
 | Pause menu | Controls | Settings |
 |---|---|---|
 | ![The pause menu: a green side panel over a blurred frame of the game](docs/images/pause-menu.jpg) | ![The Controls tab: a keyboard and a mouse with the keys in use marked by color](docs/images/settings-controls.jpg) | ![The Display tab: a list of options with a description on the right](docs/images/settings-display.jpg) |
 
 ## What it does
 
-Version 0.1 replaces the menus of San Andreas:
+It replaces the menus and the map of San Andreas:
 
+- **3D map** — the whole state in the style of GTA 6: flat from above, tilting into streets and towers as you zoom in. With icons, an index of places, names, gang territories, fog over unseen places and a route to your waypoint.
 - **Start screen** — a live view of San Andreas instead of the old menu. With a save, it shows the town where you saved, at the time and in the weather of the save.
 - **Load Game** — the mission, progress, date, town and a picture for each save.
 - **Pause menu** — a side panel over a blurred frame of the game.
@@ -25,7 +30,7 @@ Version 0.1 replaces the menus of San Andreas:
 - **Controls** — every key on a picture of a keyboard and a mouse, changed right there, with four ready schemes.
 - **Five languages** — English, French, German, Italian and Spanish, following the game.
 
-Map, Brief, Stats and the page for saving the game still look as in the original. A 3D map, a new HUD and a minimap come in later versions: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
+Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in the next version: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 
 ## Installation
 
@@ -37,7 +42,9 @@ You need GTA San Andreas **1.0 US**. With any other version the mod stays off, a
    - **With an ASI loader only:** copy the contents of `modloader/ParallaxHUD` from the archive into the game's `scripts` folder.
 3. Start the game.
 
-**To update,** unpack the new version over the old one. Your own keys are kept.
+**At the first start** the mod makes the 3D map from your game files, once and in the background. You can play meanwhile: a thin bar shows the progress, and the original map opens until the new one is ready. It takes from half a minute to a few minutes, and 112 MB on the disk.
+
+**To update,** unpack the new version over the old one. Your own keys are kept. If the new version makes a better map, it is made again.
 
 **To remove the mod,** delete `ParallaxHUD.SA.asi` and the `ParallaxHUD` folder next to it. Settings and keys you changed stay in the game: to go back to the original ones, choose **Restore All** in the settings first.
 
@@ -56,12 +63,26 @@ The keys for each screen are shown at the bottom right.
 | **Q**, **E** | Previous and next settings tab |
 | **Del** | Restore the defaults of a tab, clear a key, or delete a save |
 
-The mouse and the gamepad work in the pause menu only.
+The mouse and the gamepad work in the pause menu and on the map.
+
+### On the map
+
+| Keyboard | Mouse | Gamepad | What it does |
+|---|---|---|---|
+| **W A S D**, arrows | drag | left stick | Move |
+| **+ −**, **Page Up**, **Page Down** | wheel | right stick, **L2**, **R2** | Zoom |
+| **Q**, **E** | drag with the right button | right stick | Turn |
+| **T** | | press the right stick | 2D or 3D view |
+| **C** | | press the left stick | Go to the player |
+| **Enter** | click | **Square** | Set or remove the waypoint |
+| **Tab** | click on an icon at the left | D-pad | Index of all places |
+| **G** | | **L1** | Hide or show gang territories |
+| **Backspace**, **Esc** | | **Triangle** | Back |
 
 ## Principles
 
 - GTA 6 inspires the layout and behavior. Icons, fonts and colors are original — no GTA 6 assets are used.
-- No game files are redistributed. The future 3D map will be built on the player's PC from their own copy of the game.
+- No game files are redistributed. The 3D map is made on the player's PC from their own copy of the game.
 - Single-player only.
 
 ## Building
