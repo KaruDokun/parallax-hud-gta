@@ -2,33 +2,49 @@
   <img src="docs/images/logo.png" alt="ParallaxHUD" width="600">
 </h1>
 
-[![Build](https://github.com/anc1eeent/parallax-hud-gta/actions/workflows/build.yml/badge.svg)](https://github.com/anc1eeent/parallax-hud-gta/actions/workflows/build.yml)
+<p align="center">
+  A GTA 6-style user interface for the classic 3D-era GTA games, starting with <b>GTA San Andreas</b>.
+</p>
 
-A GTA 6-style user interface for the classic 3D-era GTA games — starting with **GTA San Andreas**.
+<p align="center">
+  <a href="https://github.com/anc1eeent/parallax-hud-gta/actions/workflows/build.yml"><img src="https://github.com/anc1eeent/parallax-hud-gta/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+</p>
 
-**[Download the latest version](https://github.com/anc1eeent/parallax-hud-gta/releases)** · [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md)
+<p align="center">
+  <b><a href="https://github.com/anc1eeent/parallax-hud-gta/releases">Download the latest version</a></b>
+  &nbsp;·&nbsp; <a href="#installation">Installation</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+  &nbsp;·&nbsp; <a href="docs/ROADMAP.md">Roadmap</a>
+</p>
 
-![The start screen: a live view of Grove Street with the title and three key prompts](docs/images/start-screen.jpg)
+<img src="docs/images/map.jpg" alt="Las Venturas on the 3D map: casinos as plain blue buildings, with icons and names" width="100%">
 
-| The 3D map | A route to the waypoint |
-|---|---|
-| ![Las Venturas on the 3D map: casinos as plain blue buildings, with icons and names](docs/images/map.jpg) | ![Los Santos from above, with a route from Jefferson to Mulholland](docs/images/map-route.jpg) |
+## The 3D map
 
-| Pause menu | Controls | Settings |
-|---|---|---|
-| ![The pause menu: a green side panel over a blurred frame of the game](docs/images/pause-menu.jpg) | ![The Controls tab: a keyboard and a mouse with the keys in use marked by color](docs/images/settings-controls.jpg) | ![The Display tab: a list of options with a description on the right](docs/images/settings-display.jpg) |
+The whole state in the style of GTA 6: flat from above, tilting into streets and towers as you zoom in. The mod makes it on your PC, from your own copy of the game.
 
-## What it does
+- **Icons** for every kind of place, and an index that flies to the one you choose
+- **A route** along the roads to your waypoint, with its length
+- **Names** of cities and districts, in the language of the game
+- **Gang territories**, shown or hidden with one key
+- **Fog** over the places where you have never been
 
-It replaces the menus and the map of San Andreas:
+<img src="docs/images/map-route.jpg" alt="Los Santos from above, with a route from Jefferson to Mulholland" width="100%">
 
-- **3D map** — the whole state in the style of GTA 6: flat from above, tilting into streets and towers as you zoom in. With icons, an index of places, names, gang territories, fog over unseen places and a route to your waypoint.
-- **Start screen** — a live view of San Andreas instead of the old menu. With a save, it shows the town where you saved, at the time and in the weather of the save.
-- **Load Game** — the mission, progress, date, town and a picture for each save.
-- **Pause menu** — a side panel over a blurred frame of the game.
-- **Settings** — the game's options in one screen, with a description for each.
-- **Controls** — every key on a picture of a keyboard and a mouse, changed right there, with four ready schemes.
-- **Five languages** — English, French, German, Italian and Spanish, following the game.
+## The menus
+
+The game starts with a live view of San Andreas. With a save, it is the town where you saved, at the same time of day and in the same weather.
+
+<img src="docs/images/start-screen.jpg" alt="The start screen: a live view of Grove Street with the title and three key prompts" width="100%">
+
+The pause menu is a side panel over a blurred frame of the game, and Load Game shows the mission, the progress and a picture for each save. The settings have the game's options in one place, and keys are changed right on a picture of a keyboard and a mouse.
+
+<p align="center">
+  <img src="docs/images/pause-menu.jpg" alt="The pause menu: a green side panel over a blurred frame of the game" width="49%">
+  <img src="docs/images/settings-controls.jpg" alt="The Controls tab: a keyboard and a mouse with the keys in use marked by color" width="49%">
+</p>
+
+Everything is in the game's five languages: English, French, German, Italian and Spanish.
 
 Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in the next version: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 
