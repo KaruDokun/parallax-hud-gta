@@ -119,6 +119,10 @@ namespace parallax::sa::map_screen
             static constexpr Text kFlatView{"2D VIEW", "VUE 2D", "2D-ANSICHT", "VISTA 2D", "VISTA 2D"};
             static constexpr Text kSpaceView{"3D VIEW", "VUE 3D", "3D-ANSICHT", "VISTA 3D", "VISTA 3D"};
             static constexpr Text kTurn{"ROTATE", "PIVOTER", "DREHEN", "RUOTA", "GIRAR"};
+            static constexpr Text kHideTerritories{"HIDE TERRITORIES", "MASQUER TERRITOIRES", "REVIERE AUSBLENDEN",
+                                                   "NASCONDI TERRITORI", "OCULTAR TERRITORIOS"};
+            static constexpr Text kShowTerritories{"SHOW TERRITORIES", "AFFICHER TERRITOIRES", "REVIERE EINBLENDEN",
+                                                   "MOSTRA TERRITORI", "MOSTRAR TERRITORIOS"};
             static constexpr Text kSet{"SET WAYPOINT", "PLACER UN REPÈRE", "WEGPUNKT SETZEN", "IMPOSTA TAPPA", "FIJAR DESTINO"};
             static constexpr Text kRemove{"REMOVE WAYPOINT", "RETIRER LE REPÈRE", "WEGPUNKT ENTFERNEN", "RIMUOVI TAPPA",
                                           "QUITAR DESTINO"};
@@ -140,6 +144,10 @@ namespace parallax::sa::map_screen
             if (!flat)
             {
                 prompts.push_back({kTurn, "Q / E"});
+            }
+            if (state.overlay.HasTerritories())
+            {
+                prompts.push_back({mod_settings::MapTerritories() ? kHideTerritories : kShowTerritories, "G"});
             }
             if (state.index.IsOpen() && !state.index.Place())
             {
@@ -313,6 +321,7 @@ namespace parallax::sa::map_screen
         state.onWaypoint = false;
         state.goal.reset();
         state.way = {};
+        state.texts.clear();
         const map::HeightGrid& ground = state.scene->heights.surface;
         state.districts.Read(ground);
         if (mod_settings::MapFog())
@@ -323,7 +332,7 @@ namespace parallax::sa::map_screen
         {
             state.fog.Clear();
         }
-        state.overlay.Read(state.districts, ground, state.fog);
+        state.overlay.Read(state.districts, ground, state.fog, mod_settings::MapTerritories());
         state.names.Read(state.districts.All(), ground, state.fog);
         state.marks.Read(ground);
         state.index.Fill(state.marks.All(), state.districts, player.x, player.y);
@@ -413,7 +422,8 @@ namespace parallax::sa::map_screen
         const bool dragged = state.press && state.press->held;
         state.marks.Filter([&](const blips::Blip& blip) { return state.index.Shows(blip); });
         state.marks.Choose(ChosenPlace(state));
-        state.marks.Update(projection, covered || dragged ? std::nullopt : std::optional(cursor), state.frameSeconds);
+        state.marks.Update(projection, covered || dragged ? std::nullopt : std::optional(cursor), state.texts,
+                           state.frameSeconds);
         const std::optional<MapMarks::Target> pointed = state.marks.Pointed();
         std::optional<render::Vec2> waypointRing;
         if (const auto mark = state.goal ? state.marks.At(state.goal->x, state.goal->y) : std::nullopt)
@@ -448,6 +458,8 @@ namespace parallax::sa::map_screen
             .indexWidth = MapIndex::kPanelWidth,
         };
 
+        state.texts.clear();
+        AddTexts(painter, view, state.texts);
         std::vector<render::Rect> taken{state.index.Area()};
         AddFrameAreas(painter, view, taken);
         state.marks.AddAreas(taken);

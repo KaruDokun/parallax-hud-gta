@@ -17,8 +17,15 @@ namespace parallax::sa
     class MapOverlay
     {
     public:
-        // Call when the map opens. The districts and the ground have to stay where they are until the next call.
-        void Read(const Districts& districts, const map::HeightGrid& ground, const Fog& fog);
+        // Call when the map opens. The districts, the ground and the fog have to stay where they are until the next call.
+        void Read(const Districts& districts, const map::HeightGrid& ground, const Fog& fog, bool showTerritories);
+
+        // The territories of the gangs. There are none before the gang wars begin.
+        bool HasTerritories() const
+        {
+            return !territories_.empty();
+        }
+        void ShowTerritories(bool show);
 
         // Null for none. Costs nothing as long as it is the same one.
         void ShowBorder(const District* district);
@@ -37,17 +44,20 @@ namespace parallax::sa
     private:
         using Clock = std::chrono::steady_clock;
 
-        // Lines around a part of the territories, as far as they are known.
-        std::vector<map::Line> Outline(const std::vector<Territory>& territories, bool attacked, const Fog& fog) const;
-        void MakeCover(const std::vector<Territory>& territories, const Fog& fog);
+        // A line around each of the territories, as far as it is known.
+        std::vector<map::Line> Outline(bool attacked) const;
+        void MakeCover();
         void CollectLines();
 
         const Districts* districts_ = nullptr;
         const map::HeightGrid* ground_ = nullptr;
+        const Fog* fog_ = nullptr;
         const District* bordered_ = nullptr;
         std::vector<map::Line> border_;
         std::vector<map::Line> route_;
-        std::vector<map::Line> territories_;
+        std::vector<Territory> territories_;
+        bool showTerritories_ = true;
+        std::vector<map::Line> peaceful_; // around the territories
         std::vector<map::Line> attacked_;
         bool flash_ = false;
         map::Overlay overlay_;

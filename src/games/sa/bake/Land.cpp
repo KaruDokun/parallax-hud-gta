@@ -314,6 +314,12 @@ namespace parallax::sa::baker
                                                  : top < level + 1.3f && (level < kSeaLevel || top > level - 4.0f);
             }
 
+            // Near the smooth coast, on its inner side.
+            bool IsShore(const Vec3& place) const
+            {
+                return land_.Data()[PlaceOf(place)] < kInland;
+            }
+
             // What lies before the smooth coast rises out of the water. In towns the coast is made of quays.
             void Raise(Shape& shape) const
             {
@@ -325,7 +331,7 @@ namespace parallax::sa::baker
                     const std::size_t place = PlaceOf(corner);
                     const float level = level_.Data()[place];
                     const std::uint8_t land = land_.Data()[place];
-                    if (corner.z < level + kAbove && corner.z > level - kReach && land > 110 && land < 252 &&
+                    if (corner.z < level + kAbove && corner.z > level - kReach && land > 110 && land < kInland &&
                         pools_.Data()[place] == 0 && zones_.TownAt(corner.x, corner.y) < kTown)
                     {
                         corner.z = level + kAbove;
@@ -334,6 +340,8 @@ namespace parallax::sa::baker
             }
 
         private:
+            static constexpr std::uint8_t kInland = 252;
+
             std::size_t PlaceOf(const Vec3& point) const
             {
                 const int x = std::clamp(PixelOf(point.x) - window_.left, 0, window_.Width() - 1);
@@ -716,7 +724,8 @@ namespace parallax::sa::baker
                 return coast_.Land().At(x - window_.left, y - window_.bottom) > kShore;
             }
 
-            // Two triangles for each dry square. `heightOf` gives the height of a corner, from the lowest ground around it.
+            // Two triangles for each dry square. `heightOf` gives the height of a corner, from its place and the lowest ground
+            // around it.
             template <typename HeightOf>
             ZonedMesh MakeSkinSquares(const Skin& skin, const ZoneCutter& cutter, HeightOf&& heightOf) const
             {
@@ -729,9 +738,10 @@ namespace parallax::sa::baker
                         {
                             const auto corner = [&](int dx, int dy)
                             {
-                                return Vec3{kMapStart + static_cast<float>(core_.left + (x + dx) * skin.step),
-                                            kMapStart + static_cast<float>(core_.bottom + (y + dy) * skin.step),
-                                            heightOf(skin.lowest.At(x + dx, y + dy))};
+                                Vec3 place{kMapStart + static_cast<float>(core_.left + (x + dx) * skin.step),
+                                           kMapStart + static_cast<float>(core_.bottom + (y + dy) * skin.step), 0.0f};
+                                place.z = heightOf(place, skin.lowest.At(x + dx, y + dy));
+                                return place;
                             };
                             const Shape first{corner(0, 0), corner(1, 0), corner(1, 1)};
                             const Shape second{corner(0, 0), corner(1, 1), corner(0, 1)};
@@ -748,7 +758,7 @@ namespace parallax::sa::baker
             ZonedMesh MakeSkinMesh(const Skin& skin, const ZoneCutter& cutter, float error) const
             {
                 constexpr float kBelow = 3.6f; // meters
-                ZonedMesh result = MakeSkinSquares(skin, cutter, [](float lowest) { return lowest - kBelow; });
+                ZonedMesh result = MakeSkinSquares(skin, cutter, [](const Vec3&, float lowest) { return lowest - kBelow; });
                 std::vector<std::uint8_t> locked;
                 const auto toSquare = [&](float value, int start)
                 { return static_cast<int>(std::lround(value - kMapStart) - start) / skin.step; };
@@ -764,7 +774,9 @@ namespace parallax::sa::baker
                 for (Vec3& corner : result.mesh.corners)
                 {
                     const float lowest = skin.lowest.At(toSquare(corner.x, core_.left), toSquare(corner.y, core_.bottom));
-                    if (lowest > -0.5f)
+                    // Behind the coast there is no sea that could shine through, but some fields lie lower than the sea, and
+                    // the skin must not come out on top of them.
+                    if (lowest > -0.5f && coast_.IsShore(corner))
                     {
                         corner.z = std::max(std::min(lowest - 0.25f, std::max(corner.z, 0.1f)), kSeaLevel);
                     }
@@ -778,8 +790,11 @@ namespace parallax::sa::baker
                 constexpr int kStep = 48;
                 constexpr float kMostlyDry = 0.9f;
                 constexpr float kBelow = 3.0f;
-                return MakeSkinSquares(MakeSkin(kStep, kMostlyDry), cutter, [](float lowest)
-                                       { return lowest > -0.5f ? std::max(lowest - kBelow, kSeaLevel) : lowest - kBelow; });
+                return MakeSkinSquares(MakeSkin(kStep, kMostlyDry), cutter, [this](const Vec3& corner, float lowest)
+                {
+                    const bool mustShow = lowest > -0.5f && coast_.IsShore(corner);
+                    return mustShow ? std::max(lowest - kBelow, kSeaLevel) : lowest - kBelow;
+                });
             }
 
             Window core_;

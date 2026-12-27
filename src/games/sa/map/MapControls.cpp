@@ -18,6 +18,7 @@
 
 #include "core/Input.h"
 #include "core/render/Canvas.h"
+#include "games/sa/ModSettings.h"
 #include "games/sa/map/GameInfo.h"
 #include "games/sa/map/MapState.h"
 #include "games/sa/map/MapTools.h"
@@ -69,6 +70,16 @@ namespace parallax::sa::map_screen
         void ToggleFlatView(State& state)
         {
             state.motion.SetFlat(!state.motion.IsFlat());
+        }
+
+        void ToggleTerritories(State& state)
+        {
+            if (state.overlay.HasTerritories())
+            {
+                const bool show = !mod_settings::MapTerritories();
+                mod_settings::SetMapTerritories(show);
+                state.overlay.ShowTerritories(show);
+            }
         }
 
         // Goes to the player, no farther away than when the map opens.
@@ -254,6 +265,10 @@ namespace parallax::sa::map_screen
             {
                 ToggleFlatView(state);
             }
+            if (input::Pressed('G'))
+            {
+                ToggleTerritories(state);
+            }
             if (input::Pressed('C'))
             {
                 CenterOnPlayer(state);
@@ -334,7 +349,7 @@ namespace parallax::sa::map_screen
 
         // The left stick moves the map, the right one turns and zooms it, and the triggers zoom too. The buttons are
         // the same as in GTA 6: pressing the left stick goes to the player, pressing the right one switches between
-        // 2D and 3D, Square sets the waypoint.
+        // 2D and 3D, Square sets the waypoint. L1 hides the territories of the gangs.
         void HandleGamepad(State& state)
         {
             // While a menu is open, the game keeps the keyboard and the mouse out of this state.
@@ -359,6 +374,10 @@ namespace parallax::sa::map_screen
             if (now.ShockButtonR != 0 && before.ShockButtonR == 0)
             {
                 ToggleFlatView(state);
+            }
+            if (now.LeftShoulder1 != 0 && before.LeftShoulder1 == 0)
+            {
+                ToggleTerritories(state);
             }
             if (now.ButtonSquare != 0 && before.ButtonSquare == 0)
             {

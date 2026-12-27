@@ -48,7 +48,7 @@ The index at the left shows one section at a time, then one kind of place, then 
 
 The waypoint is the game's own: a mark with the sprite `RADAR_SPRITE_WAYPOINT` whose handle is in `CMenuManager::m_nTargetBlipIndex`. The radar shows it as well.
 
-- The road network has 2,142 junctions and 2,948 roads from the game's path nodes. The course of a road is the middle of the one that is drawn, not a line from node to node.
+- The road network has 2,139 junctions and 2,945 roads from the game's path nodes. The course of a road is the middle of the one that is drawn, not a line from node to node.
 - In the nodes' links (`m_naviNodes`), bits 8 to 10 are the lanes **towards** the node that the link belongs to, bits 11 to 13 the lanes away from it. Checked on the map: with this reading, the opposite carriageway is on the left in 11,908 of 13,039 cases, and traffic drives on the right.
 - The search is A*. Driving against a one-way road counts eight times its length, which leaves it for places without any other way out.
 - The line starts at the player, goes straight to the nearest road and leaves the last road where it is the nearest to the waypoint. If the way to the roads is longer than the way to the waypoint, the whole line is straight.
@@ -56,7 +56,9 @@ The waypoint is the game's own: a mark with the sprite `RADAR_SPRITE_WAYPOINT` w
 
 ## Territories
 
-They exist after the gang wars have begun (`CGangWars::bGangWarsActive`). For every zone the game has a `CZoneInfo` (`0xBA1DF0`; plugin-sdk has the structure, but not the array) with the strength of each gang, a color that is mixed from them, and two bits for the radar: hidden, shown, or flashing because of an attack. The map uses the colors at 60 % of their strength, and draws a line around all neighboring zones of the same gang.
+They exist after the gang wars have begun (`CGangWars::bGangWarsActive`). For every zone the game has a `CZoneInfo` (`0xBA1DF0`; plugin-sdk has the structure, but not the array) with the strength of each gang, a color that is mixed from them, and two bits for the radar: hidden, shown, or flashing because of an attack. The map uses the colors at 60 % of their strength. Every zone is won or lost alone, so each has its own frame, also beside zones of the same gang. Their sizes are those of the stock map, which also lets some of them reach into the sea.
+
+The key **G**, or L1 on a gamepad, hides the territories and shows them again. The choice is kept in `ParallaxHUD/settings.json`.
 
 ## Fog
 

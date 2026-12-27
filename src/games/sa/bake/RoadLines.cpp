@@ -816,6 +816,7 @@ namespace parallax::sa::baker
                                   heights.begin() + static_cast<std::ptrdiff_t>(first));
                     }
                 });
+                FollowSurface(line.points, heights);
                 std::vector<std::uint8_t> isMissing(count);
                 std::ranges::transform(heights, isMissing.begin(), [](float z) { return std::isnan(z) ? 1 : 0; });
                 FillBetween(heights);
@@ -849,6 +850,43 @@ namespace parallax::sa::baker
                 FindTunnels(line, steps);
                 FindGaps(draft, steps, isMissing, isRoad);
                 return true;
+            }
+
+            // The deck of a bridge can count as concrete or as a part of a house, and its nodes can lie meters above or below
+            // it. Then no ground is found near the line, and what one sees from above is followed from one side to the other.
+            // If that gets there without a step, it carries the road.
+            void FollowSurface(const std::vector<Vec3>& points, std::vector<float>& heights) const
+            {
+                constexpr float kReach = 1.6f; // from one point to the next
+                std::vector<std::uint8_t> isMissing(heights.size());
+                std::ranges::transform(heights, isMissing.begin(), [](float z) { return std::isnan(z) ? 1 : 0; });
+                ForEachRun(isMissing, [&](std::size_t first, std::size_t end)
+                {
+                    if (isMissing[first] == 0 || first == 0 || end == heights.size())
+                    {
+                        return;
+                    }
+                    std::vector<float> followed;
+                    float z = heights[first - 1];
+                    for (std::size_t i = first; i < end; ++i)
+                    {
+                        auto hit = surfaces_.Nearest(points[i].x, points[i].y, z, kReach);
+                        if (!hit)
+                        {
+                            hit = tops_.Top(points[i].x, points[i].y);
+                        }
+                        if (!hit || std::fabs(hit.z - z) > kReach)
+                        {
+                            return;
+                        }
+                        z = hit.z;
+                        followed.push_back(z);
+                    }
+                    if (std::fabs(z - heights[end]) <= kReach)
+                    {
+                        std::ranges::copy(followed, heights.begin() + static_cast<std::ptrdiff_t>(first));
+                    }
+                });
             }
 
             // The real width of one side of a road, without the bays, crossings and yards along the way.
@@ -1123,7 +1161,8 @@ namespace parallax::sa::baker
             {
                 continue;
             }
-            constexpr float kJump = 120.0f; // a longer step leads to another piece of track
+            // On a straight way the points are up to 256 meters apart. A longer step leads to another piece of track.
+            constexpr float kJump = 300.0f;
             const std::vector<Vec3>& track = tracks[number];
             for (std::size_t first = 0; first < track.size();)
             {
