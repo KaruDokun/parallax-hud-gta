@@ -1,7 +1,8 @@
 // The fonts the UI uses, loaded from the mod's folder: <ASI folder>/ParallaxHUD/fonts.
 //
 // Rethink Sans for text and Saira ExtraCondensed for headings, tabs and key prompts: the closest
-// open-licensed (OFL) match to the GTA 6 interface fonts.
+// open-licensed (OFL) match to the GTA 6 interface fonts. They have no Cyrillic letters, so names from a game in
+// Russian are drawn with Wix Madefor Text and Sofia Sans Extra Condensed.
 
 #pragma once
 

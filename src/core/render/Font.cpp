@@ -26,11 +26,14 @@ namespace parallax::render
             int count;
         };
 
-        // The characters baked into every atlas: printable ASCII, Latin-1, the typographic marks UI
-        // text uses, and the arrows shown on key prompts.
+        // The characters baked into every atlas, as far as the font has them: printable ASCII, Latin-1, the
+        // typographic marks UI text uses, the arrows shown on key prompts, and Cyrillic for translated games.
+        // tools/fonts/cyrillic_fonts.py has the same list.
         constexpr std::array kRanges{
             CodepointRange{0x0020, 0x7F - 0x20}, // ASCII
             CodepointRange{0x00A0, 0x100 - 0xA0}, // Latin-1 Supplement
+            CodepointRange{0x0400, 0x460 - 0x400}, // Cyrillic
+            CodepointRange{0x0490, 2},            // Ukrainian ghe with upturn
             CodepointRange{0x2013, 2},            // en and em dash
             CodepointRange{0x2018, 2},            // single quotes
             CodepointRange{0x201C, 2},            // double quotes
@@ -171,16 +174,23 @@ namespace parallax::render
         std::array<int, kGlyphCount> advance{};
         int fallbackSlot = 0;
 
+        const Font* standIn = nullptr;
+
         // Both keyed by pixel size in kSizeStep units: the atlases, and for sizes that failed to build,
         // when to try again.
         std::map<int, std::unique_ptr<Atlas>> atlases;
         std::map<int, Clock::time_point> retryAt;
 
+        bool Has(char32_t codepoint) const
+        {
+            const int slot = SlotOf(codepoint);
+            return slot >= 0 && glyphIndex[slot] != 0;
+        }
+
         // The slot to draw for a character: its own, or '?' when the font or the atlas lacks it.
         int DrawableSlot(char32_t codepoint) const
         {
-            const int slot = SlotOf(codepoint);
-            return slot >= 0 && glyphIndex[slot] != 0 ? slot : fallbackSlot;
+            return Has(codepoint) ? SlotOf(codepoint) : fallbackSlot;
         }
     };
 
@@ -252,6 +262,30 @@ namespace parallax::render
         return impl_->name;
     }
 
+    void Font::SetStandIn(const Font* font)
+    {
+        impl_->standIn = font;
+    }
+
+    const Font* Font::StandInFor(std::string_view text) const
+    {
+        // Whole lines, not single letters: two fonts in one word would show.
+        for (std::size_t i = 0; impl_->standIn && i < text.size();)
+        {
+            const char32_t codepoint = NextCodepoint(text, i);
+            if (!impl_->Has(codepoint) && impl_->standIn->impl_->Has(codepoint))
+            {
+                return impl_->standIn;
+            }
+        }
+        return nullptr;
+    }
+
+    float Font::StandInScale() const
+    {
+        return CapHeight(1.0f) / impl_->standIn->CapHeight(1.0f);
+    }
+
     float Font::CapHeight(float size) const
     {
         return impl_->capHeight * impl_->emScale * size;
@@ -269,6 +303,13 @@ namespace parallax::render
 
     float Font::MeasureWidth(std::string_view text, float size, float tracking) const
     {
+        if (const Font* standIn = StandInFor(text))
+        {
+            // The tracking is a fraction of the size, and stays as wide as in this font.
+            const float larger = StandInScale();
+            return standIn->MeasureWidth(text, size * larger, tracking / larger);
+        }
+
         const float scale = impl_->emScale * size;
         float width = 0.0f;
         int previousGlyph = -1;
@@ -407,6 +448,11 @@ namespace parallax::render
     RwRaster* Font::Layout(std::string_view text, float pixelSize, float trackingPixels, Vec2 pen,
                            std::vector<GlyphQuad>& quads) const
     {
+        if (const Font* standIn = StandInFor(text))
+        {
+            return standIn->Layout(text, pixelSize * StandInScale(), trackingPixels, pen, quads);
+        }
+
         quads.clear();
         const Atlas* atlas = GetAtlas(pixelSize);
         if (!atlas)

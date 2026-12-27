@@ -25,7 +25,7 @@ The mod makes the 3D map once, in the background. You can play meanwhile: a thin
 
 - **3D map** instead of the map page in the pause menu, with a 2D view as well. It works with the keyboard, the mouse and a gamepad.
 - **Icons** for the places on the map, and an index that lists them by kind and flies to the one you choose.
-- **Names** of cities and districts in the game's language, and a border around the district you point at.
+- **Names** of cities and districts in the game's language, and a border around the district you point at. The Russian translation of SanLtd Team works too.
 - **A route** along the roads to your waypoint, with its length.
 - **Gang territories**, each with its own frame. **G** hides them and shows them again.
 - **Fog** over the places where you have never been. **Map Fog** in Settings, Display turns it off.
@@ -46,6 +46,7 @@ The mod makes the 3D map once, in the background. You can play meanwhile: a thin
 - Mod Loader's own menu can't be opened from the new menus yet.
 - With some keyboard layouts, such as Ukrainian, two keys on the Controls tab can show the same sign.
 - Mission summaries on the Load Game screen are in English only.
+- With other fan translations, names on the map can have wrong letters. `ParallaxHUD.log` says so then.
 
 ## 0.1.0
 
