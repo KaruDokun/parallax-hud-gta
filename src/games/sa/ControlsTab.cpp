@@ -363,7 +363,8 @@ namespace parallax::sa::controls_tab
                 static constexpr Text kRefused{"The game keeps this key for itself.", "Le jeu se réserve cette touche.",
                                                "Diese Taste behält das Spiel für sich.",
                                                "Il gioco riserva questo tasto per sé.",
-                                               "El juego se reserva esta tecla."};
+                                               "El juego se reserva esta tecla.", "Гра лишає цю клавішу за собою.",
+                                               "Игра оставляет эту клавишу за собой."};
                 ShowNote(std::string(Tr(kRefused)));
                 break;
             }
@@ -377,7 +378,7 @@ namespace parallax::sa::controls_tab
                 if (!losers.empty())
                 {
                     static constexpr Text kTakenFrom{"Taken from: ", "Pris à : ", "Weggenommen von: ", "Tolto a: ",
-                                                     "Quitado de: "};
+                                                     "Quitado de: ", "Забрано в дії: ", "Снято с действия: "};
                     ShowNote(std::string(Tr(kTakenFrom)) + losers);
                 }
                 const Inputs now = key_bindings::InputsOf(line->action);
@@ -445,8 +446,9 @@ namespace parallax::sa::controls_tab
         {
             const State& state = Current();
             static constexpr Text kSchemeTitle{"CONTROL SCHEME", "MODE DE CONTRÔLE", "STEUERUNG", "SCHEMA DI CONTROLLO",
-                                               "ESQUEMA DE CONTROL"};
-            static constexpr Text kSituationsTitle{"KEYS", "TOUCHES", "TASTEN", "TASTI", "TECLAS"};
+                                               "ESQUEMA DE CONTROL", "СХЕМА КЕРУВАННЯ", "СХЕМА УПРАВЛЕНИЯ"};
+            static constexpr Text kSituationsTitle{"KEYS", "TOUCHES", "TASTEN", "TASTI", "TECLAS", "КЛАВІШІ",
+                                                   "КЛАВИШИ"};
 
             const std::span<const Option> options = Options();
             const std::span<const Situation> situations = key_bindings::Situations();
@@ -672,7 +674,8 @@ namespace parallax::sa::controls_tab
             }
             if (slots == 0)
             {
-                static constexpr Text kNotSet{"NOT SET", "NON DÉFINI", "NICHT BELEGT", "NON IMPOSTATO", "SIN ASIGNAR"};
+                static constexpr Text kNotSet{"NOT SET", "NON DÉFINI", "NICHT BELEGT", "NON IMPOSTATO", "SIN ASIGNAR",
+                                              "НЕ ЗАДАНО", "НЕ ЗАДАНО"};
                 const render::TextStyle style{fonts::Heading(), 24.0f * s, kGold.Faded(opacity), 0.04f};
                 painter.DrawStringInRect({row.left, row.top, right, row.bottom}, Tr(kNotSet), style, TextAlign::Right);
                 right -= painter.MeasureString(Tr(kNotSet), style) + kCapGap * s;
@@ -767,19 +770,21 @@ namespace parallax::sa::controls_tab
     std::span<const Prompt> Prompts()
     {
         static constexpr Text kChangeKeys{"CHANGE KEYS", "CHANGER LES TOUCHES", "TASTEN ÄNDERN", "CAMBIA TASTI",
-                                          "CAMBIAR TECLAS"};
-        static constexpr Text kChange{"CHANGE", "CHANGER", "ÄNDERN", "CAMBIA", "CAMBIAR"};
-        static constexpr Text kAdd{"ADD", "AJOUTER", "HINZUFÜGEN", "AGGIUNGI", "AÑADIR"};
-        static constexpr Text kClear{"CLEAR", "EFFACER", "LÖSCHEN", "RIMUOVI", "QUITAR"};
+                                          "CAMBIAR TECLAS", "ЗМІНИТИ КЛАВІШІ", "ИЗМЕНИТЬ КЛАВИШИ"};
+        static constexpr Text kChange{"CHANGE", "CHANGER", "ÄNDERN", "CAMBIA", "CAMBIAR", "ЗМІНИТИ", "ИЗМЕНИТЬ"};
+        static constexpr Text kAdd{"ADD", "AJOUTER", "HINZUFÜGEN", "AGGIUNGI", "AÑADIR", "ДОДАТИ", "ДОБАВИТЬ"};
+        static constexpr Text kClear{"CLEAR", "EFFACER", "LÖSCHEN", "RIMUOVI", "QUITAR", "ОЧИСТИТИ", "ОЧИСТИТЬ"};
         static constexpr Text kRestoreAll{"RESTORE ALL", "TOUT RÉINITIALISER", "ALLES ZURÜCKSETZEN", "RIPRISTINA TUTTO",
-                                          "RESTABLECER TODO"};
+                                          "RESTABLECER TODO", "СКИНУТИ ВСЕ", "СБРОСИТЬ ВСЁ"};
         static constexpr Text kRestoreDefaults{"RESTORE DEFAULTS", "VALEURS PAR DÉFAUT", "STANDARDWERTE",
-                                               "VALORI PREDEFINITI", "VALORES PREDETERMINADOS"};
-        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS"};
+                                               "VALORI PREDEFINITI", "VALORES PREDETERMINADOS", "СКИНУТИ ВКЛАДКУ",
+                                               "СБРОСИТЬ ВКЛАДКУ"};
+        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
         static constexpr Text kPressKey{"PRESS A KEY OR A MOUSE BUTTON", "APPUYEZ SUR UNE TOUCHE OU UN BOUTON",
                                         "TASTE ODER MAUSTASTE DRÜCKEN", "PREMI UN TASTO O UN PULSANTE DEL MOUSE",
-                                        "PULSA UNA TECLA O UN BOTÓN DEL RATÓN"};
-        static constexpr Text kCancel{"CANCEL", "ANNULER", "ABBRECHEN", "ANNULLA", "CANCELAR"};
+                                        "PULSA UNA TECLA O UN BOTÓN DEL RATÓN", "НАТИСНІТЬ КЛАВІШУ АБО КНОПКУ МИШІ",
+                                        "НАЖМИТЕ КЛАВИШУ ИЛИ КНОПКУ МЫШИ"};
+        static constexpr Text kCancel{"CANCEL", "ANNULER", "ABBRECHEN", "ANNULLA", "CANCELAR", "СКАСУВАТИ", "ОТМЕНА"};
 
         static constexpr std::array<Prompt, 3> kOnOption{{
             {kRestoreAll, "R"},

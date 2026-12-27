@@ -50,6 +50,8 @@ TEST_CASE("only Russian words become Cyrillic")
                   "a, coyc") == "Корона, соус");
     CHECK(Russian("\x82py\x9F SMG, 24/7") == "Груз SMG, 24/7");
     CHECK(Russian("Zip") == "Zip");
+    CHECK(Russian("Pay 'n' Spray") == "Pay 'n' Spray");
+    CHECK(Russian("Cop Wheels") == "Cop Wheels");
 }
 
 TEST_CASE("capitals exist for every letter that the texts have")

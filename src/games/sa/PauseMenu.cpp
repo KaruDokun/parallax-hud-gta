@@ -94,27 +94,33 @@ namespace parallax::sa::pause_menu
         };
 
         constexpr std::array<Item, 6> kMainItems{{
-            {{{"Map", "Carte", "Karte", "Mappa", "Mapa"}, Icon::Map}, Action::OpenMap, 2},
-            {{{"Game", "Partie", "Spiel", "Partita", "Partida"}, Icon::Game}, Action::OpenGame, 1},
-            {{{"Brief", "Briefing", "Briefing", "Briefing", "Informe"}, Icon::Brief}, Action::OpenBrief, 4},
-            {{{"Stats", "Statistiques", "Statistiken", "Statistiche", "Estadísticas"}, Icon::Stats},
+            {{{"Map", "Carte", "Karte", "Mappa", "Mapa", "Карта", "Карта"}, Icon::Map}, Action::OpenMap, 2},
+            {{{"Game", "Partie", "Spiel", "Partita", "Partida", "Гра", "Игра"}, Icon::Game}, Action::OpenGame, 1},
+            {{{"Brief", "Briefing", "Briefing", "Briefing", "Informe", "Брифінг",
+               "Брифинг"}, Icon::Brief}, Action::OpenBrief, 4},
+            {{{"Stats", "Statistiques", "Statistiken", "Statistiche", "Estadísticas", "Статистика",
+               "Статистика"}, Icon::Stats},
              Action::OpenStats,
              3},
-            {{{"Settings", "Paramètres", "Einstellungen", "Impostazioni", "Ajustes"}, Icon::Settings},
+            {{{"Settings", "Paramètres", "Einstellungen", "Impostazioni", "Ajustes", "Налаштування",
+               "Настройки"}, Icon::Settings},
              Action::OpenSettings,
              5},
-            {{{"Quit Game", "Quitter le jeu", "Spiel beenden", "Esci dal gioco", "Salir del juego"}, Icon::Quit},
+            {{{"Quit Game", "Quitter le jeu", "Spiel beenden", "Esci dal gioco", "Salir del juego", "Вийти з гри",
+               "Выйти из игры"}, Icon::Quit},
              Action::QuitGame,
              6},
         }};
 
-        constexpr Text kGameHeading{"Game", "Partie", "Spiel", "Partita", "Partida"};
+        constexpr Text kGameHeading{"Game", "Partie", "Spiel", "Partita", "Partida", "Гра", "Игра"};
         // Saves are deleted on the Load Game screen.
         constexpr std::array<Item, 2> kGameItems{{
-            {{{"Load Game", "Charger une partie", "Spiel laden", "Carica partita", "Cargar partida"}, {}},
+            {{{"Load Game", "Charger une partie", "Spiel laden", "Carica partita", "Cargar partida",
+               "Завантажити гру", "Загрузить игру"}, {}},
              Action::LoadGame,
              1},
-            {{{"New Game", "Nouvelle partie", "Neues Spiel", "Nuova partita", "Nueva partida"}, {}},
+            {{{"New Game", "Nouvelle partie", "Neues Spiel", "Nuova partita", "Nueva partida", "Нова гра",
+               "Новая игра"}, {}},
              Action::NewGame,
              0},
         }};
@@ -537,23 +543,29 @@ namespace parallax::sa::pause_menu
 
         std::span<const Prompt> CurrentPrompts()
         {
-            static constexpr Text kSelect{"SELECT", "CHOISIR", "AUSWÄHLEN", "SELEZIONA", "SELECCIONAR"};
-            static constexpr Text kResume{"RESUME", "REPRENDRE", "FORTSETZEN", "RIPRENDI", "REANUDAR"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS"};
-            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ"};
-            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO"};
+            static constexpr Text kSelect{"SELECT", "CHOISIR", "AUSWÄHLEN", "SELEZIONA", "SELECCIONAR", "ВИБРАТИ",
+                                          "ВЫБРАТЬ"};
+            static constexpr Text kResume{"RESUME", "REPRENDRE", "FORTSETZEN", "RIPRENDI", "REANUDAR", "ПРОДОВЖИТИ",
+                                          "ПРОДОЛЖИТЬ"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
+            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
             static constexpr Text kNewGameQuestion{
                 "START A NEW GAME? UNSAVED PROGRESS WILL BE LOST.",
                 "NOUVELLE PARTIE\u00A0? LA PROGRESSION NON SAUVEGARDÉE SERA PERDUE.",
                 "NEUES SPIEL STARTEN? NICHT GESPEICHERTER FORTSCHRITT GEHT VERLOREN.",
                 "NUOVA PARTITA? I PROGRESSI NON SALVATI ANDRANNO PERSI.",
-                "¿NUEVA PARTIDA? SE PERDERÁ EL PROGRESO NO GUARDADO."};
+                "¿NUEVA PARTIDA? SE PERDERÁ EL PROGRESO NO GUARDADO.",
+                "ПОЧАТИ НОВУ ГРУ? НЕЗБЕРЕЖЕНИЙ ПРОГРЕС БУДЕ ВТРАЧЕНО.",
+                "НАЧАТЬ НОВУЮ ИГРУ? НЕСОХРАНЁННЫЙ ПРОГРЕСС БУДЕТ ПОТЕРЯН."};
             static constexpr Text kQuitQuestion{
                 "QUIT TO DESKTOP? UNSAVED PROGRESS WILL BE LOST.",
                 "QUITTER VERS LE BUREAU\u00A0? LA PROGRESSION NON SAUVEGARDÉE SERA PERDUE.",
                 "ZUM DESKTOP BEENDEN? NICHT GESPEICHERTER FORTSCHRITT GEHT VERLOREN.",
                 "USCIRE AL DESKTOP? I PROGRESSI NON SALVATI ANDRANNO PERSI.",
-                "¿SALIR AL ESCRITORIO? SE PERDERÁ EL PROGRESO NO GUARDADO."};
+                "¿SALIR AL ESCRITORIO? SE PERDERÁ EL PROGRESO NO GUARDADO.",
+                "ВИЙТИ З ГРИ? НЕЗБЕРЕЖЕНИЙ ПРОГРЕС БУДЕ ВТРАЧЕНО.",
+                "ВЫЙТИ ИЗ ИГРЫ? НЕСОХРАНЁННЫЙ ПРОГРЕСС БУДЕТ ПОТЕРЯН."};
 
             static constexpr std::array<Prompt, 2> kMain{{{kSelect, "ENTER"}, {kResume, "ESC"}}};
             static constexpr std::array<Prompt, 2> kPage{{{kSelect, "ENTER"}, {kBack, "BACKSPACE"}}};

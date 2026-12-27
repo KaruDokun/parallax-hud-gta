@@ -1,7 +1,6 @@
 #include "games/sa/map/Districts.h"
 
 #include <plugin.h>
-#include <CText.h>
 
 #include <algorithm>
 #include <cmath>
@@ -53,7 +52,7 @@ namespace parallax::sa
             if (known == keys.end())
             {
                 District& district = districts_.emplace_back();
-                district.name = localization::FromGame(TheText.Get(std::string(key).c_str()));
+                district.name = localization::GameName(std::string(key));
                 known = keys.insert(keys.end(), key);
             }
             const auto index = static_cast<std::size_t>(known - keys.begin());
