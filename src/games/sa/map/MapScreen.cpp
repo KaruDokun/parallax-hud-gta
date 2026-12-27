@@ -279,11 +279,53 @@ namespace parallax::sa::map_screen
                 state.savedLimiter.reset();
             }
         }
+
+        // Other mods have limiters of their own for the menus. Windowed Mode 2.0 waits after every frame while the
+        // menu is open, for 30 frames per second unless its settings say something else. So while the frame with the
+        // map goes to the screen, the game says that no menu is open.
+        auto& ShowFrameEvent()
+        {
+            // The call of RsCameraShowRaster in Idle. A local static for the same reason as in Current().
+            static plugin::CdeclEvent<plugin::AddressList<0x53EC01, plugin::H_CALL>, plugin::PRIORITY_AFTER,
+                                      plugin::ArgPickNone, RwCamera*(RwCamera*)>
+                event;
+            return event;
+        }
+
+        void HideMenuFromLimiters()
+        {
+            State& state = Current();
+            if (state.open && FrontEndMenuManager.m_bMenuActive)
+            {
+                state.menuHidden = true;
+                FrontEndMenuManager.m_bMenuActive = false;
+            }
+        }
+
+        void ShowMenuAgain()
+        {
+            State& state = Current();
+            if (state.menuHidden)
+            {
+                state.menuHidden = false;
+                FrontEndMenuManager.m_bMenuActive = true;
+            }
+        }
+
+        // One line for every time the map was open, so that a log from another PC tells how smooth it was.
+        void LogClosed(const State& state)
+        {
+            const float seconds = SecondsBetween(state.openedAt, Clock::now());
+            log::Info("Map closed after {:.0f} s, {:.0f} frames per second", seconds,
+                      static_cast<float>(state.frames) / std::max(seconds, 0.001f));
+        }
     }
 
     void Install()
     {
         map_icons::Install();
+        ShowFrameEvent().before += [] { HideMenuFromLimiters(); };
+        ShowFrameEvent().after += [] { ShowMenuAgain(); };
         plugin::Events::d3dLostEvent += [] { Current().renderer.ReleaseVideoMemory(); };
         plugin::Events::shutdownRwEvent += []
         {
@@ -338,6 +380,7 @@ namespace parallax::sa::map_screen
         state.index.Fill(state.marks.All(), state.districts, player.x, player.y);
         state.openedAt = state.drawnAt = Clock::now();
         state.frameSeconds = 0.0f;
+        state.frames = 0;
         LiftFrameLimiter(state);
         map_tools::Reset();
         input::Consume(); // the key that opened the map must not act on it
@@ -355,7 +398,7 @@ namespace parallax::sa::map_screen
         state.open = false;
         RestoreFrameLimiter(state);
         state.renderer.ReleaseVideoMemory();
-        log::Info("Map closed");
+        LogClosed(state);
     }
 
     bool IsOpen()
@@ -394,6 +437,7 @@ namespace parallax::sa::map_screen
         const Clock::time_point now = Clock::now();
         state.frameSeconds = std::clamp(SecondsBetween(state.drawnAt, now), 0.0001f, 0.1f);
         state.drawnAt = now;
+        ++state.frames;
         state.motion.Update(state.frameSeconds, state.scene->heights);
 
         const map::Camera camera = map::MakeCamera(state.motion.Current(), state.motion.Ground(), Aspect(),
