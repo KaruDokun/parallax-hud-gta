@@ -2,6 +2,51 @@
 
 Every released version of ParallaxHUD. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## 0.2.0
+
+The map of San Andreas in 3D, in the style of GTA 6: flat from above, and tilting into streets and towers as you zoom in. The mod makes it on your PC, from your own copy of the game.
+
+![Las Venturas on the 3D map](https://raw.githubusercontent.com/anc1eeent/parallax-hud-gta/v0.2.0/docs/images/map.jpg)
+
+### Installation
+
+You need GTA San Andreas **1.0 US**. With any other version the mod stays off and says so in `ParallaxHUD.log`.
+
+- **With [Mod Loader](https://github.com/thelink2012/modloader):** unpack the archive into the game folder.
+- **With an ASI loader only:** copy the contents of `modloader/ParallaxHUD` from the archive into the game's `scripts` folder.
+
+**To update from 0.1.0,** unpack the archive over the old version. Your keys are kept.
+
+### The first start
+
+The mod makes the 3D map once, in the background. You can play meanwhile: a thin bar on the start screen and in the pause menu shows the progress, and the original map opens until the new one is ready. It took 34 seconds on a laptop with eight threads, and takes longer with fewer. The finished map needs 112 MB on the disk.
+
+### Added
+
+- **3D map** instead of the map page in the pause menu, with a 2D view as well. It works with the keyboard, the mouse and a gamepad.
+- **Icons** for the places on the map, and an index that lists them by kind and flies to the one you choose.
+- **Names** of cities and districts in the game's language, and a border around the district you point at.
+- **A route** along the roads to your waypoint, with its length.
+- **Gang territories**, each with its own frame. **G** hides them and shows them again.
+- **Fog** over the places where you have never been. **Map Fog** in Settings, Display turns it off.
+
+### Screenshots
+
+![A route from Jefferson to a house in Mulholland](https://raw.githubusercontent.com/anc1eeent/parallax-hud-gta/v0.2.0/docs/images/map-route.jpg)
+
+### Known issues
+
+- Maps and buildings that other mods add through Mod Loader are not on the 3D map: it shows the original ones.
+- With many large mods the game can have too little memory left to make the map. The original map stays then, and `ParallaxHUD.log` says so.
+- The map hasn't been tested on a weak PC yet.
+- The prompts show the keys of the keyboard, also when you play with a gamepad.
+- The start screen, Load Game and the settings are used with the keyboard. The mouse and the gamepad work in the pause menu and on the map.
+- While one of the mod's screens is open, the mouse can't leave the game window without Alt+Tab.
+- Brief, Stats and the page for saving the game still look as in the original.
+- Mod Loader's own menu can't be opened from the new menus yet.
+- With some keyboard layouts, such as Ukrainian, two keys on the Controls tab can show the same sign.
+- Mission summaries on the Load Game screen are in English only.
+
 ## 0.1.0
 
 The first public release: the menus of GTA San Andreas in the style of GTA 6. The HUD, the minimap and the map page are still the game's own.
