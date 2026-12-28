@@ -134,6 +134,10 @@ The mouse and the gamepad work in the pause menu and on the map.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## Author
+
+ParallaxHUD is made by **Ivan Fedorchuk**: [GitHub](https://github.com/anc1eeent) · [LibertyCity](https://libertycity.net/user/Ivan+Fedorchuk/)
+
 ## License
 
 [MIT](LICENSE). plugin-sdk is licensed under zlib.
