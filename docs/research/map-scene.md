@@ -34,8 +34,8 @@ Addresses are for GTA SA 1.0 US.
 | IDE files | Ids and names of the models, and the hours when an object is shown |
 | IPL files, text and binary (in `gta3.img`) | Places and rotations of the objects, and the doors the player can enter |
 | `.dff` in `gta3.img` | Shapes of the models and the names of their textures |
-| `.txd` in `gta3.img` | The average color of every texture, which helps to tell surfaces apart, and the see-through patterns of bars, for bridges, masts and cranes |
-| `NODES*.DAT` in `gta3.img` | The road network: lanes, highways, footpaths |
+| `.txd` in `gta3.img` | The average color of every texture, which helps to tell surfaces apart, and the see-through patterns of fences and bars, for bridges, masts and cranes |
+| `NODES*.DAT` in `gta3.img` | The road network: lanes, highways, and the ways of people on foot |
 | `data/paths/tracks*.dat` | The railways |
 | `data/water.dat` | The sea, lakes, rivers and pools |
 
@@ -60,14 +60,22 @@ No single sign is enough, so the rules combine several:
 
 | Thing | Rule |
 |---|---|
-| Ground | Can be reached from the road and footpath nodes without a vertical step, and has a ground texture |
-| Bridge | A made surface 3.5 m or more above other ground, or over water |
+| Ground | Can be reached from the road and footpath nodes without a vertical step, and has a ground texture. Yards and terraces often have the texture of a wall; they are ground if one can step onto them from most of their sides |
+| Bridge | A made surface 3.5 m or more above other ground, or over water. A quay or a square on a slope is none: the ground beside it goes on at the same height |
 | Building, rock, concrete, bars | By connected parts of a model: share of roofs and walls, names of textures, height above the ground |
-| Kind of land | 12 kinds by texture. The ground is cut along their borders, so every triangle has one color and the borders stay sharp |
+| Small thing | A low or thin wall, a post, an advertisement, a sheet with holes no higher than 8 m. Posts under a roof stay a part of the house |
+| Kind of land | 12 kinds by texture. The ground is cut along their borders, so every triangle has one color and the borders stay sharp. A texture that is named after grass but gray is a pavement |
 | Road | A strip along the road network, as wide as the real tarmac there. The nodes alone give a wrong width |
+| Dirt road | The same over trodden earth, gravel, or ruts in the grass. One street can change from one to the other |
 | Highway | The game's flag, or a long one-way road with two lanes or more and few crossings |
-| Tunnel | A road deep under the ground: dashes |
-| Left out | Poles, fences, garden walls, advertisements, wires, plants. No trees, as on the map of GTA 6 |
+| Path | A way of people on foot over a strip with another color than both of its sides: in a park, or on a hill |
+| Tunnel | A road deep under the ground: dashes, and something dark in both openings |
+| Left out | Wires, plants, street lamps, curbs. No trees, as on the map of GTA 6 |
+
+Two things about the roads can't be seen in the network:
+
+- **Ways where there is no road.** Cars also drive over squares, lawns, aprons and golf courses. Such a way is only drawn where one sees it: tarmac, a track, the boards of a bridge, a bed between curbs, or a strip of another color in the grass. The route to the waypoint knows all of them.
+- **Roads without nodes.** The game's drivers never use many alleys and driveways, nor the winding street of San Fierro. About 70 of them are written down in `ExtraRoads.cpp`. They were found by drawing all tarmac that lies beside the known roads.
 
 Two things that don't work:
 
@@ -78,10 +86,11 @@ Two things that don't work:
 
 | | |
 |---|---|
-| File | 112 MB, 596 tiles, three levels of detail. The format is described in `src/core/map/SceneFormat.h` |
+| File | 136 MB, 596 tiles, three levels of detail. The format is described in `src/core/map/SceneFormat.h` |
+| Small things | Garden walls, posts, advertisements and fences are only there while the camera is near: they fade out between 850 and 1350 m |
 | Loading in the game | 0.25 s |
 | Whole state in view | About 400 thousand triangles |
-| A city from 1 km | About 190 to 270 thousand triangles |
+| A city from 1 km | About 210 to 310 thousand triangles |
 | Light | One gray picture, 4096 x 4096, with the relief, the soft shade beside buildings and their shadows |
 | Exact ground | The part `SURF`: a height for every 8 meters. Marks, borders and the route stand on it |
 | Roads | The part `ROAD`: 2,139 junctions and 2,945 roads, for the route to the waypoint |
@@ -109,12 +118,14 @@ The first scenes came from research scripts in Python. The baker does the same w
 
 Nearly all steps work in square pieces of the map and use every core, so a computer with eight fast ones needs a fraction of that time. The result is the same to the last byte, however many cores there are.
 
+These numbers are from v0.2.0. The fences, posts and small walls of v0.2.1 cost 16 % more time, most of it for finding out which of them can be seen, and 3 % more memory.
+
 **Decision:** the baker is a part of the mod and runs inside the game. The first plan was a separate 64-bit program, because the scripts needed far more memory than a 32-bit game can have. With 0.6 GB that reason is gone, and so are the drawbacks: a second program for the player to trust, for virus scanners to stop, and for the mod to start, watch and end.
 
 **What protects the game while it runs:**
 
 - The threads have a low priority and leave one core free, so the game stays playable.
-- It only begins if the game's process has 850 MB of addresses left. The largest single piece that it asks for has 86 MB, so gaps between other things are enough. If memory still runs out, the work ends and the stock map stays.
+- It only begins if the game's process has 850 MB of addresses left. The largest single piece that it asks for has 92 MB, so gaps between other things are enough. If memory still runs out, the work ends and the stock map stays.
 - The file gets its name when it is complete. A game that is closed halfway leaves nothing behind that the map could open.
 - If the game itself goes down three times during the work, the mod stops trying until the mod or the game's files change.
 - Every reason why there is no 3D map is in `ParallaxHUD.log`, with the time that each step took.
@@ -140,7 +151,8 @@ In a borderless window the same PC stopped at 82 and 55 FPS, a half and a third 
 
 ## Known flaws
 
-- Canopies hang without their posts, and railways end at tunnels without dashes.
+- Railways end at tunnels without dashes.
+- Gardens and driveways narrower than about five meters take the color of what lies around them.
 - Some rocks show sharp light and dark triangles, for example beside Blueberry and under the Vinewood sign.
 
 ## Open questions
