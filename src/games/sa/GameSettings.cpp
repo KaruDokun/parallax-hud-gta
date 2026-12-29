@@ -17,6 +17,7 @@
 #include "games/sa/Brightness.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/ModsTab.h"
 #include "games/sa/VideoSettings.h"
 
 namespace parallax::sa::game_settings
@@ -339,7 +340,37 @@ namespace parallax::sa::game_settings
             },
         };
 
+        constexpr std::array kStartMenus{
+            Text{localization::Same("Panorama", "Панорама", "Панорама")},
+            Text{"Simple", "Simple", "Schlicht", "Semplice", "Sencillo", "Просте", "Простое"},
+        };
+
         constexpr std::array kHudOptions{
+            Option{
+                .label = {"Start Menu", "Menu de démarrage", "Startmenü", "Menu iniziale", "Menú de inicio",
+                          "Стартове меню", "Стартовое меню"},
+                .description = {
+                    "What is behind the start menu: a living town, or a plain background. The plain one opens sooner "
+                    "and runs at more frames per second.",
+                    "Ce qu'il y a derrière le menu de démarrage\u00A0: une ville animée ou un fond uni. Le fond uni "
+                    "s'ouvre plus vite et tourne à plus d'images par seconde.",
+                    "Was hinter dem Startmenü liegt: eine belebte Stadt oder ein schlichter Hintergrund. Der schlichte "
+                    "öffnet sich schneller und läuft mit mehr Bildern pro Sekunde.",
+                    "Cosa c'è dietro il menu iniziale: una città viva o uno sfondo semplice. Quello semplice si apre "
+                    "prima e gira a più fotogrammi al secondo.",
+                    "Lo que hay detrás del menú de inicio: una ciudad viva o un fondo sencillo. El sencillo se abre "
+                    "antes y funciona a más fotogramas por segundo.",
+                    "Що видно за стартовим меню: живе місто чи просте тло. Просте відкривається швидше й дає більше "
+                    "кадрів за секунду.",
+                    "Что видно за стартовым меню: живой город или простой фон. Простое открывается быстрее и даёт "
+                    "больше кадров в секунду.",
+                },
+                .kind = Kind::Choice,
+                .choices = kStartMenus,
+                .get = [] { return mod_settings::Panorama() ? 0 : 1; },
+                .set = [](int value) { mod_settings::SetPanorama(value == 0); },
+                .restore = [] { mod_settings::SetPanorama(true); },
+            },
             Option{
                 .label = localization::Same("HUD"),
                 .description = {
@@ -850,12 +881,13 @@ namespace parallax::sa::game_settings
         constexpr std::array kTabs{
             Tab{.title = {"CONTROLS", "COMMANDES", "STEUERUNG", "COMANDI", "CONTROLES", "КЕРУВАННЯ", "УПРАВЛЕНИЕ"},
                 .sections = kControlsSections,
-                .showsKeys = true},
+                .page = Page::Keys},
             Tab{{"MOUSE", "SOURIS", "MAUS", "MOUSE", "RATÓN", "МИША", "МЫШЬ"}, kMouseSections},
             Tab{{"DISPLAY", "AFFICHAGE", "ANZEIGE", "SCHERMO", "PANTALLA", "ЕКРАН", "ЭКРАН"}, kDisplaySections},
             Tab{{"GRAPHICS", "GRAPHISMES", "GRAFIK", "GRAFICA", "GRÁFICOS", "ГРАФІКА", "ГРАФИКА"}, kGraphicsSections},
             Tab{.title = localization::Same("AUDIO", "ЗВУК", "ЗВУК"), .sections = kAudioSections, .playsRadio = true},
             Tab{{"LANGUAGE", "LANGUE", "SPRACHE", "LINGUA", "IDIOMA", "МОВА", "ЯЗЫК"}, kLanguageSections},
+            Tab{.title = {"MODS", "MODS", "MODS", "MOD", "MODS", "МОДИ", "МОДЫ"}, .page = Page::Mods},
         };
 
         // --- Saving -----------------------------------------------------------------------------
@@ -882,7 +914,8 @@ namespace parallax::sa::game_settings
 
     std::span<const Tab> Tabs()
     {
-        return kTabs;
+        const std::span<const Tab> tabs = kTabs;
+        return mods_tab::IsAvailable() ? tabs : tabs.first(tabs.size() - 1);
     }
 
     void MarkChanged()
@@ -1006,7 +1039,10 @@ namespace parallax::sa::game_settings
     {
         for (const Tab& tab : kTabs)
         {
-            Restore(tab);
+            if (!tab.sections.empty()) // the mods aren't settings of the game
+            {
+                Restore(tab);
+            }
         }
     }
 

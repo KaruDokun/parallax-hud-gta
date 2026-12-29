@@ -1,5 +1,5 @@
-// At startup, starts the panorama world instead of waiting in the stock start menu,
-// and finds the saves that Continue and Load Game can load.
+// At startup, decides what the start screen stands on: the panorama world, which the game then loads instead of waiting
+// in its own start menu, or that menu with nothing in it. Also finds the saves that Continue and Load Game can load.
 
 #pragma once
 
@@ -12,6 +12,18 @@ namespace parallax::sa::startup
 {
     // Registers the event handlers. Call once, after the game version check.
     void Install();
+
+    // The player has chosen the start menu without the panorama. Then no world is loaded for it: the game waits in its own
+    // start menu, and the mod's start screen takes that menu's place (see StartScreen.h).
+    bool UsesSimpleMenu();
+
+    // From the simple start menu to the panorama, when the player has switched it on there: the game leaves its start menu
+    // and loads the world that it would have loaded at startup. Returns false if the panorama isn't available.
+    bool SwitchToPanorama();
+
+    // Call when the game leaves the simple start menu to load a world, once the screen is black. It stays black until the
+    // world is there, as after the panorama: without this, the game shows its loading pictures and plays its loading tune.
+    void HideLoadingScreen();
 
     struct SaveSlot
     {

@@ -33,11 +33,11 @@ The whole state in the style of GTA 6: flat from above, tilting into streets and
 
 ## The menus
 
-The game starts with a live view of San Andreas. With a save, it is the town where you saved, at the same time of day and in the same weather.
+The game starts with a live view of San Andreas. With a save, it is the town where you saved, at the same time of day and in the same weather. If you like it plainer and faster, **Start Menu** in Settings, Display replaces the view with a calm green background.
 
 <img src="docs/images/start-screen.jpg" alt="The start screen: a live view of Grove Street with the title and three key prompts" width="100%">
 
-The pause menu is a side panel over a blurred frame of the game, and Load Game shows the mission, the progress and a picture for each save. The settings have the game's options in one place, and keys are changed right on a picture of a keyboard and a mouse.
+The pause menu is a side panel over a blurred frame of the game, and Load Game shows the mission, the progress and a picture for each save. The settings have the game's options in one place, and keys are changed right on a picture of a keyboard and a mouse. With [Mod Loader](https://github.com/thelink2012/modloader) they also list your mods, and each can be turned on and off there.
 
 <p align="center">
   <img src="docs/images/pause-menu.jpg" alt="The pause menu: a green side panel over a blurred frame of the game" width="49%">
@@ -78,6 +78,7 @@ The keys for each screen are shown at the bottom right.
 | **Backspace**, **Esc** | Back |
 | **Q**, **E** | Previous and next settings tab |
 | **Del** | Restore the defaults of a tab, clear a key, or delete a save |
+| **+ −** | Priority of a mod |
 
 The mouse and the gamepad work in the pause menu and on the map.
 

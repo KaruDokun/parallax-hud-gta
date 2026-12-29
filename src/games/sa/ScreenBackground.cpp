@@ -20,6 +20,10 @@ namespace parallax::sa::screen_background
         constexpr Color kGreenDark = Color::FromHex(0x3A6138);
         constexpr Color kGreenLight = Color::FromHex(0xA3BF8A);
 
+        // The same green in the dark, from the top of the screen to its bottom.
+        constexpr Color kPlainTop = Color::FromHex(0x375636);
+        constexpr Color kPlainBottom = Color::FromHex(0x273E28);
+
         // A function-local static, constructed on first use (see Log.cpp for why).
         std::unique_ptr<render::Image>& Silhouettes()
         {
@@ -58,5 +62,11 @@ namespace parallax::sa::screen_background
             painter.DrawImage({canvas.Width() - width, canvas.Height() - height, canvas.Width(), canvas.Height()},
                               *image, render::colors::kWhite.Faded(opacity * silhouettes));
         }
+    }
+
+    void DrawPlain(render::Painter& painter)
+    {
+        const render::Canvas& canvas = painter.GetCanvas();
+        painter.FillVerticalGradient({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kPlainTop, kPlainBottom);
     }
 }

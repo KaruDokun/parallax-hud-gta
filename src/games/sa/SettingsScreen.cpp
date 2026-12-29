@@ -22,9 +22,10 @@
 #include "games/sa/Fonts.h"
 #include "games/sa/GameSettings.h"
 #include "games/sa/Localization.h"
-#include "games/sa/Panorama.h"
+#include "games/sa/ModsTab.h"
 #include "games/sa/RadioPreview.h"
 #include "games/sa/ScreenBackground.h"
+#include "games/sa/StartScreen.h"
 #include "games/sa/Widgets.h"
 
 namespace parallax::sa::settings_screen
@@ -34,6 +35,7 @@ namespace parallax::sa::settings_screen
         using Clock = std::chrono::steady_clock;
         using game_settings::Kind;
         using game_settings::Option;
+        using game_settings::Page;
         using game_settings::Section;
         using game_settings::Tab;
         using localization::Text;
@@ -441,9 +443,13 @@ namespace parallax::sa::settings_screen
             case Confirm::None:
                 break;
             }
-            if (CurrentTab().showsKeys)
+            if (CurrentTab().page == Page::Keys)
             {
                 return controls_tab::Prompts();
+            }
+            if (CurrentTab().page == Page::Mods)
+            {
+                return mods_tab::Prompts();
             }
             const Option* option = RowOption(CurrentTab(), Current().row);
             if (option && game_settings::IsPending(*option))
@@ -465,12 +471,22 @@ namespace parallax::sa::settings_screen
             }
         }
 
-        void Close()
+        // The current tab closes, or the whole screen.
+        void LeaveTab()
         {
             CancelPending();
+            controls_tab::Reset();
+            if (CurrentTab().page == Page::Mods)
+            {
+                mods_tab::Close();
+            }
+        }
+
+        void Close()
+        {
+            LeaveTab();
             radio_preview::Stop();
             game_settings::SaveIfChanged();
-            controls_tab::Reset();
             Current().open = false;
             input::Consume();
             log::Info("Settings closed");
@@ -478,16 +494,19 @@ namespace parallax::sa::settings_screen
 
         void SwitchTab(int delta)
         {
-            CancelPending();
+            LeaveTab();
             State& state = Current();
             const int count = static_cast<int>(game_settings::Tabs().size());
             state.tab = (state.tab + delta + count) % count;
             state.row = 0;
             state.scroll = 0.0f;
-            controls_tab::Reset();
+            if (CurrentTab().page == Page::Mods)
+            {
+                mods_tab::Open();
+            }
         }
 
-        void HandleInput()
+        void HandleKeys()
         {
             State& state = Current();
             if (!state.open)
@@ -496,13 +515,13 @@ namespace parallax::sa::settings_screen
             }
             // Settings belong to the screen they were opened from; if it is gone, so are they.
             const bool inMenu = FrontEndMenuManager.m_bMenuActive;
-            if (state.host == Host::PauseMenu ? !inMenu : !panorama::IsActive())
+            if (state.host == Host::PauseMenu ? !inMenu : !start_screen::IsActive())
             {
                 Close();
                 return;
             }
-            // A stock menu page over the start screen gets the keys, not us.
-            if (state.host == Host::StartScreen && inMenu)
+            // A stock menu page over the panorama gets the keys, not us.
+            if (state.host == Host::StartScreen && inMenu && !start_screen::IsSimple())
             {
                 return;
             }
@@ -543,7 +562,11 @@ namespace parallax::sa::settings_screen
             }
 
             // The Controls tab reads the keys first: while it waits for a key, none of them means Back.
-            if (tab.showsKeys && controls_tab::HandleInput())
+            if (tab.page == Page::Keys && controls_tab::HandleInput())
+            {
+                return;
+            }
+            if (tab.page == Page::Mods && mods_tab::HandleInput())
             {
                 return;
             }
@@ -576,7 +599,7 @@ namespace parallax::sa::settings_screen
                 return;
             }
 
-            if (tab.showsKeys)
+            if (tab.page != Page::Options)
             {
                 return;
             }
@@ -646,6 +669,11 @@ namespace parallax::sa::settings_screen
         return Current().open;
     }
 
+    void HandleInput()
+    {
+        HandleKeys();
+    }
+
     void Draw()
     {
         State& state = Current();
@@ -660,13 +688,17 @@ namespace parallax::sa::settings_screen
         Painter painter(canvas);
 
         const Tab& tab = CurrentTab();
-        screen_background::Draw(painter, opacity, tab.showsKeys ? 0.3f : 1.0f);
+        screen_background::Draw(painter, opacity, tab.page == Page::Options ? 1.0f : 0.3f);
         DrawHeader(painter, opacity);
         DrawTabs(painter, opacity);
 
-        if (tab.showsKeys)
+        if (tab.page == Page::Keys)
         {
             controls_tab::Draw(painter, opacity);
+        }
+        else if (tab.page == Page::Mods)
+        {
+            mods_tab::Draw(painter, opacity);
         }
         else
         {

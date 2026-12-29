@@ -136,6 +136,10 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
+    <ClCompile Include="..\..\core\ModLoaderSettings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="..\..\core\Module.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
@@ -173,12 +177,14 @@
     <ClCompile Include="Fonts.cpp" />
     <ClCompile Include="FrameCapture.cpp" />
     <ClCompile Include="GameStart.cpp" />
+    <ClCompile Include="InstalledMods.cpp" />
     <ClCompile Include="Letters.cpp" />
     <ClCompile Include="Localization.cpp" />
     <ClCompile Include="KeyBindings.cpp" />
     <ClCompile Include="KeyboardPicture.cpp" />
     <ClCompile Include="Missions.cpp" />
     <ClCompile Include="ModSettings.cpp" />
+    <ClCompile Include="ModsTab.cpp" />
     <ClCompile Include="GameSettings.cpp" />
     <ClCompile Include="Icons.cpp" />
     <ClCompile Include="LoadScreen.cpp" />
@@ -232,6 +238,7 @@
     <ClInclude Include="..\..\core\map\Roads.h" />
     <ClInclude Include="..\..\core\map\Scene.h" />
     <ClInclude Include="..\..\core\map\SceneFormat.h" />
+    <ClInclude Include="..\..\core\ModLoaderSettings.h" />
     <ClInclude Include="..\..\core\Module.h" />
     <ClInclude Include="..\..\core\render\Canvas.h" />
     <ClInclude Include="..\..\core\render\Color.h" />
@@ -247,12 +254,14 @@
     <ClInclude Include="Fonts.h" />
     <ClInclude Include="FrameCapture.h" />
     <ClInclude Include="GameStart.h" />
+    <ClInclude Include="InstalledMods.h" />
     <ClInclude Include="Letters.h" />
     <ClInclude Include="Localization.h" />
     <ClInclude Include="KeyBindings.h" />
     <ClInclude Include="KeyboardPicture.h" />
     <ClInclude Include="Missions.h" />
     <ClInclude Include="ModSettings.h" />
+    <ClInclude Include="ModsTab.h" />
     <ClInclude Include="GameSettings.h" />
     <ClInclude Include="Icons.h" />
     <ClInclude Include="LoadScreen.h" />

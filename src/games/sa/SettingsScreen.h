@@ -4,7 +4,8 @@
 //
 // Keyboard: Q / E switch tabs, Up / Down pick an option, Left / Right (or Enter) change it,
 // Backspace or Esc goes back. Opened from the start screen with Z, or from the pause menu, always on
-// the Controls tab, which looks different from the others (see ControlsTab.h).
+// the Controls tab, which looks different from the others (see ControlsTab.h). So does the last one, with the
+// mods of Mod Loader (see ModsTab.h).
 //
 // Not there yet: scanning for user tracks and the options for gamepad sticks (see
 // docs/research/settings.md).
@@ -26,7 +27,11 @@ namespace parallax::sa::settings_screen
     void Open(Host host);
     bool IsOpen();
 
-    // Draws the screen if it is open. Over the start screen this happens by itself. The pause menu calls it,
-    // because the game doesn't draw its HUD, and the mod's screens with it, while a menu is open.
+    // Draws the screen if it is open. Over the panorama this happens by itself. The pause menu and the simple start menu
+    // call it, because the game doesn't draw its HUD, and the mod's screens with it, while a menu is open.
     void Draw();
+
+    // Reads the keys for this frame if the screen is open. It happens by itself while the world runs. The simple start menu
+    // has none, so it calls this.
+    void HandleInput();
 }

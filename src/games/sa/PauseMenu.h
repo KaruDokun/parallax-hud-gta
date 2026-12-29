@@ -14,4 +14,7 @@ namespace parallax::sa::pause_menu
 {
     // Installs the hooks. Call once, after fonts::Install().
     void Install();
+
+    // The hooks are in place. The simple start menu needs them too, because they draw it and pass it the keys.
+    bool ReplacesStockPages();
 }

@@ -32,6 +32,7 @@
 #include "games/sa/PauseBackdrop.h"
 #include "games/sa/PauseMenuView.h"
 #include "games/sa/SettingsScreen.h"
+#include "games/sa/StartScreen.h"
 #include "games/sa/Widgets.h"
 #include "games/sa/map/MapScreen.h"
 
@@ -760,7 +761,7 @@ namespace parallax::sa::pause_menu
 
             map_screen::Close(); // closing the menu saves the settings, and the map has changed one of them
             MenuClosingHook().thiscall<void>(menu);
-            if (wasActive && !menu->m_bMenuActive)
+            if (wasActive && !menu->m_bMenuActive && !menu->m_bGameNotLoaded)
             {
                 pause_backdrop::Release();
                 log::Info("Pause menu closed");
@@ -770,6 +771,11 @@ namespace parallax::sa::pause_menu
         // Replaces CMenuManager::UserInput.
         void __fastcall UserInput(CMenuManager* menu, void*)
         {
+            if (start_screen::IsSimple())
+            {
+                start_screen::HandleInput();
+                return;
+            }
             const std::optional<Page> page = ReplacedPage(*menu);
             if (!page)
             {
@@ -783,6 +789,11 @@ namespace parallax::sa::pause_menu
         // Replaces CMenuManager::DrawBackground.
         void __fastcall DrawBackground(CMenuManager* menu, void*)
         {
+            if (start_screen::IsSimple())
+            {
+                start_screen::Draw();
+                return;
+            }
             const std::optional<Page> page = ReplacedPage(*menu);
             if (!page)
             {
@@ -837,5 +848,10 @@ namespace parallax::sa::pause_menu
         {
             log::Warning("The screen will flash black when the pause menu opens");
         }
+    }
+
+    bool ReplacesStockPages()
+    {
+        return DrawBackgroundHook() && UserInputHook();
     }
 }

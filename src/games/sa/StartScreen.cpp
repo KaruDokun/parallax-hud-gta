@@ -1,13 +1,16 @@
 #include "games/sa/StartScreen.h"
 
 #include <plugin.h>
+#include <safetyhook.hpp>
 #include <CCamera.h>
 #include <CMenuManager.h>
+#include <RenderWare.h>
 #include <extensions/Screen.h>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstdint>
 #include <optional>
 #include <span>
 
@@ -19,7 +22,9 @@
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Localization.h"
+#include "games/sa/ModSettings.h"
 #include "games/sa/Panorama.h"
+#include "games/sa/ScreenBackground.h"
 #include "games/sa/SettingsScreen.h"
 #include "games/sa/StartupLoad.h"
 #include "games/sa/Widgets.h"
@@ -45,10 +50,15 @@ namespace parallax::sa::start_screen
         constexpr float kRowFadeInMs = 200.0f;
         // Before a new world loads, the panorama and the screen fade to black over this time.
         constexpr float kLeaveFadeSeconds = 0.6f;
+        // The simple menu comes out of the black that the title screen has left.
+        constexpr float kArriveFadeMs = 400.0f;
         constexpr short kFadeToBlack = 0; // CCamera::Fade direction
         constexpr short kFadeToPicture = 1;
 
         constexpr Color kShade = render::colors::kBlack;
+
+        // RwCamera* RsCameraShowRaster(RwCamera*): puts the finished frame on the screen.
+        constexpr std::uintptr_t kShowFrame = 0x619440;
 
         enum class Screen
         {
@@ -64,6 +74,7 @@ namespace parallax::sa::start_screen
             None,
             LoadSave,
             NewGame,
+            ToPanorama, // the start screen comes back, in front of the panorama
         };
 
         Screen gScreen = Screen::Main;
@@ -73,6 +84,16 @@ namespace parallax::sa::start_screen
         bool gExitDone = false;
         Clock::time_point gExitStartedAt;
         bool gSettingsWereOpen = false;
+        bool gPanoramaFailed = false; // it was switched on in the simple menu, but isn't available
+        std::optional<Clock::time_point> gArrivedAt; // the first frame
+        int gFrames = 0;
+
+        // A function-local static, constructed on first use (see Panorama.cpp for why).
+        SafetyHookInline& ShowFrameHook()
+        {
+            static SafetyHookInline hook;
+            return hook;
+        }
 
         float MillisecondsSince(Clock::time_point time)
         {
@@ -163,17 +184,37 @@ namespace parallax::sa::start_screen
             return kMain;
         }
 
-        void Draw()
+        // Covers everything drawn so far with black, for the way into and out of the simple menu. The panorama has the
+        // game's own fade.
+        void DrawBlack(Painter& painter, float amount)
         {
-            if (!panorama::IsActive())
+            const Canvas& canvas = painter.GetCanvas();
+            painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kShade.Faded(std::clamp(amount, 0.0f, 1.0f)));
+        }
+
+        void DrawScreen()
+        {
+            if (!gArrivedAt)
             {
-                return;
+                gArrivedAt = Clock::now();
             }
+            ++gFrames;
+
+            const bool isSimple = IsSimple();
+            // Switched off while the panorama is there already, it is only covered: the world stays until the game ends.
+            const bool isPlain = isSimple || !mod_settings::Panorama();
+
             // The settings screen covers the whole screen while it is open. Back from it, the prompts
             // fade in again, as on any screen change.
             if (settings_screen::IsOpen())
             {
                 gSettingsWereOpen = true;
+                if (isSimple) // it fades in, so something has to be behind it
+                {
+                    const Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
+                    Painter painter(canvas);
+                    screen_background::DrawPlain(painter);
+                }
                 return;
             }
             if (gSettingsWereOpen)
@@ -183,9 +224,9 @@ namespace parallax::sa::start_screen
             }
 
             // Everything fades out together while the screen is leaving for a new world.
-            const float opacity =
-                gExit == Exit::None ? 1.0f : 1.0f - MillisecondsSince(gExitStartedAt) / (kLeaveFadeSeconds * 1000.0f);
-            if (opacity <= 0.0f)
+            const float opacity = std::max(
+                0.0f, gExit == Exit::None ? 1.0f : 1.0f - MillisecondsSince(gExitStartedAt) / (kLeaveFadeSeconds * 1000.0f));
+            if (opacity == 0.0f && !isSimple)
             {
                 return;
             }
@@ -194,21 +235,36 @@ namespace parallax::sa::start_screen
             const Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
             Painter painter(canvas);
 
+            if (isPlain)
+            {
+                screen_background::DrawPlain(painter);
+            }
             if (gScreen == Screen::Load)
             {
                 // Covers the whole screen, the panorama too, so it goes dark instead of transparent.
                 load_screen::Draw(painter, std::min(1.0f, MillisecondsSince(gScreenShownAt) / kRowFadeInMs));
-                painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kShade.Faded(1.0f - opacity));
+                DrawBlack(painter, 1.0f - opacity);
                 return;
             }
 
-            DrawShade(painter, opacity);
+            if (!isPlain)
+            {
+                DrawShade(painter, opacity);
+            }
             DrawLogo(painter, opacity);
             widgets::DrawPrompts(painter, CurrentPrompts(), rowOpacity);
             if (const std::optional<float> share = map_baking::Progress())
             {
                 constexpr float kWidth = 380.0f;
                 widgets::DrawProgress(painter, {kMargin, canvas.Height() - kMargin}, kWidth, map_baking::kLabel, *share, opacity);
+            }
+            if (isPlain)
+            {
+                DrawBlack(painter, 1.0f - opacity);
+            }
+            if (isSimple)
+            {
+                DrawBlack(painter, 1.0f - MillisecondsSince(*gArrivedAt) / kArriveFadeMs);
             }
         }
 
@@ -236,45 +292,78 @@ namespace parallax::sa::start_screen
         // Fades the panorama to black; the new world starts loading once the fade has finished.
         void Leave(Exit exit, int slot = 0)
         {
+            const float seconds = MillisecondsSince(gArrivedAt.value_or(Clock::now())) / 1000.0f;
+            log::Info("Start screen left after {:.0f} s, {:.0f} frames per second", seconds,
+                      static_cast<float>(gFrames) / std::max(seconds, 0.001f));
             gExit = exit;
             gExitSlot = slot;
             gExitDone = false;
             gExitStartedAt = Clock::now();
-            TheCamera.Fade(kLeaveFadeSeconds, kFadeToBlack);
+            if (!IsSimple()) // nothing runs there that would move the game's fade on
+            {
+                TheCamera.Fade(kLeaveFadeSeconds, kFadeToBlack);
+            }
+        }
+
+        // The settings were opened in the simple menu, and the panorama is switched on now.
+        bool WantsPanorama()
+        {
+            return IsSimple() && mod_settings::Panorama() && !gPanoramaFailed;
         }
 
         // Runs once the fade-out has finished.
         void FinishLeaving()
         {
             const Exit exit = gExit;
+            const bool wasSimple = IsSimple();
             if (exit == Exit::LoadSave)
             {
                 if (game_start::LoadSave(gExitSlot))
                 {
+                    if (wasSimple)
+                    {
+                        startup::HideLoadingScreen();
+                    }
                     return;
                 }
                 // The save is gone or damaged: come back and show which one.
                 log::Warning("Loading failed: back to the start screen");
                 load_screen::MarkDamaged(gExitSlot);
                 gExit = Exit::None;
-                TheCamera.Fade(kLeaveFadeSeconds, kFadeToPicture);
+                if (!IsSimple())
+                {
+                    TheCamera.Fade(kLeaveFadeSeconds, kFadeToPicture);
+                }
                 OpenScreen(Screen::Load);
                 return;
             }
             if (exit == Exit::NewGame)
             {
                 game_start::StartNewGame();
+                if (wasSimple)
+                {
+                    startup::HideLoadingScreen();
+                }
+                return;
+            }
+            if (exit == Exit::ToPanorama)
+            {
+                // Either way the start screen begins anew: before the panorama, or as the simple menu that it was.
+                gExit = Exit::None;
+                gArrivedAt.reset();
+                gFrames = 0;
+                if (startup::SwitchToPanorama())
+                {
+                    startup::HideLoadingScreen();
+                    return;
+                }
+                log::Warning("The panorama is unavailable: the simple start menu stays");
+                gPanoramaFailed = true;
             }
         }
 
-        void HandleInput()
+        void HandleKeys()
         {
-            // A stock menu page on screen gets the keys, not us; so does our settings screen.
-            if (!panorama::IsActive() || FrontEndMenuManager.m_bMenuActive || settings_screen::IsOpen())
-            {
-                return;
-            }
-
             // The keyboard is read directly (core/Input); the game's own input is off for the hidden player.
             const bool enter = input::Pressed(VK_RETURN);
             // Esc works as Back too; over the panorama it never opens the pause menu (see PauseMenu.cpp).
@@ -291,6 +380,11 @@ namespace parallax::sa::start_screen
                     gExitDone = true;
                     FinishLeaving();
                 }
+                return;
+            }
+            if (WantsPanorama())
+            {
+                Leave(Exit::ToPanorama);
                 return;
             }
 
@@ -369,11 +463,79 @@ namespace parallax::sa::start_screen
                 break;
             }
         }
+
+        // Other mods have limiters of their own for the menus (see also map/MapScreen.cpp): Windowed Mode 2.0 lets the start
+        // menu run at 30 frames per second unless its settings say something else. So while a frame of the simple start
+        // menu goes to the screen, the game says that no menu is open.
+        RwCamera* __cdecl ShowFrame(RwCamera* camera)
+        {
+            const bool isHidden = IsSimple() && FrontEndMenuManager.m_bMenuActive;
+            if (isHidden)
+            {
+                FrontEndMenuManager.m_bMenuActive = false;
+            }
+            RwCamera* result = ShowFrameHook().ccall<RwCamera*>(camera);
+            if (isHidden)
+            {
+                FrontEndMenuManager.m_bMenuActive = true;
+            }
+            return result;
+        }
     }
 
     void Install()
     {
-        plugin::Events::drawingEvent += [] { Draw(); };
-        plugin::Events::gameProcessEvent += [] { HandleInput(); };
+        plugin::Events::drawingEvent += []
+        {
+            if (panorama::IsActive())
+            {
+                DrawScreen();
+            }
+        };
+        plugin::Events::gameProcessEvent += []
+        {
+            // A stock menu page on screen gets the keys, not us; so does our settings screen.
+            if (panorama::IsActive() && !FrontEndMenuManager.m_bMenuActive && !settings_screen::IsOpen())
+            {
+                HandleKeys();
+            }
+        };
+
+        ShowFrameHook() = safetyhook::create_inline(reinterpret_cast<void*>(kShowFrame),
+                                                    reinterpret_cast<void*>(&ShowFrame));
+        if (!ShowFrameHook())
+        {
+            log::Warning("Couldn't hook RsCameraShowRaster: other mods may slow the simple start menu down");
+        }
+    }
+
+    bool IsActive()
+    {
+        return panorama::IsActive() || IsSimple();
+    }
+
+    bool IsSimple()
+    {
+        return startup::UsesSimpleMenu() && FrontEndMenuManager.m_bGameNotLoaded;
+    }
+
+    void Draw()
+    {
+        DrawScreen();
+        settings_screen::Draw();
+    }
+
+    void HandleInput()
+    {
+        // The rest of the mod reads the keyboard at the start of every frame of a running game. Here none runs.
+        input::Update();
+        if (settings_screen::IsOpen())
+        {
+            settings_screen::HandleInput();
+        }
+        else
+        {
+            HandleKeys();
+        }
     }
 }

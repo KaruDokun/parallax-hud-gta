@@ -2,6 +2,35 @@
 
 Every released version of ParallaxHUD. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## 0.2.2
+
+Your mods in the settings, a start menu for those who like it plain, and a map that gets along with Proper Shaders.
+
+### Installation
+
+You need GTA San Andreas **1.0 US**. With any other version the mod stays off and says so in `ParallaxHUD.log`.
+
+- **With [Mod Loader](https://github.com/thelink2012/modloader):** unpack the archive into the game folder.
+- **With an ASI loader only:** copy the contents of `modloader/ParallaxHUD` from the archive into the game's `scripts` folder.
+
+**To update,** unpack the archive over the old version. Your keys and settings are kept, and the 3D map is not made again.
+
+### Added
+
+- **Mods**, a new tab in the settings, if you use Mod Loader. It lists all your mods: **Enter** turns one on or off, **+** and **−** change its priority. Mods with plugins or scripts need a restart of the game, and the tab says which ones these are.
+- **Start Menu** in Settings, Display: **Simple** shows a plain green background instead of the live view of San Andreas. The menu is there sooner and runs at more frames per second.
+
+### Fixed
+
+- The 3D map works together with Proper Shaders. Before, the buildings were missing. Thanks to the player who sent a log and a screenshot.
+- Cities and counties always have their names on the map. San Fierro, Las Venturas and others had none if there were many icons around.
+
+### Known issues
+
+- Turning off many mods at once can crash the game, so turn off a few at a time.
+- With the simple start menu there are no pictures on the Load Game screen: they are taken from the live view.
+- The other [known issues of 0.2.0](https://github.com/anc1eeent/parallax-hud-gta/releases/tag/v0.2.0) are still open, except that the mods of Mod Loader now have their place in the settings.
+
 ## 0.2.1
 
 The 3D map, repaired. Roads, walls, yards and the coast are now much closer to what one sees in the game.

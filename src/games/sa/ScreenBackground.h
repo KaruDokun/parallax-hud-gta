@@ -12,4 +12,7 @@ namespace parallax::sa::screen_background
 
     // `silhouettes` is how strongly the silhouettes show, from 0 to 1: less where text lies over them.
     void Draw(render::Painter& painter, float opacity, float silhouettes = 1.0f);
+
+    // The start menu without the panorama: one dark green with next to no gradient, and nothing else.
+    void DrawPlain(render::Painter& painter);
 }

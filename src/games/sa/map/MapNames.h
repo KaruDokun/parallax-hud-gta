@@ -2,7 +2,7 @@
 //
 // Letters have the same size at every zoom, so there is room for more names the closer the camera is. Names never
 // lie on each other, on icons or on the texts around the map. The larger district goes first, and a name that has
-// to make way for an icon first tries to step aside.
+// to make way for an icon first tries to step aside. Only a city or a county without any room lies under icons.
 
 #pragma once
 
@@ -29,10 +29,10 @@ namespace parallax::sa
         // have no names.
         void Read(std::span<const District> districts, const map::HeightGrid& ground, const Fog& fog);
 
-        // Finds out which names have room. `taken` are parts of the canvas that they must not cover. Call once per
-        // frame; `seconds` is the time since the last one.
+        // Finds out which names have room. `taken` are parts of the canvas that they must not cover, and `icons` those
+        // that they should not. Call once per frame; `seconds` is the time since the last one.
         void Update(const Projection& projection, const render::Painter& painter, std::span<const render::Rect> taken,
-                    float seconds);
+                    std::span<const render::Rect> icons, float seconds);
 
         void Draw(render::Painter& painter) const;
 

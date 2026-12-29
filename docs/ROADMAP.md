@@ -125,6 +125,11 @@ The map of San Andreas as one 3D scene in the style of GTA 6: flat from above, t
 | [#77][77] | Map: performance and compatibility |
 | [#78][78] | Release v0.2 |
 
+**After the release**
+
+- v0.2.1: roads, walls and the coast on the map ✓
+- v0.2.2: the mods of Mod Loader in the settings, and a start menu without the panorama
+
 ---
 
 ## Later versions
@@ -148,7 +153,6 @@ Picked up in the version that first needs it:
 
 - Tabs above the map: character (CJ skills), Journal (Brief), Progress (Stats).
 - Restyled Save Game page.
-- Mod Loader's own menu, opened from the new menus.
 - Key prompts for a gamepad ([#34][34]).
 - The mouse on the start screen and in the settings.
 - Restyled game texts: help boxes, subtitles, mission objectives, notifications.
