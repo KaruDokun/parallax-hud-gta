@@ -87,6 +87,8 @@ namespace parallax::map
         };
 
         bool PreparePicture(IDirect3DDevice9* device, const D3DSURFACE_DESC& screen);
+        ComPtr<IDirect3DDevice9> Direct3D() const;
+        bool CheckDepth(IDirect3DDevice9* device, const Camera& camera);
         bool DrawPicture(IDirect3DDevice9* device, const Scene& scene, const Overlay& overlay, const Camera& camera);
         void AdaptSmoothness();
         void PrepareCover(IDirect3DDevice9* device, const Scene& scene, const Overlay& overlay);
@@ -96,6 +98,8 @@ namespace parallax::map
         GpuClock gpu_;
         std::optional<Picture> picture_;
         bool pictureFailed_ = false; // the map is drawn right onto the screen then
+        bool depthChecked_ = false;
+        bool passesBy_ = false; // the map is drawn past other mods, because they change its depth buffer
         ComPtr<IDirect3DTexture9> cover_;
         std::uint32_t coverVersion_ = 0; // of the texture
         // For every tile: the cover hides it, so its details don't have to be drawn.

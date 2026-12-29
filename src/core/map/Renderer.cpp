@@ -6,7 +6,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstring>
+#include <format>
+#include <optional>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -513,6 +516,71 @@ namespace parallax::map
             device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, corners, sizeof(Corner));
         }
 
+        // Covers the whole target at one depth, and returns how many pixels of it are seen.
+        std::optional<DWORD> CountSeen(IDirect3DDevice9* device, IDirect3DQuery9* query, float depth)
+        {
+            constexpr std::uint32_t kColor = 0xFF808080;
+            const Vertex corners[] = {{-1.0f, -1.0f, depth, kColor}, {1.0f, -1.0f, depth, kColor},
+                                      {-1.0f, 1.0f, depth, kColor}, {1.0f, 1.0f, depth, kColor}};
+            query->Issue(D3DISSUE_BEGIN);
+            device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, corners, sizeof(Vertex));
+            query->Issue(D3DISSUE_END);
+
+            constexpr auto kLongest = std::chrono::milliseconds(200);
+            const auto start = std::chrono::steady_clock::now();
+            DWORD seen = 0;
+            HRESULT result = S_FALSE;
+            while ((result = query->GetData(&seen, sizeof(seen), D3DGETDATA_FLUSH)) == S_FALSE &&
+                   std::chrono::steady_clock::now() - start < kLongest)
+            {
+            }
+            return result == S_OK ? std::optional(seen) : std::nullopt;
+        }
+
+        // Mods with modern lighting can stand between the game and Direct3D and change what the map asks for: they give it
+        // another depth buffer, or turn the comparison around. No call reports that, so this draws something near and then
+        // something far behind it. Nothing of the second may be seen. The target and its depth buffer have to be set.
+        bool DepthWorks(IDirect3DDevice9* device, const Camera& camera)
+        {
+            ComPtr<IDirect3DQuery9> query;
+            if (FAILED(device->CreateQuery(D3DQUERYTYPE_OCCLUSION, &query)))
+            {
+                return true; // this video card can't count, so there is no reason to doubt
+            }
+            device->Clear(0, nullptr, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+            SetStates(device, camera);
+            constexpr D3DMATRIX kIdentity{{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}}};
+            device->SetTransform(D3DTS_VIEW, &kIdentity);
+            device->SetTransform(D3DTS_PROJECTION, &kIdentity);
+            device->SetTexture(0, nullptr);
+            device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+            device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+            device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+            device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+            const std::optional<DWORD> nearOne = CountSeen(device, query.Get(), 0.25f);
+            const std::optional<DWORD> farOne = CountSeen(device, query.Get(), 0.75f);
+            return !nearOne || !farOne || (*nearOne > 0 && *farOne == 0);
+        }
+
+        // What the device made of the map's wishes. For the log.
+        std::string DescribeDepth(IDirect3DDevice9* device)
+        {
+            ComPtr<IDirect3DSurface9> color;
+            ComPtr<IDirect3DSurface9> depth;
+            D3DSURFACE_DESC ofColor{};
+            D3DSURFACE_DESC ofDepth{};
+            DWORD function = 0;
+            if (FAILED(device->GetRenderTarget(0, &color)) || FAILED(color->GetDesc(&ofColor)) ||
+                FAILED(device->GetDepthStencilSurface(&depth)) || FAILED(depth->GetDesc(&ofDepth)) ||
+                FAILED(device->GetRenderState(D3DRS_ZFUNC, &function)))
+            {
+                return "no depth buffer";
+            }
+            return std::format("samples: picture {}, depth {}; depth format {:#x}, comparison {}",
+                               static_cast<int>(ofColor.MultiSampleType), static_cast<int>(ofDepth.MultiSampleType),
+                               static_cast<std::uint32_t>(ofDepth.Format), function);
+        }
+
         bool HasStencil(IDirect3DDevice9* device)
         {
             ComPtr<IDirect3DSurface9> depth;
@@ -710,6 +778,34 @@ namespace parallax::map
         }
     }
 
+    // Direct3D itself, without the mods that stand before it: what it has made knows no other device.
+    ComPtr<IDirect3DDevice9> Renderer::Direct3D() const
+    {
+        ComPtr<IDirect3DDevice9> device;
+        gameStates_->GetDevice(&device);
+        return device;
+    }
+
+    // Tries the depth buffer of the picture once. Returns false if the map has to be drawn past the other mods.
+    bool Renderer::CheckDepth(IDirect3DDevice9* device, const Camera& camera)
+    {
+        if (DepthWorks(device, camera))
+        {
+            depthChecked_ = true;
+            return true;
+        }
+        const ComPtr<IDirect3DDevice9> direct = Direct3D();
+        if (!passesBy_ && direct && direct.Get() != device)
+        {
+            log::Info("Map: another mod changes the depth buffer ({}), so the map is drawn past it", DescribeDepth(device));
+            passesBy_ = true;
+            return false; // and the depth buffer is tried again there
+        }
+        log::Warning("Map: the depth buffer doesn't work ({}), so the land covers the buildings", DescribeDepth(device));
+        depthChecked_ = true;
+        return true;
+    }
+
     // Draws the map into the picture if something has changed, and shows the picture. Returns false if that doesn't
     // work on this video card.
     bool Renderer::DrawPicture(IDirect3DDevice9* device, const Scene& scene, const Overlay& overlay, const Camera& camera)
@@ -735,10 +831,19 @@ namespace parallax::map
             // Setting a target also resets the viewport to the whole surface.
             device->SetRenderTarget(0, picture_->color.Get());
             device->SetDepthStencilSurface(picture_->depth.Get());
-            DrawScene(device, scene, overlay, camera);
+            const bool passBy = !depthChecked_ && !CheckDepth(device, camera);
+            if (!passBy)
+            {
+                DrawScene(device, scene, overlay, camera);
+            }
             device->SetRenderTarget(0, screen.Get());
             device->SetDepthStencilSurface(screenDepth.Get());
             device->SetViewport(&viewport);
+            if (passBy)
+            {
+                picture_.reset(); // Direct3D itself makes another one
+                return DrawPicture(Direct3D().Get(), scene, overlay, camera);
+            }
 
             ComPtr<IDirect3DSurface9> result;
             if (FAILED(picture_->result->GetSurfaceLevel(0, &result)) ||
@@ -855,6 +960,11 @@ namespace parallax::map
         if (FAILED(gameStates_ ? gameStates_->Capture() : device->CreateStateBlock(D3DSBT_ALL, &gameStates_)))
         {
             return;
+        }
+        const ComPtr<IDirect3DDevice9> direct = passesBy_ ? Direct3D() : nullptr;
+        if (direct)
+        {
+            device = direct.Get();
         }
         PrepareCover(device, scene, overlay);
         if (!DrawPicture(device, scene, overlay, camera))
