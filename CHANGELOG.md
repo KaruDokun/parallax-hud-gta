@@ -18,7 +18,7 @@ You need GTA San Andreas **1.0 US**. With any other version the mod stays off an
 ### Added
 
 - **Mods**, a new tab in the settings, if you use Mod Loader. It lists all your mods: **Enter** turns one on or off, **+** and **−** change its priority. Mods with plugins or scripts need a restart of the game, and the tab says which ones these are.
-- **Start Menu** in Settings, Display: **Simple** shows a plain green background instead of the live view of San Andreas. The menu is there sooner and runs at more frames per second. The change takes full effect after a restart.
+- **Start Menu** in Settings, Display: **Simple** shows a plain green background instead of the live view of San Andreas. The menu is there sooner and runs at more frames per second.
 
 ### Known issues
 

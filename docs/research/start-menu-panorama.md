@@ -57,10 +57,14 @@ A player can choose a plain background instead, with **Start Menu** in Settings,
 - The menu is there as soon as the title screen has faded out. The 200 frames in which the game only holds the title picture are left out too.
 - Nothing but a few rectangles is drawn, so the frame rate is as high as the PC and its screen allow. The game's own frame limiter isn't used in this state.
 - **Continue** and **New Game** set the same flags as the stock pages. There is no running game to restart, so for a save it is enough to choose the slot and to leave the menu.
+- From there the game loads its world for the first time and would show the `loadsc` artwork with the loading tune. After the panorama this never happens, because the loading screen has ended by then. So the start screen ends it itself, with `CLoadingScreen::Shutdown` (`0x58FF10`), as soon as it has faded to black. `NewChunkLoaded` then does nothing, and the screen stays black until the world is there.
 - The pictures on the Load Game screen are taken from the panorama, so they are missing.
 - The 3D map isn't made in this menu. It begins with the first frame of the game, when it is known how much memory the world leaves.
 
-If the option is changed while the panorama is there already, the plain background covers it at once. The world stays loaded until the next start.
+The option can be changed in the start menu itself, and the change shows as soon as the settings close:
+
+- **To the plain background:** it covers the panorama. The world stays loaded until the next start, so the frame rate stays that of the panorama.
+- **To the panorama:** the start screen fades to black, and the game leaves its menu and loads the world in the same way as at startup. The start screen comes back in front of it.
 
 ## Keeping the story from running
 

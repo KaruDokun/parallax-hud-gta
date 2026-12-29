@@ -74,6 +74,7 @@ namespace parallax::sa::start_screen
             None,
             LoadSave,
             NewGame,
+            ToPanorama, // the start screen comes back, in front of the panorama
         };
 
         Screen gScreen = Screen::Main;
@@ -83,6 +84,7 @@ namespace parallax::sa::start_screen
         bool gExitDone = false;
         Clock::time_point gExitStartedAt;
         bool gSettingsWereOpen = false;
+        bool gPanoramaFailed = false; // it was switched on in the simple menu, but isn't available
         std::optional<Clock::time_point> gArrivedAt; // the first frame
         int gFrames = 0;
 
@@ -303,14 +305,25 @@ namespace parallax::sa::start_screen
             }
         }
 
+        // The settings were opened in the simple menu, and the panorama is switched on now.
+        bool WantsPanorama()
+        {
+            return IsSimple() && mod_settings::Panorama() && !gPanoramaFailed;
+        }
+
         // Runs once the fade-out has finished.
         void FinishLeaving()
         {
             const Exit exit = gExit;
+            const bool wasSimple = IsSimple();
             if (exit == Exit::LoadSave)
             {
                 if (game_start::LoadSave(gExitSlot))
                 {
+                    if (wasSimple)
+                    {
+                        startup::HideLoadingScreen();
+                    }
                     return;
                 }
                 // The save is gone or damaged: come back and show which one.
@@ -327,6 +340,25 @@ namespace parallax::sa::start_screen
             if (exit == Exit::NewGame)
             {
                 game_start::StartNewGame();
+                if (wasSimple)
+                {
+                    startup::HideLoadingScreen();
+                }
+                return;
+            }
+            if (exit == Exit::ToPanorama)
+            {
+                // Either way the start screen begins anew: before the panorama, or as the simple menu that it was.
+                gExit = Exit::None;
+                gArrivedAt.reset();
+                gFrames = 0;
+                if (startup::SwitchToPanorama())
+                {
+                    startup::HideLoadingScreen();
+                    return;
+                }
+                log::Warning("The panorama is unavailable: the simple start menu stays");
+                gPanoramaFailed = true;
             }
         }
 
@@ -348,6 +380,11 @@ namespace parallax::sa::start_screen
                     gExitDone = true;
                     FinishLeaving();
                 }
+                return;
+            }
+            if (WantsPanorama())
+            {
+                Leave(Exit::ToPanorama);
                 return;
             }
 

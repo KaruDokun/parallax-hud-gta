@@ -370,15 +370,6 @@ namespace parallax::sa::game_settings
                 .get = [] { return mod_settings::Panorama() ? 0 : 1; },
                 .set = [](int value) { mod_settings::SetPanorama(value == 0); },
                 .restore = [] { mod_settings::SetPanorama(true); },
-                .note = {
-                    "Takes full effect after restarting the game.",
-                    "Prend pleinement effet après le redémarrage du jeu.",
-                    "Wirkt vollständig nach einem Neustart des Spiels.",
-                    "Ha pieno effetto dopo il riavvio del gioco.",
-                    "Surte pleno efecto al reiniciar el juego.",
-                    "Повністю набуде чинності після перезапуску гри.",
-                    "Полностью вступит в силу после перезапуска игры.",
-                },
             },
             Option{
                 .label = localization::Same("HUD"),

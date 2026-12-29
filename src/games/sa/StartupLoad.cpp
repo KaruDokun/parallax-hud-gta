@@ -2,6 +2,7 @@
 
 #include <plugin.h>
 #include <safetyhook.hpp>
+#include <CAudioEngine.h>
 #include <CGame.h>
 #include <C_PcSave.h>
 #include <CLoadingScreen.h>
@@ -320,6 +321,28 @@ namespace parallax::sa::startup
     bool UsesSimpleMenu()
     {
         return gDecision == Decision::SimpleMenu;
+    }
+
+    bool SwitchToPanorama()
+    {
+        if (!UsesSimpleMenu() || !panorama::PrepareWorld())
+        {
+            return false;
+        }
+        gDecision = Decision::Panorama;
+        StartPanoramaWorld();
+        FrontEndMenuManager.m_bShutDownFrontEndRequested = true; // CMenuManager::m_bDontDrawFrontEnd
+        return true;
+    }
+
+    void HideLoadingScreen()
+    {
+        // Every step of the loading asks the loading screen for a new frame. One that has ended draws none, so the last
+        // frame stays, and that is a black one.
+        CLoadingScreen::Shutdown();
+        // The game starts the tune right before it loads and stops it afterwards. From the first frame of the world on, the
+        // camera sets this volume again, together with its fade.
+        AudioEngine.ServiceLoadingTune(0.0f);
     }
 
     const std::vector<SaveSlot>& Saves()

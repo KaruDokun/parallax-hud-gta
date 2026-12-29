@@ -17,6 +17,14 @@ namespace parallax::sa::startup
     // start menu, and the mod's start screen takes that menu's place (see StartScreen.h).
     bool UsesSimpleMenu();
 
+    // From the simple start menu to the panorama, when the player has switched it on there: the game leaves its start menu
+    // and loads the world that it would have loaded at startup. Returns false if the panorama isn't available.
+    bool SwitchToPanorama();
+
+    // Call when the game leaves the simple start menu to load a world, once the screen is black. It stays black until the
+    // world is there, as after the panorama: without this, the game shows its loading pictures and plays its loading tune.
+    void HideLoadingScreen();
+
     struct SaveSlot
     {
         int slot = 0;                   // 1-8
