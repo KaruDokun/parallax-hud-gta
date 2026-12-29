@@ -66,7 +66,7 @@ The template asks for:
 
 ## Versions and releases
 
-- Version numbers follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version (`0.1`, `0.2`) adds features, and a patch version (`0.1.1`) only fixes bugs.
+- Version numbers follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version (`0.1`, `0.2`) adds features, and a patch version (`0.1.1`) fixes bugs and may bring small additions to what is there.
 - Each version is a [milestone](https://github.com/anc1eeent/parallax-hud-gta/milestones). Its scope is described in the [roadmap](docs/ROADMAP.md).
 - Changes for every version are listed in [`CHANGELOG.md`](CHANGELOG.md).
 - Pushing a tag to GitHub releases the version. The [release workflow](.github/workflows/release.yml) checks the tag, builds the mod and publishes a GitHub Release with a zip that is unpacked into the game folder.
