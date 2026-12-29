@@ -3,7 +3,6 @@
 #include <plugin.h>
 
 #include <algorithm>
-#include <array>
 #include <atomic>
 #include <cstdint>
 #include <cstring>
@@ -47,14 +46,6 @@ namespace parallax::sa::map_baking
         fs::path Target()
         {
             return AssetDirectory() / "map-scene.bin";
-        }
-
-        // The folder of the game, wherever it was started from.
-        fs::path GameDirectory()
-        {
-            std::array<wchar_t, 1024> path{};
-            const DWORD length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
-            return length > 0 && length < path.size() ? fs::path(path.data()).parent_path() : fs::current_path();
         }
 
         bool IsUpToDate(const fs::path& path, std::uint64_t source)
@@ -182,7 +173,7 @@ namespace parallax::sa::map_baking
             SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
             try
             {
-                const fs::path game = GameDirectory();
+                const fs::path game = ProgramDirectory();
                 const fs::path target = Target();
                 const std::uint64_t source = baker::SourceOf(game);
                 if (IsUpToDate(target, source))

@@ -1,4 +1,4 @@
-// Where the mod itself lives on disk.
+// Where the mod itself, the game and other mods live on disk.
 
 #pragma once
 
@@ -12,4 +12,10 @@ namespace parallax
 
     // The folder with the files the mod ships next to its ASI: <ASI folder>/ParallaxHUD.
     std::filesystem::path AssetDirectory();
+
+    // The folder of the game's program, wherever it was started from. Empty if Windows can't tell.
+    std::filesystem::path ProgramDirectory();
+
+    // The folder of another mod that is loaded, by the name of its file, such as L"modloader.asi". Empty if it isn't loaded.
+    std::filesystem::path DirectoryOf(const wchar_t* file);
 }

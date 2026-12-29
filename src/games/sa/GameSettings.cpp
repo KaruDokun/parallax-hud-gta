@@ -17,6 +17,7 @@
 #include "games/sa/Brightness.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/ModsTab.h"
 #include "games/sa/VideoSettings.h"
 
 namespace parallax::sa::game_settings
@@ -850,12 +851,13 @@ namespace parallax::sa::game_settings
         constexpr std::array kTabs{
             Tab{.title = {"CONTROLS", "COMMANDES", "STEUERUNG", "COMANDI", "CONTROLES", "КЕРУВАННЯ", "УПРАВЛЕНИЕ"},
                 .sections = kControlsSections,
-                .showsKeys = true},
+                .page = Page::Keys},
             Tab{{"MOUSE", "SOURIS", "MAUS", "MOUSE", "RATÓN", "МИША", "МЫШЬ"}, kMouseSections},
             Tab{{"DISPLAY", "AFFICHAGE", "ANZEIGE", "SCHERMO", "PANTALLA", "ЕКРАН", "ЭКРАН"}, kDisplaySections},
             Tab{{"GRAPHICS", "GRAPHISMES", "GRAFIK", "GRAFICA", "GRÁFICOS", "ГРАФІКА", "ГРАФИКА"}, kGraphicsSections},
             Tab{.title = localization::Same("AUDIO", "ЗВУК", "ЗВУК"), .sections = kAudioSections, .playsRadio = true},
             Tab{{"LANGUAGE", "LANGUE", "SPRACHE", "LINGUA", "IDIOMA", "МОВА", "ЯЗЫК"}, kLanguageSections},
+            Tab{.title = {"MODS", "MODS", "MODS", "MOD", "MODS", "МОДИ", "МОДЫ"}, .page = Page::Mods},
         };
 
         // --- Saving -----------------------------------------------------------------------------
@@ -882,7 +884,8 @@ namespace parallax::sa::game_settings
 
     std::span<const Tab> Tabs()
     {
-        return kTabs;
+        const std::span<const Tab> tabs = kTabs;
+        return mods_tab::IsAvailable() ? tabs : tabs.first(tabs.size() - 1);
     }
 
     void MarkChanged()
@@ -1006,7 +1009,10 @@ namespace parallax::sa::game_settings
     {
         for (const Tab& tab : kTabs)
         {
-            Restore(tab);
+            if (!tab.sections.empty()) // the mods aren't settings of the game
+            {
+                Restore(tab);
+            }
         }
     }
 

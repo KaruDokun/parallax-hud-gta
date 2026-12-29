@@ -64,16 +64,24 @@ namespace parallax::sa::game_settings
         std::span<const Option> options;
     };
 
+    // What a tab looks like.
+    enum class Page
+    {
+        Options, // the list of its options
+        Keys,    // with the keyboard: see ControlsTab.h
+        Mods,    // the mods of Mod Loader: see ModsTab.h
+    };
+
     struct Tab
     {
         Text title;
         std::span<const Section> sections;
         // The radio plays while this tab is shown, so its options can be heard.
         bool playsRadio = false;
-        // This tab has a layout of its own, with the keyboard: see ControlsTab.h.
-        bool showsKeys = false;
+        Page page = Page::Options;
     };
 
+    // The last one is there only if Mod Loader is.
     std::span<const Tab> Tabs();
 
     bool IsAvailable(const Option& option);

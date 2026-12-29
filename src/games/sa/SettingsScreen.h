@@ -4,7 +4,8 @@
 //
 // Keyboard: Q / E switch tabs, Up / Down pick an option, Left / Right (or Enter) change it,
 // Backspace or Esc goes back. Opened from the start screen with Z, or from the pause menu, always on
-// the Controls tab, which looks different from the others (see ControlsTab.h).
+// the Controls tab, which looks different from the others (see ControlsTab.h). So does the last one, with the
+// mods of Mod Loader (see ModsTab.h).
 //
 // Not there yet: scanning for user tracks and the options for gamepad sticks (see
 // docs/research/settings.md).
