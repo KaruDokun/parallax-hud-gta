@@ -136,6 +136,10 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
+    <ClCompile Include="..\..\core\ModLoaderSettings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="..\..\core\Module.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
@@ -232,6 +236,7 @@
     <ClInclude Include="..\..\core\map\Roads.h" />
     <ClInclude Include="..\..\core\map\Scene.h" />
     <ClInclude Include="..\..\core\map\SceneFormat.h" />
+    <ClInclude Include="..\..\core\ModLoaderSettings.h" />
     <ClInclude Include="..\..\core\Module.h" />
     <ClInclude Include="..\..\core\render\Canvas.h" />
     <ClInclude Include="..\..\core\render\Color.h" />
