@@ -22,6 +22,7 @@ namespace parallax::sa::mod_settings
 
         struct Settings
         {
+            bool panorama = true;
             bool mapFog = true;
             bool mapTerritories = true;
             Menus menuLanguage = Menus::LikeGame;
@@ -56,6 +57,7 @@ namespace parallax::sa::mod_settings
                     value = found->get<bool>();
                 }
             };
+            read("panorama", settings.panorama);
             read("mapFog", settings.mapFog);
             read("mapTerritories", settings.mapTerritories);
             if (const auto found = root.find("menuLanguage"); found != root.end() && found->is_string())
@@ -71,7 +73,9 @@ namespace parallax::sa::mod_settings
 
         void Save(const Settings& settings)
         {
-            json root{{"mapFog", settings.mapFog}, {"mapTerritories", settings.mapTerritories}};
+            json root{{"panorama", settings.panorama},
+                      {"mapFog", settings.mapFog},
+                      {"mapTerritories", settings.mapTerritories}};
             if (settings.menuLanguage != Menus::LikeGame)
             {
                 root["menuLanguage"] = kLanguages[static_cast<std::size_t>(settings.menuLanguage)];
@@ -110,6 +114,16 @@ namespace parallax::sa::mod_settings
     void SetMenuLanguage(Menus language)
     {
         Change(&Settings::menuLanguage, language);
+    }
+
+    bool Panorama()
+    {
+        return Current().panorama;
+    }
+
+    void SetPanorama(bool on)
+    {
+        Change(&Settings::panorama, on);
     }
 
     bool MapFog()

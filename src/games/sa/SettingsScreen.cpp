@@ -23,9 +23,9 @@
 #include "games/sa/GameSettings.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModsTab.h"
-#include "games/sa/Panorama.h"
 #include "games/sa/RadioPreview.h"
 #include "games/sa/ScreenBackground.h"
+#include "games/sa/StartScreen.h"
 #include "games/sa/Widgets.h"
 
 namespace parallax::sa::settings_screen
@@ -506,7 +506,7 @@ namespace parallax::sa::settings_screen
             }
         }
 
-        void HandleInput()
+        void HandleKeys()
         {
             State& state = Current();
             if (!state.open)
@@ -515,13 +515,13 @@ namespace parallax::sa::settings_screen
             }
             // Settings belong to the screen they were opened from; if it is gone, so are they.
             const bool inMenu = FrontEndMenuManager.m_bMenuActive;
-            if (state.host == Host::PauseMenu ? !inMenu : !panorama::IsActive())
+            if (state.host == Host::PauseMenu ? !inMenu : !start_screen::IsActive())
             {
                 Close();
                 return;
             }
-            // A stock menu page over the start screen gets the keys, not us.
-            if (state.host == Host::StartScreen && inMenu)
+            // A stock menu page over the panorama gets the keys, not us.
+            if (state.host == Host::StartScreen && inMenu && !start_screen::IsSimple())
             {
                 return;
             }
@@ -667,6 +667,11 @@ namespace parallax::sa::settings_screen
     bool IsOpen()
     {
         return Current().open;
+    }
+
+    void HandleInput()
+    {
+        HandleKeys();
     }
 
     void Draw()

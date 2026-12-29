@@ -16,6 +16,10 @@ namespace parallax::sa::mod_settings
     Menus MenuLanguage();
     void SetMenuLanguage(Menus language);
 
+    // Behind the start menu is a living town. Otherwise it has a plain background, and the game doesn't load a town for it.
+    bool Panorama();
+    void SetPanorama(bool on);
+
     // The map hides the places where the player has never been.
     bool MapFog();
     void SetMapFog(bool on);

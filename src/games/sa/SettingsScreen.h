@@ -27,7 +27,11 @@ namespace parallax::sa::settings_screen
     void Open(Host host);
     bool IsOpen();
 
-    // Draws the screen if it is open. Over the start screen this happens by itself. The pause menu calls it,
-    // because the game doesn't draw its HUD, and the mod's screens with it, while a menu is open.
+    // Draws the screen if it is open. Over the panorama this happens by itself. The pause menu and the simple start menu
+    // call it, because the game doesn't draw its HUD, and the mod's screens with it, while a menu is open.
     void Draw();
+
+    // Reads the keys for this frame if the screen is open. It happens by itself while the world runs. The simple start menu
+    // has none, so it calls this.
+    void HandleInput();
 }

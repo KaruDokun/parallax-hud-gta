@@ -55,7 +55,17 @@ namespace parallax::sa::game_start
 
         log::Info("Loading save slot {}", slot);
         FrontEndMenuManager.m_nSelectedSaveGame = static_cast<char>(index);
-        RequestRestart();
+        if (FrontEndMenuManager.m_bGameNotLoaded)
+        {
+            // In the start menu there is no game to stop yet. As the stock menu does it: only leave, and the game then
+            // loads its world with the save.
+            CGame::bMissionPackGame = false;
+            FrontEndMenuManager.m_bShutDownFrontEndRequested = true; // CMenuManager::m_bDontDrawFrontEnd
+        }
+        else
+        {
+            RequestRestart();
+        }
         // CMenuManager::m_bLoadingData: the restart loads the save instead of starting a new game.
         FrontEndMenuManager.m_bWantToLoad = true;
         return true;

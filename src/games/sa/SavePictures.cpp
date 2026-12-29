@@ -141,6 +141,10 @@ namespace parallax::sa::save_pictures
     void Update(const startup::SaveSlot& save)
     {
         DropOutdated(save);
+        if (!panorama::IsActive())
+        {
+            return; // without a world there is nothing to take a picture of
+        }
         State& state = Current();
         if (state.selected != save.slot)
         {

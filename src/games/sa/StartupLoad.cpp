@@ -22,7 +22,9 @@
 
 #include "core/Log.h"
 #include "games/sa/GameStart.h"
+#include "games/sa/ModSettings.h"
 #include "games/sa/Panorama.h"
+#include "games/sa/PauseMenu.h"
 #include "games/sa/SaveInfo.h"
 
 namespace parallax::sa::startup
@@ -44,6 +46,7 @@ namespace parallax::sa::startup
         {
             Pending,
             Panorama,
+            SimpleMenu,
             StockMenu,
         };
 
@@ -194,6 +197,17 @@ namespace parallax::sa::startup
                 log::Info("Most recent save: slot {} (its details could not be read)", *MostRecentSaveSlot());
             }
 
+            if (!mod_settings::Panorama())
+            {
+                if (!pause_menu::ReplacesStockPages())
+                {
+                    log::Warning("The simple start menu is unavailable: showing the stock one");
+                    return gDecision = Decision::StockMenu;
+                }
+                log::Info("Showing the simple start menu, without the panorama");
+                return gDecision = Decision::SimpleMenu;
+            }
+
             if (!panorama::PrepareWorld())
             {
                 log::Warning("The panorama is unavailable: showing the stock start menu");
@@ -202,11 +216,32 @@ namespace parallax::sa::startup
             return gDecision = Decision::Panorama;
         }
 
+        // What the game does at the end of the title screen, without the 200 frames in which it only holds the picture:
+        // for the simple menu there is nothing to wait for.
+        void FadeTitleOut()
+        {
+            constexpr int kFrames = 50;
+            CLoadingScreen::m_bFadeInNextSplashFromBlack = true;
+            CLoadingScreen::m_currDisplayedSplash = 0; // the title picture
+            CLoadingScreen::m_bFading = true;
+            for (int frame = kFrames; frame > 0; --frame)
+            {
+                CLoadingScreen::m_FadeAlpha = static_cast<char>(frame * 5);
+                CLoadingScreen::DisplayPCScreen();
+            }
+        }
+
         // Replaces the title screen's fade-out. For the panorama the title stays on at full brightness:
         // it becomes the loading screen, and the stock start menu is never drawn.
         void __cdecl TitleFadeOut()
         {
-            if (Decide() != Decision::Panorama)
+            const Decision decision = Decide();
+            if (decision == Decision::SimpleMenu)
+            {
+                FadeTitleOut();
+                return;
+            }
+            if (decision == Decision::StockMenu)
             {
                 TitleFadeOutHook().ccall<void>();
                 return;
@@ -280,6 +315,11 @@ namespace parallax::sa::startup
                 panorama::OnWorldReady();
             }
         };
+    }
+
+    bool UsesSimpleMenu()
+    {
+        return gDecision == Decision::SimpleMenu;
     }
 
     const std::vector<SaveSlot>& Saves()
