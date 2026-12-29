@@ -50,6 +50,18 @@ Opening the menu pauses the game timer (`CTimer::StartUserPause`, gta-reversed: 
 
 For a live panorama the world has to keep running and rendering, so the start screen must be **our own screen drawn on top of the running game**, with the stock menu inactive. The stock menu is still used for sub-pages such as Options and Load Game, where pausing the world is fine.
 
+## The start menu without the panorama
+
+A player can choose a plain background instead, with **Start Menu** in Settings, Display. Then everything above is left out: no world is loaded, and the game waits in `FRONTEND_IDLE` as it does without the mod. The start screen takes the place of the stock menu there, through the same hooks that replace the pause menu: `CMenuManager::DrawBackground` (`0x57B750`) draws it and `CMenuManager::UserInput` (`0x57FD70`) passes it the keys.
+
+- The menu is there as soon as the title screen has faded out. The 200 frames in which the game only holds the title picture are left out too.
+- Nothing but a few rectangles is drawn, so the frame rate is as high as the PC and its screen allow. The game's own frame limiter isn't used in this state.
+- **Continue** and **New Game** set the same flags as the stock pages. There is no running game to restart, so for a save it is enough to choose the slot and to leave the menu.
+- The pictures on the Load Game screen are taken from the panorama, so they are missing.
+- The 3D map isn't made in this menu. It begins with the first frame of the game, when it is known how much memory the world leaves.
+
+If the option is changed while the panorama is there already, the plain background covers it at once. The world stays loaded until the next start.
+
 ## Keeping the story from running
 
 After a save is loaded, the game runs normally: the player stands where they saved, and the mission scripts run. During the panorama this has to be held back:
