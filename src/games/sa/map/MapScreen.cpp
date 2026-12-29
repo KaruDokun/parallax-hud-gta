@@ -537,8 +537,9 @@ namespace parallax::sa::map_screen
         AddTexts(painter, view, state.texts);
         std::vector<render::Rect> taken{state.index.Area()};
         AddFrameAreas(painter, view, taken);
-        state.marks.AddAreas(taken);
-        state.names.Update(projection, painter, taken, state.frameSeconds);
+        std::vector<render::Rect> icons;
+        state.marks.AddAreas(icons);
+        state.names.Update(projection, painter, taken, icons, state.frameSeconds);
         state.names.Draw(painter);
         state.marks.Draw(painter, state.lastCamera == camera.combined);
         state.lastCamera = camera.combined;

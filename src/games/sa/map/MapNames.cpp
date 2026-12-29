@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
+#include <limits>
 #include <optional>
 #include <string>
 
@@ -35,8 +37,15 @@ namespace parallax::sa
         constexpr float kGapToAppear = 12.0f;
         constexpr float kGapToStay = 2.0f;
 
-        // Where a name goes if its own place is taken: that many of its heights up or down.
-        constexpr std::array kSlots{0.0f, -1.7f, 1.7f, -3.2f, 3.2f};
+        // Where a name goes if its own place is taken: that many of its heights up or down. The last ones are only for
+        // counties among many icons.
+        constexpr std::array kSlots{0.0f, -1.7f, 1.7f, -3.2f, 3.2f, -0.85f, 0.85f, -2.45f, 2.45f};
+        constexpr int kUsualSlots = 5;
+
+        // A county that has no room lies under the icons that cover the least of it. A place one height away has to save
+        // this share of the name, and a new place that much more than the old one.
+        constexpr float kCostOfHeight = 0.02f;
+        constexpr float kCostOfMoving = 0.05f;
 
         constexpr Color kDark = Color::FromHex(0x23263A);
 
@@ -67,6 +76,19 @@ namespace parallax::sa
             return {center.x - half.x - gap, center.y - half.y - gap, center.x + half.x + gap, center.y + half.y + gap};
         }
 
+        // The share of an area that lies under others.
+        float Covered(const Rect& area, std::span<const Rect> others)
+        {
+            float sum = 0.0f;
+            for (const Rect& other : others)
+            {
+                const float width = std::min(area.right, other.right) - std::max(area.left, other.left);
+                const float height = std::min(area.bottom, other.bottom) - std::max(area.top, other.top);
+                sum += std::max(width, 0.0f) * std::max(height, 0.0f);
+            }
+            return sum / std::max((area.right - area.left) * (area.bottom - area.top), 1.0f);
+        }
+
         bool Overlap(const Rect& a, const Rect& b)
         {
             return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -90,7 +112,8 @@ namespace parallax::sa
         fresh_ = true;
     }
 
-    void MapNames::Update(const Projection& projection, const Painter& painter, std::span<const Rect> taken, float seconds)
+    void MapNames::Update(const Projection& projection, const Painter& painter, std::span<const Rect> taken,
+                          std::span<const Rect> icons, float seconds)
     {
         const render::Canvas& canvas = painter.GetCanvas();
         if (scale_ != canvas.Scale())
@@ -113,11 +136,12 @@ namespace parallax::sa
 
         static std::vector<Rect> full;
         full.assign(taken.begin(), taken.end());
-        const auto hasRoom = [&](const Rect& area)
+        const auto isAmong = [](const Rect& area, std::span<const Rect> others)
+        { return std::ranges::any_of(others, [&](const Rect& other) { return Overlap(area, other); }); };
+        const auto hasRoomUnderIcons = [&](const Rect& area)
         {
             return area.left >= screen.left && area.right <= screen.right && area.top >= screen.top &&
-                   area.bottom <= screen.bottom &&
-                   std::ranges::none_of(full, [&](const Rect& other) { return Overlap(area, other); });
+                   area.bottom <= screen.bottom && !isAmong(area, full);
         };
         for (Name& name : names_)
         {
@@ -131,23 +155,47 @@ namespace parallax::sa
             bool shown = false;
             if (wanted && place)
             {
-                const float gap = name.shown ? kGapToStay : kGapToAppear;
-                const auto fits = [&](int slot)
+                const auto areaAt = [&](int slot, float gap)
                 {
                     const float aside = kSlots[static_cast<std::size_t>(slot)] * name.half.y * 2.0f;
-                    return hasRoom(Around({place->x, place->y + aside}, name.half, gap));
+                    return Around({place->x, place->y + aside}, name.half, gap);
+                };
+                const auto fits = [&](int slot, float gap)
+                {
+                    const Rect area = areaAt(slot, gap);
+                    return hasRoomUnderIcons(area) && !isAmong(area, icons);
                 };
                 // It stays where it is as long as it can.
-                if (name.shown && fits(name.slot))
+                if (name.shown && fits(name.slot, kGapToStay))
                 {
                     shown = true;
                 }
-                for (int slot = 0; !shown && slot < static_cast<int>(kSlots.size()); ++slot)
+                const float gap = name.shown && !county ? kGapToStay : kGapToAppear;
+                for (int slot = 0; !shown && slot < kUsualSlots; ++slot)
                 {
-                    if (fits(slot))
+                    if (fits(slot, gap))
                     {
                         name.slot = slot;
                         shown = true;
+                    }
+                }
+                // A district does without its name then, but a city or a county never does.
+                if (!shown && county)
+                {
+                    const int old = name.shown ? name.slot : -1;
+                    float lowest = std::numeric_limits<float>::max();
+                    for (int slot = 0; slot < static_cast<int>(kSlots.size()); ++slot)
+                    {
+                        const Rect area = areaAt(slot, kGapToStay);
+                        const float cost = Covered(area, icons) +
+                                           std::abs(kSlots[static_cast<std::size_t>(slot)]) * kCostOfHeight +
+                                           (slot == old ? 0.0f : kCostOfMoving);
+                        if (cost < lowest && hasRoomUnderIcons(area))
+                        {
+                            lowest = cost;
+                            name.slot = slot;
+                            shown = true;
+                        }
                     }
                 }
             }
