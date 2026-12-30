@@ -118,6 +118,7 @@ The mouse and the gamepad work in the pause menu and on the map.
 |---|---|
 | `PLUGIN_SDK_DIR` | `third_party\plugin-sdk` in the repository, as a full path |
 | `GTA_SA_DIR` | the game folder used for testing |
+| `GTA_SAMP_DIR` | another copy of the game with SA-MP, only for the **SAMP** configuration |
 
 ### Steps
 
@@ -131,6 +132,8 @@ The mouse and the gamepad work in the pause menu and on the map.
    ```
 3. Open `third_party\plugin-sdk\plugin_sa\Plugin_SA.vcxproj` and build it for **Win32** in both the **zDebug** and **Release** configurations. This produces `Plugin_d.lib` and `Plugin.lib` in `output\lib`.
 4. Open `ParallaxHUD.slnx` in the same Visual Studio, select **Debug | x86** and build. The ASI is written to `bin\Debug` and copied to `%GTA_SA_DIR%\scripts`, together with the mod's files from `assets` (into `scripts\ParallaxHUD`); **F5** starts the game with the debugger attached.
+
+The **SAMP** configuration is the Release build for a copy of the game with SA-MP: it is copied to `%GTA_SAMP_DIR%\scripts`, and **F5** starts `samp.exe`.
 
 ## Roadmap
 

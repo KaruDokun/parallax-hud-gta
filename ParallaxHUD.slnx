@@ -2,6 +2,7 @@
   <Configurations>
     <BuildType Name="Debug" />
     <BuildType Name="Release" />
+    <BuildType Name="SAMP" />
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/games/">
@@ -9,11 +10,13 @@
       <Platform Solution="*|x86" Project="Win32" />
     </Project>
     <Project Path="src/games/sa/bake/ParallaxHUD.SA.Baker.vcxproj" Id="9f45426f-9f8d-4d93-92aa-de34516f8314">
+      <BuildType Solution="SAMP|*" Project="Release" />
       <Platform Solution="*|x86" Project="Win32" />
     </Project>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ParallaxHUD.Tests.vcxproj" Id="2501e057-7e8f-4b0e-b10d-b81287bde4f9">
+      <BuildType Solution="SAMP|*" Project="Release" />
       <Platform Solution="*|x86" Project="Win32" />
     </Project>
   </Folder>
