@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "core/Log.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/Multiplayer.h"
@@ -312,7 +313,7 @@ namespace parallax::sa::startup
             }
         };
 
-        plugin::Events::gameProcessEvent += []
+        game_loop::AfterFrame([]
         {
             static bool reported = false;
             if (gLoadRequested && !reported)
@@ -322,7 +323,7 @@ namespace parallax::sa::startup
                 gHoldTitleScreen = false;
                 panorama::OnWorldReady();
             }
-        };
+        });
     }
 
     bool UsesSimpleMenu()

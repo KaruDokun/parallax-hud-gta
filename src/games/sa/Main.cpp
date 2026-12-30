@@ -9,6 +9,7 @@
 #include "games/sa/Brightness.h"
 #include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Icons.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
@@ -51,7 +52,8 @@ namespace
             // Hooks and event handlers are installed from here on, only on a supported executable.
             // The keyboard is read at the start of every frame, before the game reads its own, so the game's
             // menus and all the mod's screens see the same key presses in the same frame.
-            plugin::Events::gameProcessEvent.before += [] { parallax::input::Update(); };
+            parallax::sa::game_loop::Install();
+            parallax::sa::game_loop::BeforeFrame(&parallax::input::Update);
             parallax::sa::brightness::Install();
             parallax::sa::effects_fix::Install();
             parallax::sa::fonts::Install();

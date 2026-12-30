@@ -21,6 +21,7 @@
 #include "core/render/Color.h"
 #include "core/render/Painter.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/Scenes.h"
 
@@ -177,7 +178,7 @@ namespace parallax::sa::scene_tools
 
     void Install()
     {
-        plugin::Events::gameProcessEvent += [] { HandleInput(); };
+        game_loop::AfterFrame([] { HandleInput(); });
         plugin::Events::drawingEvent += [] { DrawNote(); };
     }
 }

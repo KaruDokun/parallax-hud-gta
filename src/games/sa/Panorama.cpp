@@ -16,6 +16,7 @@
 #include <cstdint>
 
 #include "core/Log.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/StartupLoad.h"
 
 namespace parallax::sa::panorama
@@ -118,7 +119,7 @@ namespace parallax::sa::panorama
             }
         };
 
-        plugin::Events::gameProcessEvent += []
+        game_loop::AfterFrame([]
         {
             if (!gActive)
             {
@@ -133,7 +134,7 @@ namespace parallax::sa::panorama
             const scenes::Setup& setup = CurrentSetup();
             CClock::SetGameClock(static_cast<unsigned char>(setup.hour), static_cast<unsigned char>(setup.minute),
                                  CClock::CurrentDay);
-        };
+        });
     }
 
     bool PrepareWorld()

@@ -191,6 +191,7 @@
     <ClCompile Include="EffectsFix.cpp" />
     <ClCompile Include="Fonts.cpp" />
     <ClCompile Include="FrameCapture.cpp" />
+    <ClCompile Include="GameLoop.cpp" />
     <ClCompile Include="GameStart.cpp" />
     <ClCompile Include="InstalledMods.cpp" />
     <ClCompile Include="Letters.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="EffectsFix.h" />
     <ClInclude Include="Fonts.h" />
     <ClInclude Include="FrameCapture.h" />
+    <ClInclude Include="GameLoop.h" />
     <ClInclude Include="GameStart.h" />
     <ClInclude Include="InstalledMods.h" />
     <ClInclude Include="Letters.h" />
