@@ -7,6 +7,7 @@
 #include "core/Log.h"
 #include "core/Version.h"
 #include "games/sa/Brightness.h"
+#include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/Icons.h"
 #include "games/sa/KeyBindings.h"
@@ -52,6 +53,7 @@ namespace
             // menus and all the mod's screens see the same key presses in the same frame.
             plugin::Events::gameProcessEvent.before += [] { parallax::input::Update(); };
             parallax::sa::brightness::Install();
+            parallax::sa::effects_fix::Install();
             parallax::sa::fonts::Install();
             parallax::sa::icons::Install();
             parallax::sa::scenes::Install();
