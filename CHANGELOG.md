@@ -32,6 +32,13 @@ You need GTA San Andreas **1.0 US**. With any other version the mod stays off an
 - On the map **Z** and **X** turn the camera now, because **Q** and **E** change the tab.
 - The pages of the menu melt into each other. Before, some of them flashed.
 - All questions, such as "Quit to Desktop?", have the same look, in a panel at the bottom. ([#128](https://github.com/anc1eeent/parallax-hud-gta/issues/128))
+- **The log says much more,** so that bugs are easier to find: which mods are in the game, what happened in it, and after a crash the file and the place where it was. The log of a crash is kept as `ParallaxHUD.crash.log` when you start the game again.
+
+### Fixed
+
+- When the memory of the game is full, the mod leaves out what doesn't fit, and the game goes on. Before, it could crash.
+- If the game or the PC stops while a setting is being saved, the file keeps its old content. That also counts for `modloader.ini`, which the Mods tab changes.
+- The Stats tab could crash the game when another mod counts further than the game itself does.
 
 ### Known issues
 

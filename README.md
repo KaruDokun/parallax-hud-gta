@@ -67,7 +67,7 @@ You need GTA San Andreas **1.0 US**. With any other version the mod stays off, a
 
 **To remove the mod,** delete `ParallaxHUD.SA.asi` and the `ParallaxHUD` folder next to it. Settings and keys you changed stay in the game: to go back to the original ones, choose **Restore All** in the settings first.
 
-**If something goes wrong,** [open an issue](https://github.com/anc1eeent/parallax-hud-gta/issues/new/choose) and attach `ParallaxHUD.log`, which is next to `ParallaxHUD.SA.asi`.
+**If something goes wrong,** [open an issue](https://github.com/anc1eeent/parallax-hud-gta/issues/new/choose) and attach `ParallaxHUD.log`, which is next to `ParallaxHUD.SA.asi`. After a crash, start the game once more and attach `ParallaxHUD.crash.log` too: it says where the game crashed, and which mods were there.
 
 ## Controls in the menus
 
