@@ -47,7 +47,7 @@ The pause menu is a side panel over a blurred frame of the game, and Load Game s
 
 Everything is in the game's five languages, English, French, German, Italian and Spanish, and also in Ukrainian, Russian and Brazilian Portuguese: Settings, Language, **Menu Language**.
 
-Brief and Stats are tabs next to the map: everything people have said and missions have asked for, and the statistics with bars for the skills. Saving in a safehouse has the same look as Load Game. The whole menu works with a gamepad, and the prompts show the buttons of an Xbox or a PlayStation one.
+CJ, Brief and Stats are tabs next to the map: CJ himself as he looks now, everything people have said and missions have asked for, and the statistics with bars for the skills. Loading a game shows where you are going and what happened there last. Saving in a safehouse has the same look as Load Game. The whole menu works with a gamepad, and the prompts show the buttons of an Xbox or a PlayStation one.
 
 A new HUD and a minimap come in version 0.3: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 
@@ -86,7 +86,7 @@ The keys for each screen are shown at the bottom right.
 | **+ −** | **LT**, **RT** | **L2**, **R2** | Priority of a mod |
 | **Esc** in the game | **Start** | **Start** | Open the pause menu |
 
-The mouse works in the pause menu, on its tabs and on the map.
+The mouse works in the pause menu, on its tabs and on the map. On the CJ tab, **Z** and **X** or the right stick turn CJ round.
 
 The mod finds gamepads of the Xbox kind by itself, and with them everything that Steam Input or DS4Windows shows as one. Settings, Controls, **Button Icons** chooses which buttons the prompts show. For playing, not only for the menus, the mod [GInput](https://cookieplmonster.github.io/mods/gta-sa/#ginput) is worth having: the game itself barely knows gamepads.
 

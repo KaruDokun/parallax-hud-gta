@@ -55,6 +55,7 @@ namespace parallax::sa::tabs
         constexpr float kNotch = 96.0f;
 
         constexpr std::array<Text, kTabCount> kTitles{{
+            localization::Same("CJ", "СІДЖЕЙ", "СИ-ДЖЕЙ"),
             {"MAP", "CARTE", "KARTE", "MAPPA", "MAPA", "КАРТА", "КАРТА", "MAPA"},
             {"BRIEF", "BRIEFING", "BRIEFING", "BRIEFING", "INFORME", "БРИФІНГ", "БРИФИНГ", "RESUMO"},
             {"STATS", "STATS", "STATISTIK", "STATISTICHE", "ESTADÍSTICAS", "СТАТИСТИКА", "СТАТИСТИКА", "ESTATÍSTICAS"},
@@ -127,8 +128,9 @@ namespace parallax::sa::tabs
         }
         if (multiplayer::IsActive())
         {
-            const float left = (width - widths[0]) * 0.5f;
-            DrawTitle(painter, {left, 0.0f, left + widths[0], kBarHeight}, Tr(kTitles[0]), true, opacity);
+            constexpr auto kMap = static_cast<std::size_t>(Tab::Map);
+            const float left = (width - widths[kMap]) * 0.5f;
+            DrawTitle(painter, {left, 0.0f, left + widths[kMap], kBarHeight}, Tr(kTitles[kMap]), true, opacity);
             return;
         }
 

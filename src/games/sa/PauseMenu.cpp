@@ -26,6 +26,7 @@
 #include "core/render/Canvas.h"
 #include "core/render/Painter.h"
 #include "games/sa/BriefPage.h"
+#include "games/sa/CjPage.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Loading.h"
@@ -331,6 +332,7 @@ namespace parallax::sa::pause_menu
         void CloseTab()
         {
             map_screen::Close();
+            cj_page::Close();
             gState.tab.reset();
         }
 
@@ -339,6 +341,9 @@ namespace parallax::sa::pause_menu
             CloseTab();
             switch (tab)
             {
+            case tabs::Tab::Cj:
+                cj_page::Open();
+                break;
             case tabs::Tab::Map:
                 // If the files of the game can't be read, there is still the stock map.
                 if (!map_screen::Open())
@@ -358,7 +363,7 @@ namespace parallax::sa::pause_menu
             gState.tabSince = Clock::now();
         }
 
-        // Leaves the tabs for the menu, with the item of the tab selected.
+        // Leaves the tabs for the menu, with the item of the tab selected. CJ has none: his tab is the neighbor of the map.
         void BackFromTab(const CMenuManager& menu)
         {
             const Action action = gState.tab == tabs::Tab::Brief   ? Action::OpenBrief
@@ -575,6 +580,11 @@ namespace parallax::sa::pause_menu
                 map_screen::HandleInput();
                 return;
             }
+            if (gState.tab == tabs::Tab::Cj)
+            {
+                cj_page::HandleInput();
+                return;
+            }
             const std::optional<render::Vec2> pointed = mouse && mouse->moved ? std::optional(mouse->point) : std::nullopt;
             const bool changed = gState.tab == tabs::Tab::Brief ? brief_page::HandleInput(pointed)
                                                                 : stats_page::HandleInput(pointed);
@@ -728,23 +738,39 @@ namespace parallax::sa::pause_menu
                 map_screen::Draw();
                 return;
             }
+            const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
+            const float opacity = std::min(1.0f, MillisecondsSince(gState.tabSince) / kTabFadeMs);
             {
-                const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
                 render::Painter painter(canvas);
                 pause_backdrop::Draw(painter, 1.0f);
-                const float opacity = std::min(1.0f, MillisecondsSince(gState.tabSince) / kTabFadeMs);
                 tabs::DrawBackground(painter, opacity);
-                const bool isBrief = gState.tab == tabs::Tab::Brief;
-                if (isBrief)
+            }
+            if (gState.tab == tabs::Tab::Cj && opacity == 1.0f) // the model can't be half transparent
+            {
+                cj_page::DrawModel();
+            }
+            {
+                render::Painter painter(canvas);
+                std::span<const Prompt> prompts;
+                switch (*gState.tab)
                 {
+                case tabs::Tab::Cj:
+                    cj_page::Draw(painter, opacity);
+                    prompts = cj_page::Prompts();
+                    break;
+                case tabs::Tab::Brief:
                     brief_page::Draw(painter, opacity);
-                }
-                else
-                {
+                    prompts = brief_page::Prompts();
+                    break;
+                case tabs::Tab::Stats:
                     stats_page::Draw(painter, opacity);
+                    prompts = stats_page::Prompts();
+                    break;
+                case tabs::Tab::Map: // draws its own
+                    break;
                 }
                 tabs::DrawBar(painter, *gState.tab, game_info::Time(), game_info::Money(), 1.0f);
-                widgets::DrawPrompts(painter, isBrief ? brief_page::Prompts() : stats_page::Prompts(), opacity);
+                widgets::DrawPrompts(painter, prompts, opacity);
             }
             if (menu.m_bShowMouse)
             {
@@ -1005,6 +1031,8 @@ namespace parallax::sa::pause_menu
     void Install()
     {
         pause_backdrop::Install();
+        // A model of the open CJ tab belongs to RenderWare and must be freed before it shuts down.
+        plugin::Events::shutdownRwEvent += [] { cj_page::Close(); };
 
         // Drawing and input only work together. If either can't be replaced, the stock pause menu stays.
         if (!Hook(DrawBackgroundHook(), kDrawBackground, reinterpret_cast<void*>(&DrawBackground),

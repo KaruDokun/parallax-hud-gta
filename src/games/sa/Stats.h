@@ -32,7 +32,14 @@ namespace parallax::sa::stats
 
     std::vector<Line> Read(Section section);
 
-    // The numbers of some lines, from eStats, for what the overview shows and for grouping.
+    // The numbers of some lines, from eStats, for what the overview and the CJ tab show and for grouping.
+    inline constexpr int kFat = 21;
+    inline constexpr int kStamina = 22;
+    inline constexpr int kMuscle = 23;
+    inline constexpr int kSexAppeal = 25;
+    inline constexpr int kRespect = 64;
+    inline constexpr int kGirlfriends = 184;
+    inline constexpr int kTerritoriesHeld = 236;
     inline constexpr int kProgress = 0;
     inline constexpr int kPlayingTime = 320;
     inline constexpr int kDaysPassed = 134;

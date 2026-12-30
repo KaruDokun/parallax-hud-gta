@@ -204,6 +204,7 @@
     <ClCompile Include="BriefPage.cpp" />
     <ClCompile Include="Brightness.cpp" />
     <ClCompile Include="ButtonPicture.cpp" />
+    <ClCompile Include="CjPage.cpp" />
     <ClCompile Include="ControlsTab.cpp" />
     <ClCompile Include="EffectsFix.cpp" />
     <ClCompile Include="Fonts.cpp" />
@@ -251,6 +252,7 @@
     <ClCompile Include="PauseBackdrop.cpp" />
     <ClCompile Include="PauseMenu.cpp" />
     <ClCompile Include="PauseMenuView.cpp" />
+    <ClCompile Include="PlayerModel.cpp" />
     <ClCompile Include="Precompiled.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -270,6 +272,7 @@
     <ClCompile Include="TestGamepad.cpp" />
     <ClCompile Include="Translations.cpp" />
     <ClCompile Include="VideoSettings.cpp" />
+    <ClCompile Include="WeaponNames.cpp" />
     <ClCompile Include="Widgets.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -300,6 +303,7 @@
     <ClInclude Include="BriefPage.h" />
     <ClInclude Include="Brightness.h" />
     <ClInclude Include="ButtonPicture.h" />
+    <ClInclude Include="CjPage.h" />
     <ClInclude Include="ControlsTab.h" />
     <ClInclude Include="EffectsFix.h" />
     <ClInclude Include="Fonts.h" />
@@ -349,6 +353,7 @@
     <ClInclude Include="PauseBackdrop.h" />
     <ClInclude Include="PauseMenu.h" />
     <ClInclude Include="PauseMenuView.h" />
+    <ClInclude Include="PlayerModel.h" />
     <ClInclude Include="Precompiled.h" />
     <ClInclude Include="RadioPreview.h" />
     <ClInclude Include="RenderTest.h" />
@@ -366,6 +371,7 @@
     <ClInclude Include="TestGamepad.h" />
     <ClInclude Include="Translations.h" />
     <ClInclude Include="VideoSettings.h" />
+    <ClInclude Include="WeaponNames.h" />
     <ClInclude Include="Widgets.h" />
   </ItemGroup>
   <ItemGroup>

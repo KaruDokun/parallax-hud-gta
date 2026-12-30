@@ -37,6 +37,19 @@ Nobody's name is in the texts of dialogues, so the list can't say who is speakin
 
 Marks in the texts: `~r~`, `~g~`, `~b~`, `~y~`, `~p~` and `~w~` or `~s~` change the color, `~n~` starts a new line, `~k~~PED_SPRINT~` stands for the key of an action. The names of the actions are in `CControllerConfigManager::m_aszEventNames`.
 
+## CJ
+
+The tab draws a second CJ, made the way the game makes a pedestrian (`CPed::SetModelIndex`):
+
+1. The model info of the player's model holds the body and the clothes that `CClothes::ConstructPedModel` has put together. `CreateInstance` (`0x4C5140`) copies it. The same works for the model of another character if a mod has changed the player's.
+2. `RpAnimBlendClumpInit` (`0x4D6720`) prepares the copy for animations, and `CAnimManager::AddAnimation` (`0x4D3AA0`) gives it number 3 of its group: standing. `CClothes::GetDefaultPlayerMotionGroup` (`0x5A81B0`) knows the group for a fat or a strong CJ.
+3. In every frame `RpAnimBlendClumpUpdateAnimations` (`0x4D34F0`) and `RpHAnimHierarchyUpdateMatrices` move the skeleton.
+4. The camera of the game stays where it is, and the model is put in front of it, turned upright to the screen. The size of the view window (`RwCamera::viewWindow`) tells how far away.
+5. The light is one of its own: `SetAmbientColours` and `AddAnExtraDirectionalLight` (`0x735840`). The game sets its own lights again in every frame.
+6. When the tab closes, the copy is destroyed as in `CEntity::DeleteRwObject`.
+
+The names of the weapons aren't in the texts of the game, so the mod has its own (`WeaponNames.cpp`).
+
 ## Save Game
 
 At a save point the script sets `CMenuManager::m_bSaveMenuActive`, and `CheckForMenuClosing` opens the menu on page 16, or on page 22 with a warning if cheats were used (`CCheat::m_bHasPlayerCheated`). The script goes on when the menu has closed, whether the player has saved or not.

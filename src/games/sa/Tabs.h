@@ -1,5 +1,5 @@
-// The tabs of the pause menu, after GTA 6: Map, Brief and Stats behind one dark bar with the time and the money, and
-// what their pages have in common: a list of sections on the left, and a long page on the right that scrolls.
+// The tabs of the pause menu, after GTA 6: CJ, Map, Brief and Stats behind one dark bar with the time and the money, and
+// what the last two have in common: a list of sections on the left, and a long page on the right that scrolls.
 //
 // Which tab is open is in PauseMenu.cpp.
 
@@ -17,11 +17,12 @@ namespace parallax::sa::tabs
 {
     enum class Tab
     {
+        Cj,
         Map,
         Brief,
         Stats,
     };
-    inline constexpr int kTabCount = 3;
+    inline constexpr int kTabCount = 4;
 
     // The next tab in this direction, 1 or -1; after the last one comes the first.
     Tab Neighbor(Tab tab, int direction);

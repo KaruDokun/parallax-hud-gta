@@ -1,5 +1,5 @@
-// The pause menu, in the style of GTA 6's: a panel on the left over the blurred game, and the tabs Map, Brief and Stats
-// that open from it. Also the Save Game screen at a save point.
+// The pause menu, in the style of GTA 6's: a panel on the left over the blurred game, and the tabs CJ, Map, Brief and
+// Stats that open from it. Also the Save Game screen at a save point.
 //
 // The game keeps running its own menu: opening and closing it, pausing the world and sound. The mod draws its pages in
 // place of the stock ones and handles the input there. Which page is open is always the game's own state; the tabs, the
