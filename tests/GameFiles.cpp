@@ -221,6 +221,13 @@ namespace parallax::test
         return MakeBlock(0x16, Join(parts));
     }
 
+    Data MakeTextures(const DataWriter& texture)
+    {
+        DataWriter count;
+        count.Add(std::uint16_t{1}).Add(std::uint16_t{0});
+        return MakeBlock(0x16, Join({MakeStruct(count), MakeBlock(0x15, MakeStruct(texture))}));
+    }
+
     std::uint16_t SquareOf(const Vec3& place)
     {
         const auto cell = [](float value) { return std::clamp(static_cast<int>(std::floor((value + 3000.0f) / 750.0f)), 0, 7); };

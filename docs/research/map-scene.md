@@ -14,7 +14,7 @@ The prototype has since become the map itself:
 | `src/core/map` | The scene, the camera and the renderer |
 | `src/games/sa/map` | The screen that the pause menu opens, and what starts the baker |
 
-The scene itself is never in the repository or in a release, because it is derived from the game's files. Without it, the pause menu opens the stock map.
+The scene itself is never in the repository or in a release, because it is derived from the game's files. Until it is ready, the map screen shows a flat map (see [below](#the-flat-map)).
 
 Addresses are for GTA SA 1.0 US.
 
@@ -125,7 +125,7 @@ These numbers are from v0.2.0. The fences, posts and small walls of v0.2.1 cost 
 **What protects the game while it runs:**
 
 - The threads have a low priority and leave one core free, so the game stays playable.
-- It only begins if the game's process has 850 MB of addresses left. The largest single piece that it asks for has 92 MB, so gaps between other things are enough. If memory still runs out, the work ends and the stock map stays.
+- It only begins if the game's process has 850 MB of addresses left. The largest single piece that it asks for has 92 MB, so gaps between other things are enough. If memory still runs out, the work ends and the flat map stays.
 - The file gets its name when it is complete. A game that is closed halfway leaves nothing behind that the map could open.
 - If the game itself goes down three times during the work, the mod stops trying until the mod or the game's files change.
 - Every reason why there is no 3D map is in `ParallaxHUD.log`, with the time that each step took.
@@ -159,3 +159,13 @@ In a borderless window the same PC stopped at 82 and 55 FPS, a half and a third 
 
 - Speed on a weak PC, of the map and of making it, and Alt+Tab with the map open.
 - Games with a changed map. New files in the game's own archives are seen. Models that Mod Loader puts in place of the game's are not: the map then shows the original ones.
+
+## The flat map
+
+Making the 3D map takes a minute or so, and players want to see a map at once. The game has one: `radar00.txd` to `radar143.txd` in `gta3.img`, twelve rows of twelve pictures from the north-west to the south-east, each 500 meters wide. The game draws its radar and its stock map page from them.
+
+`FlatMap.cpp` reads them in half a second and gives them the colors of the 3D map. That works because the radar is painted with only ten plain colors: streets are black there, houses white, towns gray and so on. A color between two of them, at a border, becomes a color between the two new ones. If a mod has painted the radar in other colors, they stay as they are and only get lighter.
+
+For the renderer this is a scene like the other one: a single square of land without heights, with the picture in the place of the light. So fog, territories, borders, names, marks and the waypoint work on it without a line of their own. Only three things are missing: the 3D view, the route along the roads, and the turning of the map. As soon as the scene file is ready, the 3D map takes its place while the screen stays open.
+
+The pictures come from the game's own archive. A radar that Mod Loader brings from its folder isn't used.

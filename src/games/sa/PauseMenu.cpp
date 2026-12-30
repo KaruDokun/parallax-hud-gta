@@ -340,7 +340,7 @@ namespace parallax::sa::pause_menu
             switch (tab)
             {
             case tabs::Tab::Map:
-                // Without a scene to show there is still the stock map, so the player is never left without one.
+                // If the files of the game can't be read, there is still the stock map.
                 if (!map_screen::Open())
                 {
                     menu.SwitchToNewScreen(MENUPAGE_MAP);

@@ -13,6 +13,7 @@
 
 #include "core/render/Geometry.h"
 #include "core/render/Painter.h"
+#include "games/sa/Localization.h"
 #include "games/sa/Widgets.h"
 
 namespace parallax::sa::map_screen
@@ -31,6 +32,14 @@ namespace parallax::sa::map_screen
         std::string distance; // from the player, under the ring
     };
 
+    // Something to know about the map itself, at the bottom left.
+    struct Notice
+    {
+        localization::Text title;
+        localization::Text text;
+        std::optional<float> share; // of a work in progress, from 0 to 1
+    };
+
     struct View
     {
         std::string time;
@@ -43,6 +52,7 @@ namespace parallax::sa::map_screen
         render::Vec2 cursor; // the middle of the ring
         std::optional<render::Vec2> pointer; // the tip of an arrow, while the mouse is over the index or the bar
         std::span<const widgets::Prompt> prompts; // from top to bottom
+        std::optional<Notice> notice;
         // How far the index covers the left side: the bar makes way for it, from 0 to 1.
         float indexOpened = 0.0f;
         float indexWidth = 0.0f;

@@ -73,7 +73,10 @@ namespace parallax::sa::map_screen
 
         void ToggleFlatView(State& state)
         {
-            state.motion.SetFlat(!state.motion.IsFlat());
+            if (!state.scene->isFlat)
+            {
+                state.motion.SetFlat(!state.motion.IsFlat());
+            }
         }
 
         void ToggleTerritories(State& state)

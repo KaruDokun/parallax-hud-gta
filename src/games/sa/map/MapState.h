@@ -39,6 +39,8 @@ namespace parallax::sa::map_screen
     {
         std::optional<map::Scene> scene;
         bool failed = false; // the scene file is there but can't be used
+        // The player's own choice of the 2D or 3D view while the flat map, which has only one, is on the screen.
+        std::optional<bool> savedFlat;
         bool open = false;
         map::Renderer renderer;
         MapOverlay overlay;
@@ -51,6 +53,7 @@ namespace parallax::sa::map_screen
         MapIndex index;
         std::vector<render::Rect> texts; // around the map, where they were in the frame before
         Clock::time_point openedAt;
+        Clock::time_point shownAt; // the map fades in from here
         Clock::time_point drawnAt;
         float frameSeconds = 0.0f;
         int frames = 0; // since the map opened

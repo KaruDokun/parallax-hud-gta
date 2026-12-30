@@ -4,10 +4,13 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <exception>
 #include <fstream>
+#include <memory>
+#include <mutex>
 #include <new>
 #include <stdexcept>
 #include <system_error>
@@ -22,6 +25,7 @@
 #include "games/sa/GameLoop.h"
 #include "games/sa/Multiplayer.h"
 #include "games/sa/bake/Baker.h"
+#include "games/sa/bake/FlatMap.h"
 
 namespace parallax::sa::map_baking
 {
@@ -35,7 +39,11 @@ namespace parallax::sa::map_baking
             std::atomic<bool> stop = false;
             std::atomic<bool> isRunning = false;
             std::atomic<bool> isReady = false;
+            std::atomic<Failure> failure = Failure::None;
             bake::Progress progress;
+            std::atomic<bool> isReadingFlat = false;
+            std::mutex flatMutex;
+            std::unique_ptr<map::FlatPicture> flat;
         };
 
         State& Current()
@@ -74,7 +82,7 @@ namespace parallax::sa::map_baking
             log::Info("Map: the game has {} of its {} MB of memory left", free, memory.ullTotalVirtual >> 20);
             if (free < kNeeded)
             {
-                log::Warning("Map: the stock map stays for now, because making the 3D map needs {} MB", kNeeded);
+                log::Warning("Map: the flat map stays for now, because making the 3D map needs {} MB", kNeeded);
             }
             return free >= kNeeded;
         }
@@ -123,12 +131,14 @@ namespace parallax::sa::map_baking
             const Attempts attempts(target.parent_path() / "map-scene.attempts", source);
             if (attempts.AreTooMany())
             {
-                log::Error("Map: the stock map stays, because making the 3D map ended the game several times. Delete "
+                log::Error("Map: the flat map stays, because making the 3D map ended the game several times. Delete "
                            "map-scene.attempts beside the mod's files to try again");
+                state.failure = Failure::TooOften;
                 return;
             }
             if (!HasRoom())
             {
+                state.failure = Failure::Memory;
                 return;
             }
 
@@ -160,15 +170,35 @@ namespace parallax::sa::map_baking
             }
             catch (const std::bad_alloc&)
             {
-                log::Error("Map: the stock map stays, because the memory of the game is full");
+                log::Error("Map: the flat map stays, because the memory of the game is full");
+                state.failure = Failure::Memory;
             }
             catch (const std::exception& reason)
             {
-                log::Error("Map: the stock map stays, because the 3D map can't be made: {}", reason.what());
+                log::Error("Map: the flat map stays, because the 3D map can't be made: {}", reason.what());
+                state.failure = Failure::Other;
             }
             state.isRunning = false;
             fs::remove(unfinished, error);
             attempts.End();
+        }
+
+        // The game needs a moment to give its radar away, so the map screen has it long before the player gets there.
+        void ReadFlatMap(State& state, const fs::path& game)
+        {
+            const auto started = std::chrono::steady_clock::now();
+            try
+            {
+                auto flat = std::make_unique<map::FlatPicture>(baker::ReadFlatMap(game));
+                const std::lock_guard lock(state.flatMutex);
+                state.flat = std::move(flat);
+                log::Info("Map: the flat map took {} ms", std::chrono::duration_cast<std::chrono::milliseconds>(
+                                                              std::chrono::steady_clock::now() - started).count());
+            }
+            catch (const std::exception& reason)
+            {
+                log::Warning("Map: the stock map opens until the 3D map is ready. {}", reason.what());
+            }
         }
 
         void Run(State& state)
@@ -182,14 +212,19 @@ namespace parallax::sa::map_baking
                 if (IsUpToDate(target, source))
                 {
                     state.isReady = true;
+                    state.isReadingFlat = false;
                     return;
                 }
+                ReadFlatMap(state, game);
+                state.isReadingFlat = false;
                 Bake(state, game, target, source);
             }
             catch (const std::exception& reason)
             {
-                log::Error("Map: the stock map stays: {}", reason.what());
+                log::Error("Map: there is no 3D map: {}", reason.what());
+                state.failure = Failure::Other;
             }
+            state.isReadingFlat = false;
         }
 
         void Stop()
@@ -217,11 +252,14 @@ namespace parallax::sa::map_baking
             State& state = Current();
             try
             {
+                state.isReadingFlat = true;
                 state.thread = std::thread([&state] { Run(state); });
             }
             catch (const std::system_error& reason)
             {
                 log::Error("Map: the stock map stays, because no thread can be started: {}", reason.what());
+                state.isReadingFlat = false;
+                state.failure = Failure::Other;
             }
         });
         plugin::Events::shutdownRwEvent += [] { Stop(); };
@@ -236,5 +274,23 @@ namespace parallax::sa::map_baking
     {
         const State& state = Current();
         return state.isRunning ? std::optional(state.progress.Now()) : std::nullopt;
+    }
+
+    std::unique_ptr<map::FlatPicture> TakeFlatMap()
+    {
+        State& state = Current();
+        constexpr auto kLongest = std::chrono::seconds(3);
+        const auto end = std::chrono::steady_clock::now() + kLongest;
+        while (state.isReadingFlat && std::chrono::steady_clock::now() < end)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        const std::lock_guard lock(state.flatMutex);
+        return std::move(state.flat);
+    }
+
+    Failure WhyNot()
+    {
+        return Current().failure;
     }
 }

@@ -277,6 +277,7 @@
     <ClInclude Include="..\..\core\Input.h" />
     <ClInclude Include="..\..\core\Log.h" />
     <ClInclude Include="..\..\core\map\Camera.h" />
+    <ClInclude Include="..\..\core\map\FlatPicture.h" />
     <ClInclude Include="..\..\core\map\HeightGrid.h" />
     <ClInclude Include="..\..\core\map\Outline.h" />
     <ClInclude Include="..\..\core\map\Overlay.h" />

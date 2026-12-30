@@ -107,6 +107,8 @@ namespace parallax::test
     };
 
     Data MakeTextures(const std::vector<Picture>& pictures);
+    // With one texture, from its header and its points.
+    Data MakeTextures(const DataWriter& texture);
 
     // --- Roads (nodes*.dat) ---
 

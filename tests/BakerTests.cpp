@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <format>
 #include <map>
 #include <optional>
@@ -19,8 +20,11 @@
 #include "core/bake/Progress.h"
 #include "core/bake/Workers.h"
 #include "core/files/Bytes.h"
+#include "core/map/FlatPicture.h"
+#include "core/map/SceneFormat.h"
 #include "games/sa/bake/Baker.h"
 #include "games/sa/bake/ExtraRoads.h"
+#include "games/sa/bake/FlatMap.h"
 #include "games/sa/bake/Palette.h"
 #include "games/sa/bake/SurfaceNames.h"
 #include "games/sa/bake/Zones.h"
@@ -233,6 +237,35 @@ namespace
 
         test::Folder folder_;
     };
+}
+
+TEST_CASE("the flat map puts the pictures of the radar in their places, in the colors of the 3D map")
+{
+    const test::Folder folder;
+    // Forest in the north-west, a street in the south-east, and nothing between them.
+    folder.Write("models/gta3.img", test::MakeArchive({{"radar00.txd", test::MakeTextures({{"radar00", 8, 0xFF396929, false}})},
+                                                       {"radar143.txd", test::MakeTextures({{"radar143", 8, 0xFF000000, false}})}}));
+    const map::FlatPicture flat = ReadFlatMap(folder.Path());
+    REQUIRE(flat.pixels.size() == static_cast<std::size_t>(map::FlatPicture::kSide) * map::FlatPicture::kSide);
+    const auto at = [&](float x, float y)
+    {
+        const auto pixel = [](float meters) { return static_cast<std::size_t>((meters + map::kLightSide / 2.0f) / map::kLightSide * map::FlatPicture::kSide); };
+        return map::FlatPicture::Unpack(flat.pixels[pixel(y) * map::FlatPicture::kSide + pixel(x)]);
+    };
+    const auto isAbout = [](std::uint32_t color, std::uint32_t wanted)
+    {
+        const auto channel = [](std::uint32_t value, int shift) { return static_cast<int>(value >> shift & 255); };
+        return std::abs(channel(color, 16) - channel(wanted, 16)) < 10 && std::abs(channel(color, 8) - channel(wanted, 8)) < 10 &&
+               std::abs(channel(color, 0) - channel(wanted, 0)) < 10;
+    };
+    CHECK(isAbout(at(-2750, 2750), 0x8ABD93));
+    CHECK(isAbout(at(2750, -2750), 0xF3F2F9));
+    CHECK(at(0, 0) == flat.waterColor);
+    CHECK(at(-3050, 3050) == flat.waterColor);
+
+    const test::Folder empty;
+    empty.Write("models/gta3.img", test::MakeArchive({{"other.txd", test::MakeTextures({{"other"}})}}));
+    CHECK_THROWS_AS(ReadFlatMap(empty.Path()), files::FileError);
 }
 
 TEST_CASE("the names of textures tell what a surface is")

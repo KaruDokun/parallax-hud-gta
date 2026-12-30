@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <numbers>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "core/render/Color.h"
 #include "games/sa/Fonts.h"
@@ -68,16 +70,78 @@ namespace parallax::sa::map_screen
             return {fonts::Heading(), kPromptSize, kWhite, 0.04f};
         }
 
+        // The box of the notice and its lines. It moves aside for the index, as the name of the district does.
+        struct NoticeLayout
+        {
+            TextStyle title{fonts::TextMedium(), 28.0f, kWhite, 0.0f};
+            TextStyle text{fonts::Text(), 25.0f, Color::FromHex(0xD9F2B5), 0.0f};
+            std::vector<std::string> lines;
+            Rect area;
+        };
+
+        constexpr float kNoticeLeft = 20.0f;
+        constexpr float kNoticeGap = 14.0f; // below the name of the district
+        constexpr float kNoticePadding = 26.0f;
+        constexpr float kNoticeTitleHeight = 32.0f;
+        constexpr float kNoticeBarTop = 46.0f; // from the title's top
+        constexpr float kNoticeBarHeight = 10.0f;
+        constexpr float kNoticeLineHeight = 34.0f;
+
+        NoticeLayout LayOutNotice(const Painter& painter, const View& view)
+        {
+            constexpr float kWidth = 620.0f;
+            constexpr float kGap = 16.0f;
+            NoticeLayout layout;
+            layout.lines = widgets::BreakLines(painter, kWidth - kNoticePadding * 2.0f, Tr(view.notice->text), layout.text);
+            const float height = kNoticePadding * 2.0f + (view.notice->share ? kNoticeBarTop + kNoticeBarHeight : kNoticeTitleHeight) +
+                                 kGap + kNoticeLineHeight * static_cast<float>(layout.lines.size());
+            layout.area = painter.GetCanvas().Place(render::Anchor::BottomLeft,
+                                                    {kNoticeLeft + view.indexWidth * view.indexOpened, -kPromptBottom}, {kWidth, height});
+            return layout;
+        }
+
+        void DrawNotice(Painter& painter, const View& view)
+        {
+            if (!view.notice)
+            {
+                return;
+            }
+            const NoticeLayout layout = LayOutNotice(painter, view);
+            painter.FillRoundedRect(layout.area, 4.0f, kDark.WithAlpha(237));
+            const float left = layout.area.left + kNoticePadding;
+            const float right = layout.area.right - kNoticePadding;
+            const float top = layout.area.top + kNoticePadding;
+            const Rect titleRow{left, top, right, top + kNoticeTitleHeight};
+            painter.DrawStringInRect(titleRow, Tr(view.notice->title), layout.title, TextAlign::Left);
+            if (view.notice->share)
+            {
+                const float share = std::clamp(*view.notice->share, 0.0f, 1.0f);
+                painter.DrawStringInRect(titleRow, std::format("{} %", static_cast<int>(share * 100.0f)), layout.title,
+                                         TextAlign::Right);
+                const float barTop = top + kNoticeBarTop;
+                painter.FillRect({left, barTop, right, barTop + kNoticeBarHeight}, kWhite.WithAlpha(46));
+                painter.FillRect({left, barTop, left + (right - left) * share, barTop + kNoticeBarHeight}, Color::FromHex(0xA6DB72));
+            }
+            float y = layout.area.bottom - kNoticePadding - kNoticeLineHeight * static_cast<float>(layout.lines.size());
+            for (const std::string& line : layout.lines)
+            {
+                painter.DrawStringInRect({left, y, right, y + kNoticeLineHeight}, line, layout.text, TextAlign::Left);
+                y += kNoticeLineHeight;
+            }
+        }
+
         void DrawPlace(Painter& painter, const View& view)
         {
             if (view.place.empty())
             {
                 return;
             }
+                        const float bottom =
+                view.notice ? painter.GetCanvas().Height() - LayOutNotice(painter, view).area.top + kNoticeGap : kPlaceBottom;
             const TextStyle style{fonts::TextMedium(), kPlaceSize, kWhite, 0.0f};
             const float width = painter.MeasureString(view.place, style) + kPlacePadding * 2.0f;
             const Rect box = painter.GetCanvas().Place(render::Anchor::BottomLeft,
-                                                       {kSideMargin + view.indexWidth * view.indexOpened, -kPlaceBottom},
+                                                       {(view.notice ? kNoticeLeft : kSideMargin) + view.indexWidth * view.indexOpened, -bottom},
                                                        {width, kPlaceHeight});
             painter.FillRoundedRect(box, 6.0f, kPlaceFill);
             painter.DrawStringInRect(box, view.place, style);
@@ -265,6 +329,12 @@ namespace parallax::sa::map_screen
         areas.push_back({0.0f, 0.0f, width, tabs::kBarHeight});
         areas.push_back({width - kPromptRight - 300.0f, height - kPromptBottom - prompts, width, height});
         areas.push_back({0.0f, height - kPlaceBottom - kPlaceHeight, kSideMargin + 260.0f, height});
+        if (view.notice)
+        {
+            Rect notice = LayOutNotice(painter, view).area;
+            notice.top -= kPlaceHeight + kNoticeGap; // the name of the district is above it
+            areas.push_back(notice);
+        }
         if (view.player)
         {
             const Vec2 player = view.player->position;
@@ -305,6 +375,7 @@ namespace parallax::sa::map_screen
     void DrawFrame(Painter& painter, const View& view)
     {
         tabs::DrawBar(painter, tabs::Tab::Map, view.time, view.money, 1.0f - view.indexOpened);
+        DrawNotice(painter, view);
         DrawPlace(painter, view);
         DrawPromptColumn(painter, view.prompts);
     }

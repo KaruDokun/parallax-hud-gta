@@ -20,8 +20,9 @@ namespace parallax::sa::map_screen
     // Registers the event handlers. Call once, after the game version check.
     void Install();
 
-    // Opens the map above the player. Returns false if there is no map to show, because its scene file is
-    // missing or can't be used; the stock page is then the better choice.
+    // Opens the map above the player. While the 3D map is being made, or if it can't be, this is a flat one with a note
+    // about that; the 3D map then takes its place without closing the screen. Returns false if there is none at all, and
+    // the stock page is the only choice.
     bool Open();
 
     // Does nothing if the map isn't open.
