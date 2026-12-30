@@ -1,5 +1,10 @@
 #include "games/sa/VideoSettings.h"
 
+// For GetModuleHandleW. The min and max macros of <windows.h> would break std::min and std::max.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
 #include <plugin.h>
 #include <CMenuManager.h>
 #include <CPostEffects.h>
@@ -98,6 +103,12 @@ namespace parallax::sa::video_settings
         {
             fonts::ReleaseAtlases();
         }
+    }
+
+    bool IsWindowSetByMod()
+    {
+        static const bool isLoaded = GetModuleHandleW(L"III.VC.SA.WindowedMode.asi") != nullptr;
+        return isLoaded;
     }
 
     int ResolutionCount()

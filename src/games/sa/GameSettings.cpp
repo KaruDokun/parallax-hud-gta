@@ -332,7 +332,17 @@ namespace parallax::sa::game_settings
                 // The game has no default resolution: restoring keeps the one in use, as the stock menu does.
                 .restore = video_settings::CancelResolution,
                 .note = kNeedsApplying,
-                .available = [] { return video_settings::ResolutionCount() > 1; },
+                .available = [] { return video_settings::ResolutionCount() > 1 && !video_settings::IsWindowSetByMod(); },
+                .unavailable = {
+                    "The mod Windowed Mode sets the size of the window. Alt+Enter changes it.",
+                    "Le mod Windowed Mode règle la taille de la fenêtre. Alt+Entrée la change.",
+                    "Die Mod Windowed Mode bestimmt die Größe des Fensters. Alt+Enter ändert sie.",
+                    "La mod Windowed Mode decide la dimensione della finestra. Alt+Invio la cambia.",
+                    "El mod Windowed Mode decide el tamaño de la ventana. Alt+Intro lo cambia.",
+                    "Розмір вікна задає мод Windowed Mode. Змінити його можна через Alt+Enter.",
+                    "Размер окна задаёт мод Windowed Mode. Изменить его можно через Alt+Enter.",
+                    "O mod Windowed Mode define o tamanho da janela. Alt+Enter muda isso.",
+                },
                 .count = video_settings::ResolutionCount,
                 .choiceName = video_settings::ResolutionLabel,
                 .pending = video_settings::IsResolutionPending,

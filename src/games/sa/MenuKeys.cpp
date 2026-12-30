@@ -41,6 +41,7 @@ namespace parallax::sa::menu_keys
         struct State
         {
             bool byGamepad = false;
+            bool hadKeys = false; // in the frame before
             Kind kind = Kind::None;
             float scroll = 0.0f;
             Clock::time_point updatedAt;
@@ -148,8 +149,9 @@ namespace parallax::sa::menu_keys
                 state.kind = hasGInput ? Kind::GInput : Kind::XInput;
                 return reading;
             }
-            const bool hasJoystick = GameHasJoystick();
-            if (!hasJoystick && !hasGInput)
+            // GInput only knows gamepads that XInput has. So without one of these and without a joystick there is nothing to
+            // read, whether GInput is there or not: what the game has understood then comes from the keyboard.
+            if (!GameHasJoystick())
             {
                 state.kind = Kind::None;
                 return std::nullopt;
@@ -161,8 +163,12 @@ namespace parallax::sa::menu_keys
             }
             state.kind = hasGInput ? Kind::GInput : Kind::Other;
             // While no menu is open, the game puts what the keys mean in there too: Space is Cross then. So a key that
-            // is held down leaves the gamepad out.
-            if (!FrontEndMenuManager.m_bMenuActive && input::AnythingDown())
+            // is held down leaves the gamepad out. This runs before the game reads its keys, so what is in there is one
+            // frame old: a key that was just let go counts too.
+            const bool keysNow = input::AnythingDown() || input::Wheel() != 0.0f;
+            const bool keys = keysNow || state.hadKeys;
+            state.hadKeys = keysNow;
+            if (!FrontEndMenuManager.m_bMenuActive && keys)
             {
                 return std::nullopt;
             }
