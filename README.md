@@ -47,7 +47,7 @@ The pause menu is a side panel over a blurred frame of the game, and Load Game s
 
 Everything is in the game's five languages, English, French, German, Italian and Spanish, and also in Ukrainian and Russian.
 
-Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in the next version: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
+Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in version 0.3: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 
 ## Installation
 
@@ -101,7 +101,7 @@ The mouse and the gamepad work in the pause menu and on the map.
 
 - GTA 6 inspires the layout and behavior. Icons, fonts and colors are original — no GTA 6 assets are used.
 - No game files are redistributed. The 3D map is made on the player's PC from their own copy of the game.
-- Single-player only.
+- Made for single-player. The pause menu, the settings and the 3D map also work on SA-MP servers; some servers forbid mods, so read their rules first.
 
 ## Building
 
