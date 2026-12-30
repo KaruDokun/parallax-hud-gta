@@ -1,6 +1,7 @@
 #include "core/map/Scene.h"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstring>
 #include <fstream>
@@ -287,6 +288,72 @@ namespace parallax::map
         const double megabytes = static_cast<double>(file.tellg()) / (1024.0 * 1024.0);
         log::Info("Map: {} tiles, {:.1f} MB, loaded in {} ms", header.tileCount, megabytes,
                   std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count());
+        return scene;
+    }
+
+    std::optional<Scene> MakeFlatScene(IDirect3DDevice9* device, const FlatPicture& picture)
+    {
+        constexpr UINT kSide = FlatPicture::kSide;
+        Scene scene;
+        scene.isFlat = true;
+        scene.waterColor = picture.waterColor;
+        const HeightGrid flat{2, kLightSide, std::vector<float>(4, 0.0f)};
+        scene.heights = {flat, flat, flat};
+
+        // The picture takes the place of the light, which lies over the whole map already. Direct3D makes the smaller
+        // levels.
+        if (picture.pixels.size() < static_cast<std::size_t>(kSide) * kSide ||
+            FAILED(device->CreateTexture(kSide, kSide, 0, D3DUSAGE_AUTOGENMIPMAP, D3DFMT_R5G6B5, D3DPOOL_MANAGED,
+                                         &scene.light, nullptr)))
+        {
+            log::Error("Map: no memory for the flat map");
+            return std::nullopt;
+        }
+        D3DLOCKED_RECT locked{};
+        if (FAILED(scene.light->LockRect(0, &locked, nullptr, 0)))
+        {
+            return std::nullopt;
+        }
+        for (UINT row = 0; row < kSide; ++row)
+        {
+            std::memcpy(static_cast<char*>(locked.pBits) + static_cast<std::ptrdiff_t>(row) * locked.Pitch,
+                        picture.pixels.data() + static_cast<std::size_t>(row) * kSide, kSide * sizeof(std::uint16_t));
+        }
+        scene.light->UnlockRect(0);
+
+        // One square of land, in the gray that leaves the colors of the picture as they are.
+        constexpr float kHalf = kLightSide * 0.5f;
+        constexpr std::uint32_t kGray = 0xFF808080;
+        constexpr std::array kCorners{Vertex{-kHalf, -kHalf, 0.0f, kGray}, Vertex{kHalf, -kHalf, 0.0f, kGray},
+                                      Vertex{-kHalf, kHalf, 0.0f, kGray}, Vertex{kHalf, kHalf, 0.0f, kGray}};
+        constexpr std::array<std::uint16_t, 6> kTriangles{0, 1, 2, 2, 1, 3};
+        Tile tile;
+        tile.header = {Detail::Full, {-kHalf, -kHalf, 0.0f}, {kHalf, kHalf, 0.0f}, kCorners.size(), kTriangles.size(), 1};
+        tile.parts = {{Layer::Ground, 0, kCorners.size(), 0, kTriangles.size()}};
+        std::fill(tile.firstPart.begin() + static_cast<int>(Layer::Ground) + 1, tile.firstPart.end(), 1u);
+        void* memory = nullptr;
+        if (FAILED(device->CreateVertexBuffer(sizeof(kCorners), D3DUSAGE_WRITEONLY, kVertexFormat, D3DPOOL_MANAGED,
+                                              &tile.vertices, nullptr)) ||
+            FAILED(tile.vertices->Lock(0, 0, &memory, 0)))
+        {
+            return std::nullopt;
+        }
+        std::memcpy(memory, kCorners.data(), sizeof(kCorners));
+        tile.vertices->Unlock();
+        if (FAILED(device->CreateIndexBuffer(sizeof(kTriangles), D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED,
+                                             &tile.indices, nullptr)) ||
+            FAILED(tile.indices->Lock(0, 0, &memory, 0)))
+        {
+            return std::nullopt;
+        }
+        std::memcpy(memory, kTriangles.data(), sizeof(kTriangles));
+        tile.indices->Unlock();
+        // The same square serves every distance of the camera.
+        for (const Detail detail : {Detail::Full, Detail::Simple, Detail::Far})
+        {
+            tile.header.detail = detail;
+            scene.tiles.push_back(tile);
+        }
         return scene;
     }
 }

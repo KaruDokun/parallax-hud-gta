@@ -3,19 +3,21 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <numbers>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "core/render/Color.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/Localization.h"
+#include "games/sa/Tabs.h"
 
 namespace parallax::sa::map_screen
 {
     namespace
     {
-        using localization::Text;
         using localization::Tr;
         using render::Color;
         using render::Painter;
@@ -27,17 +29,11 @@ namespace parallax::sa::map_screen
 
         constexpr Color kWhite = render::colors::kWhite;
         constexpr Color kDark = widgets::kInk;
-        constexpr Color kGold = Color::FromHex(0xF2C744);
         constexpr Color kPlaceFill = Color::FromHex(0x2C6636);
         constexpr Color kWaypoint = Color::FromHex(0x2FE3C6); // as the route: see MapOverlay.cpp
 
         // Layout in virtual units (1920x1080 reference), after GTA 6's proportions.
         constexpr float kSideMargin = 52.0f;
-        constexpr float kTimeSize = 28.0f;
-        constexpr float kTitleSize = 42.0f;
-        constexpr float kTitleLineTop = 84.0f;
-        constexpr float kMoneyTop = 146.0f;
-        constexpr float kMoneySize = 42.0f;
 
         constexpr float kPlaceHeight = 42.0f;
         constexpr float kPlaceBottom = 44.0f; // from the bottom of the screen
@@ -69,36 +65,69 @@ namespace parallax::sa::map_screen
         // Text right on the map, which is light in some places and dark in others.
         constexpr TextOutline kOutline{kDark.WithAlpha(235), 2.2f};
 
-        TextStyle MoneyStyle()
-        {
-            return {fonts::HeadingBold(), kMoneySize, kWhite, 0.03f};
-        }
-
         TextStyle PromptStyle()
         {
             return {fonts::Heading(), kPromptSize, kWhite, 0.04f};
         }
 
-        void DrawBar(Painter& painter, const View& view)
+        // The box of the notice and its lines. It moves aside for the index, as the name of the district does.
+        struct NoticeLayout
         {
-            static constexpr Text kTitle{"MAP", "CARTE", "KARTE", "MAPPA", "MAPA", "КАРТА", "КАРТА"};
+            TextStyle title{fonts::TextMedium(), 28.0f, kWhite, 0.0f};
+            TextStyle text{fonts::Text(), 25.0f, Color::FromHex(0xD9F2B5), 0.0f};
+            std::vector<std::string> lines;
+            Rect area;
+        };
 
-            const float opacity = 1.0f - view.indexOpened;
-            const float width = painter.GetCanvas().Width();
-            painter.FillRect({0.0f, 0.0f, width, kBarHeight}, kDark.WithAlpha(228).Faded(opacity));
-            painter.FillRect({0.0f, kBarHeight - 2.0f, width, kBarHeight}, kWhite.WithAlpha(26).Faded(opacity));
+        constexpr float kNoticeLeft = 20.0f;
+        constexpr float kNoticeGap = 14.0f; // below the name of the district
+        constexpr float kNoticePadding = 26.0f;
+        constexpr float kNoticeTitleHeight = 32.0f;
+        constexpr float kNoticeBarTop = 46.0f; // from the title's top
+        constexpr float kNoticeBarHeight = 10.0f;
+        constexpr float kNoticeLineHeight = 34.0f;
 
-            const Rect row{kSideMargin, 22.0f, width - kSideMargin, 78.0f};
-            painter.DrawStringInRect(row, view.time, {fonts::Text(), kTimeSize, kWhite.Faded(opacity), 0.0f}, TextAlign::Left);
+        NoticeLayout LayOutNotice(const Painter& painter, const View& view)
+        {
+            constexpr float kWidth = 620.0f;
+            constexpr float kGap = 16.0f;
+            NoticeLayout layout;
+            layout.lines = widgets::BreakLines(painter, kWidth - kNoticePadding * 2.0f, Tr(view.notice->text), layout.text);
+            const float height = kNoticePadding * 2.0f + (view.notice->share ? kNoticeBarTop + kNoticeBarHeight : kNoticeTitleHeight) +
+                                 kGap + kNoticeLineHeight * static_cast<float>(layout.lines.size());
+            layout.area = painter.GetCanvas().Place(render::Anchor::BottomLeft,
+                                                    {kNoticeLeft + view.indexWidth * view.indexOpened, -kPromptBottom}, {kWidth, height});
+            return layout;
+        }
 
-            const TextStyle title{fonts::Heading(), kTitleSize, kGold.Faded(opacity), 0.03f};
-            painter.DrawStringInRect(row, Tr(kTitle), title);
-            const float half = painter.MeasureString(Tr(kTitle), title) * 0.5f;
-            painter.FillRect({width * 0.5f - half, kTitleLineTop, width * 0.5f + half, kTitleLineTop + 3.0f},
-                             kGold.Faded(opacity));
-
-            painter.DrawOutlinedString({width - kPromptRight, kMoneyTop}, view.money,
-                                       MoneyStyle(), kOutline, TextAlign::Right);
+        void DrawNotice(Painter& painter, const View& view)
+        {
+            if (!view.notice)
+            {
+                return;
+            }
+            const NoticeLayout layout = LayOutNotice(painter, view);
+            painter.FillRoundedRect(layout.area, 4.0f, kDark.WithAlpha(237));
+            const float left = layout.area.left + kNoticePadding;
+            const float right = layout.area.right - kNoticePadding;
+            const float top = layout.area.top + kNoticePadding;
+            const Rect titleRow{left, top, right, top + kNoticeTitleHeight};
+            painter.DrawStringInRect(titleRow, Tr(view.notice->title), layout.title, TextAlign::Left);
+            if (view.notice->share)
+            {
+                const float share = std::clamp(*view.notice->share, 0.0f, 1.0f);
+                painter.DrawStringInRect(titleRow, std::format("{} %", static_cast<int>(share * 100.0f)), layout.title,
+                                         TextAlign::Right);
+                const float barTop = top + kNoticeBarTop;
+                painter.FillRect({left, barTop, right, barTop + kNoticeBarHeight}, kWhite.WithAlpha(46));
+                painter.FillRect({left, barTop, left + (right - left) * share, barTop + kNoticeBarHeight}, Color::FromHex(0xA6DB72));
+            }
+            float y = layout.area.bottom - kNoticePadding - kNoticeLineHeight * static_cast<float>(layout.lines.size());
+            for (const std::string& line : layout.lines)
+            {
+                painter.DrawStringInRect({left, y, right, y + kNoticeLineHeight}, line, layout.text, TextAlign::Left);
+                y += kNoticeLineHeight;
+            }
         }
 
         void DrawPlace(Painter& painter, const View& view)
@@ -107,10 +136,12 @@ namespace parallax::sa::map_screen
             {
                 return;
             }
+                        const float bottom =
+                view.notice ? painter.GetCanvas().Height() - LayOutNotice(painter, view).area.top + kNoticeGap : kPlaceBottom;
             const TextStyle style{fonts::TextMedium(), kPlaceSize, kWhite, 0.0f};
             const float width = painter.MeasureString(view.place, style) + kPlacePadding * 2.0f;
             const Rect box = painter.GetCanvas().Place(render::Anchor::BottomLeft,
-                                                       {kSideMargin + view.indexWidth * view.indexOpened, -kPlaceBottom},
+                                                       {(view.notice ? kNoticeLeft : kSideMargin) + view.indexWidth * view.indexOpened, -bottom},
                                                        {width, kPlaceHeight});
             painter.FillRoundedRect(box, 6.0f, kPlaceFill);
             painter.DrawStringInRect(box, view.place, style);
@@ -130,7 +161,7 @@ namespace parallax::sa::map_screen
             const float capHeight = style.font ? style.font->CapHeight(style.size) : 0.0f;
             for (auto prompt = prompts.rbegin(); prompt != prompts.rend(); ++prompt)
             {
-                const float keyWidth = prompt->key ? widgets::DrawKey(painter, right, centerY, prompt->key, 1.0f) : 0.0f;
+                const float keyWidth = widgets::DrawPromptKey(painter, right, centerY, *prompt, 1.0f);
                 painter.DrawOutlinedString({right - keyWidth - kPromptGap, centerY - capHeight * 0.5f},
                                            Tr(prompt->label), style, kOutline, TextAlign::Right);
                 centerY -= kPromptPitch;
@@ -279,15 +310,10 @@ namespace parallax::sa::map_screen
     void AddTexts(const Painter& painter, const View& view, std::vector<Rect>& areas)
     {
         const float right = painter.GetCanvas().Width() - kPromptRight;
-        if (!view.money.empty())
-        {
-            areas.push_back({right - painter.MeasureString(view.money, MoneyStyle()), kMoneyTop, right,
-                             kMoneyTop + kMoneySize});
-        }
         float centerY = LowestPrompt(painter);
         for (auto prompt = view.prompts.rbegin(); prompt != view.prompts.rend(); ++prompt)
         {
-            const float keyWidth = prompt->key ? widgets::KeyWidth(painter, prompt->key) : 0.0f;
+            const float keyWidth = widgets::PromptKeyWidth(painter, *prompt);
             const float width = keyWidth + kPromptGap + painter.MeasureString(Tr(prompt->label), PromptStyle());
             areas.push_back({right - width, centerY - widgets::kKeyHeight * 0.5f, right, centerY + widgets::kKeyHeight * 0.5f});
             centerY -= kPromptPitch;
@@ -300,10 +326,15 @@ namespace parallax::sa::map_screen
         const float width = canvas.Width();
         const float height = canvas.Height();
         const float prompts = static_cast<float>(view.prompts.size()) * kPromptPitch;
-        areas.push_back({0.0f, 0.0f, width, kBarHeight});
-        areas.push_back({width - kPromptRight - 190.0f, kBarHeight, width, kMoneyTop + kMoneySize});
+        areas.push_back({0.0f, 0.0f, width, tabs::kBarHeight});
         areas.push_back({width - kPromptRight - 300.0f, height - kPromptBottom - prompts, width, height});
         areas.push_back({0.0f, height - kPlaceBottom - kPlaceHeight, kSideMargin + 260.0f, height});
+        if (view.notice)
+        {
+            Rect notice = LayOutNotice(painter, view).area;
+            notice.top -= kPlaceHeight + kNoticeGap; // the name of the district is above it
+            areas.push_back(notice);
+        }
         if (view.player)
         {
             const Vec2 player = view.player->position;
@@ -343,7 +374,8 @@ namespace parallax::sa::map_screen
 
     void DrawFrame(Painter& painter, const View& view)
     {
-        DrawBar(painter, view);
+        tabs::DrawBar(painter, tabs::Tab::Map, view.time, view.money, 1.0f - view.indexOpened);
+        DrawNotice(painter, view);
         DrawPlace(painter, view);
         DrawPromptColumn(painter, view.prompts);
     }

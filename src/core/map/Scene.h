@@ -27,6 +27,7 @@
 #include <optional>
 #include <vector>
 
+#include "core/map/FlatPicture.h"
 #include "core/map/HeightGrid.h"
 #include "core/map/Roads.h"
 #include "core/map/SceneFormat.h"
@@ -65,8 +66,13 @@ namespace parallax::map
         std::vector<ComPtr<IDirect3DTexture9>> patterns; // how solid the bars are at each point
         std::vector<BarTile> bars;
         Roads roads; // may be empty
+        bool isFlat = false; // only a picture on flat land: see MakeFlatScene
     };
 
     // Reads a scene file. Returns nothing, and writes the reason to the log, if it can't be used.
     std::optional<Scene> LoadScene(IDirect3DDevice9* device, const std::filesystem::path& path);
+
+    // A map without heights, houses and roads for the time until the scene file is there. Everything that lies on the
+    // land works on it as well: lines, fog, names and marks.
+    std::optional<Scene> MakeFlatScene(IDirect3DDevice9* device, const FlatPicture& picture);
 }

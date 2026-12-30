@@ -12,10 +12,18 @@ namespace parallax::sa::missions
     void Install();
 
     // A save holds the name of its last mission in the language that the game had then. This is the name to show for
-    // it: the translated one in Ukrainian and Russian, otherwise the same.
+    // it: the translated one if the mod has it, otherwise the same.
     std::string Name(const std::string& saved);
 
     // What happens in the mission with that name in a save. Empty for a name that isn't known, such as one in
     // another language than the game has now.
     std::string_view Summary(const std::string& saved);
+
+    struct Mission
+    {
+        std::string name;
+        std::string_view summary;
+    };
+    // The one that a new game begins with.
+    Mission First();
 }

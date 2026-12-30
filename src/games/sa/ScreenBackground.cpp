@@ -8,6 +8,7 @@
 #include "core/render/Canvas.h"
 #include "core/render/Color.h"
 #include "core/render/Image.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::screen_background
 {
@@ -37,13 +38,14 @@ namespace parallax::sa::screen_background
         Silhouettes() = render::Image::Load(AssetDirectory() / "ui" / "settings-silhouettes.png");
 
         // The texture belongs to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += []
-        {
-            if (Silhouettes())
+        game_loop::BeforeExit(
+            []
             {
-                Silhouettes()->ReleaseTexture();
-            }
-        };
+                if (Silhouettes())
+                {
+                    Silhouettes()->ReleaseTexture();
+                }
+            });
     }
 
     void Draw(render::Painter& painter, float opacity, float silhouettes)

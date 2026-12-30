@@ -2,13 +2,12 @@
 // description of the selected one on the right, prompts at the bottom right, over a green background
 // with San Andreas silhouettes.
 //
-// Keyboard: Q / E switch tabs, Up / Down pick an option, Left / Right (or Enter) change it,
-// Backspace or Esc goes back. Opened from the start screen with Z, or from the pause menu, always on
+// The keys and buttons are those of MenuKeys.h: Q / E switch tabs, Up / Down pick an option, Left / Right (or Enter)
+// change it, Backspace or Esc goes back. Opened from the start screen with Z, or from the pause menu, always on
 // the Controls tab, which looks different from the others (see ControlsTab.h). So does the last one, with the
 // mods of Mod Loader (see ModsTab.h).
 //
-// Not there yet: scanning for user tracks and the options for gamepad sticks (see
-// docs/research/settings.md).
+// Not there yet: scanning for user tracks (see docs/research/settings.md).
 
 #pragma once
 
@@ -26,6 +25,7 @@ namespace parallax::sa::settings_screen
 
     void Open(Host host);
     bool IsOpen();
+    int OpenTab(); // its number
 
     // Draws the screen if it is open. Over the panorama this happens by itself. The pause menu and the simple start menu
     // call it, because the game doesn't draw its HUD, and the mod's screens with it, while a menu is open.

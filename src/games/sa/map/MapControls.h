@@ -22,6 +22,8 @@ namespace parallax::sa::map_screen
     render::Vec2 MouseOnCanvas(const State& state);
     // The mouse has something to do with the index and not with the map.
     bool MouseOnIndex(const State& state);
+    // The same for the bar with the tabs, which hides the map.
+    bool MouseOnBar(const State& state);
 
     // Where the ring is: at the mouse, or in the middle of the screen while keys, a gamepad or the index move the map.
     map::ScreenPoint Cursor(const State& state);

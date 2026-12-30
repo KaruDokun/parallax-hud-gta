@@ -2,6 +2,46 @@
 
 Every released version of ParallaxHUD. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## 0.2.4
+
+The whole menu: every page of the pause menu has the look of the mod now, and all of it works with a gamepad.
+
+### Installation
+
+You need GTA San Andreas **1.0 US**. With any other version the mod stays off and says so in `ParallaxHUD.log`.
+
+- **With [Mod Loader](https://github.com/thelink2012/modloader):** unpack the archive into the game folder.
+- **With an ASI loader only:** copy the contents of `modloader/ParallaxHUD` from the archive into the game's `scripts` folder.
+
+**To update,** unpack the archive over the old version. Your keys and settings are kept, and after 0.2.1 or later the 3D map is not made again.
+
+### Added
+
+- **Gamepads:** the start screen, the pause menu, the settings and the map work with one, and the prompts show its buttons as soon as you touch it. **Button Icons** in Settings, Controls chooses between Xbox and PlayStation. ([#127](https://github.com/anc1eeent/parallax-hud-gta/issues/127), [#34](https://github.com/anc1eeent/parallax-hud-gta/issues/34), [#136](https://github.com/anc1eeent/parallax-hud-gta/issues/136))
+- **Tabs above the map:** CJ, Map, Brief and Stats. **Q** and **E** go through them, or LB and RB. ([#129](https://github.com/anc1eeent/parallax-hud-gta/issues/129))
+- **CJ** shows him as he looks now, in his clothes, with his respect, muscle, fat and more. **Z** and **X** turn him round. ([#132](https://github.com/anc1eeent/parallax-hud-gta/issues/132))
+- **Brief** keeps the last 100 texts: what people said, what missions asked for, and the help texts. ([#130](https://github.com/anc1eeent/parallax-hud-gta/issues/130))
+- **Stats** has all 232 statistics of the game, with an overview and bars for the skills. ([#131](https://github.com/anc1eeent/parallax-hud-gta/issues/131))
+- **Saving in a safehouse** looks like Load Game, asks before it replaces a save, and warns you if you used cheats. ([#133](https://github.com/anc1eeent/parallax-hud-gta/issues/133))
+- **A loading screen** with the place, the mission and what it is about, in place of the black screen. ([#134](https://github.com/anc1eeent/parallax-hud-gta/issues/134))
+- **A flat map** until the 3D map is ready, with a card that says how far it is. The 3D map then takes its place by itself. ([#135](https://github.com/anc1eeent/parallax-hud-gta/issues/135))
+- **Brazilian Portuguese** in Settings, Language, Menu Language. A player from Brazil asked for it. Corrections are welcome. ([#139](https://github.com/anc1eeent/parallax-hud-gta/issues/139))
+
+### Changed
+
+- On the map **Z** and **X** turn the camera now, because **Q** and **E** change the tab.
+- The pages of the menu melt into each other. Before, some of them flashed.
+- All questions, such as "Quit to Desktop?", have the same look, in a panel at the bottom. ([#128](https://github.com/anc1eeent/parallax-hud-gta/issues/128))
+
+### Known issues
+
+- Gamepads are new, and the author has none. If you have one, please tell how it went: [#137](https://github.com/anc1eeent/parallax-hud-gta/issues/137).
+- On SA-MP servers the pause menu has only the map, without the other tabs.
+- Icons of More Radar Icons and similar mods don't show on the 3D map yet.
+- The [known issues of 0.2.3](https://github.com/anc1eeent/parallax-hud-gta/releases/tag/v0.2.3) are still open.
+
+Thanks to Abhi-nax and ninesixworm. They had tabs, a page for saving and support for GInput in their forks of this mod first: [Abhi-nax](https://github.com/Abhi-nax/parallax-hud-gta), [ninesixworm](https://github.com/ninesixworm/parallax-hud-gta). The code here was written separately.
+
 ## 0.2.3
 
 The mod now works on SA-MP servers, two crashes are repaired, and the 3D map can be faster on slow video cards. Thanks to everyone who sent a report after 0.2.2.

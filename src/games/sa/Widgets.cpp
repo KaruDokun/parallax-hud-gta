@@ -1,12 +1,15 @@
 #include "games/sa/Widgets.h"
 
 #include <algorithm>
+#include <array>
 #include <format>
 #include <string>
 #include <utility>
 
 #include "core/render/Color.h"
+#include "games/sa/ButtonPicture.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/MenuKeys.h"
 #include "games/sa/Multiplayer.h"
 
 namespace parallax::sa::widgets
@@ -27,6 +30,7 @@ namespace parallax::sa::widgets
         constexpr float kKeyRadius = 7.0f;
         constexpr float kKeyRingWidth = 2.0f;
         constexpr float kKeyPadding = 12.0f;
+        constexpr float kButtonGap = 8.0f; // between two buttons of one prompt
 
         TextStyle KeyLabelStyle(float opacity)
         {
@@ -36,6 +40,11 @@ namespace parallax::sa::widgets
         TextStyle PromptStyle(float opacity)
         {
             return {fonts::Heading(), 30.0f, kWhite.Faded(opacity), 0.04f};
+        }
+
+        bool ShowsButton(const Prompt& prompt)
+        {
+            return prompt.button != gamepad::Button::None && menu_keys::ByGamepad();
         }
     }
 
@@ -54,6 +63,40 @@ namespace parallax::sa::widgets
         return width;
     }
 
+    float PromptKeyWidth(const Painter& painter, const Prompt& prompt)
+    {
+        if (!ShowsButton(prompt))
+        {
+            return prompt.key ? KeyWidth(painter, prompt.key) : 0.0f;
+        }
+        const menu_keys::Style style = menu_keys::ButtonStyle();
+        float width = button_picture::Width(painter, prompt.button, style, kKeyHeight);
+        if (prompt.secondButton != gamepad::Button::None)
+        {
+            width += kButtonGap + button_picture::Width(painter, prompt.secondButton, style, kKeyHeight);
+        }
+        return width;
+    }
+
+    float DrawPromptKey(Painter& painter, float right, float centerY, const Prompt& prompt, float opacity)
+    {
+        if (!ShowsButton(prompt))
+        {
+            return prompt.key ? DrawKey(painter, right, centerY, prompt.key, opacity) : 0.0f;
+        }
+        const menu_keys::Style style = menu_keys::ButtonStyle();
+        const float total = PromptKeyWidth(painter, prompt);
+        const float top = centerY - kKeyHeight * 0.5f;
+        float left = right - total;
+        button_picture::Draw(painter, {left, top}, prompt.button, style, kKeyHeight, opacity);
+        if (prompt.secondButton != gamepad::Button::None)
+        {
+            left += button_picture::Width(painter, prompt.button, style, kKeyHeight) + kButtonGap;
+            button_picture::Draw(painter, {left, top}, prompt.secondButton, style, kKeyHeight, opacity);
+        }
+        return total;
+    }
+
     void DrawPrompts(Painter& painter, std::span<const Prompt> prompts, float opacity, float margin)
     {
         const render::Canvas& canvas = painter.GetCanvas();
@@ -65,7 +108,7 @@ namespace parallax::sa::widgets
         {
             if (it->key)
             {
-                right -= DrawKey(painter, right, centerY, it->key, opacity) + 12.0f;
+                right -= DrawPromptKey(painter, right, centerY, *it, opacity) + 12.0f;
             }
             const std::string_view label = localization::Tr(it->label);
             const float width = painter.MeasureString(label, style);
@@ -73,6 +116,45 @@ namespace parallax::sa::widgets
                                      TextAlign::Right);
             right -= width + 44.0f;
         }
+    }
+
+    void DrawQuestion(Painter& painter, const localization::Text& title, std::string_view text,
+                      std::span<const Prompt> prompts, float opacity)
+    {
+        constexpr Color kShade = Color::FromHex(0x0A100C);
+        constexpr float kSheetHeight = 324.0f;
+        constexpr float kTitleTop = 62.0f; // from the top of the sheet
+        constexpr float kTitleSize = 56.0f;
+        constexpr float kTextWidth = 1010.0f;
+        constexpr float kPromptMargin = 64.0f;
+
+        const render::Canvas& canvas = painter.GetCanvas();
+        const float top = canvas.Height() - kSheetHeight;
+        painter.FillRect({0.0f, 0.0f, canvas.Width(), top}, kShade.WithAlpha(128).Faded(opacity));
+        painter.FillRect({0.0f, top, canvas.Width(), canvas.Height()}, kInk.Faded(opacity));
+        painter.FillRect({0.0f, top, canvas.Width(), top + 2.0f}, kWhite.WithAlpha(40).Faded(opacity));
+
+        float y = top + kTitleTop;
+        painter.DrawString({kMargin, y}, localization::Upper(localization::Tr(title)),
+                           {fonts::HeadingBold(), kTitleSize, kWhite.Faded(opacity), 0.01f});
+        y += 58.0f;
+        DrawUnderline(painter, kMargin, kMargin + 620.0f, y, opacity);
+        const float textWidth = std::min(kTextWidth, canvas.Width() - kMargin * 2.0f);
+        DrawParagraph(painter, {kMargin, y + 30.0f}, textWidth, text,
+                      {fonts::Text(), 29.0f, kWhite.Faded(opacity), 0.0f}, 42.0f);
+        DrawPrompts(painter, prompts, opacity, kPromptMargin);
+    }
+
+    std::span<const Prompt> YesOrNo()
+    {
+        using localization::Text;
+        static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА", "SIM"};
+        static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ", "NÃO"};
+        static constexpr std::array<Prompt, 2> kAnswers{{
+            {kYes, "ENTER", gamepad::Button::A},
+            {kNo, "BACKSPACE", gamepad::Button::B},
+        }};
+        return kAnswers;
     }
 
     void DrawHighlight(Painter& painter, const Rect& row, float solidPart, float opacity)
@@ -92,6 +174,25 @@ namespace parallax::sa::widgets
     {
         const Color color = kWhite.WithAlpha(80).Faded(opacity);
         painter.FillHorizontalGradient({left, y - 0.75f, right, y + 0.75f}, color, color.WithAlpha(0));
+    }
+
+    TextStyle Fitting(const Painter& painter, std::string_view text, TextStyle style, float width)
+    {
+        constexpr float kStep = 0.88f;
+        constexpr int kMostSteps = 5;
+        const float needed = painter.MeasureString(text, style);
+        float share = 1.0f;
+        for (int step = 0; step < kMostSteps && needed * share > width; ++step)
+        {
+            share *= kStep;
+        }
+        style.size *= share;
+        return style;
+    }
+
+    void DrawUnderline(Painter& painter, float left, float right, float y, float opacity)
+    {
+        painter.FillHorizontalGradient({left, y, right, y + 3.0f}, kGold.Faded(opacity), kGold.WithAlpha(0));
     }
 
     void DrawLogo(Painter& painter, render::Vec2 topLeft, float height, float opacity)
@@ -128,37 +229,41 @@ namespace parallax::sa::widgets
         painter.FillRect({bar.left, bar.top, bar.left + width * share, bar.bottom}, kWhite.Faded(opacity));
     }
 
-    float DrawParagraph(Painter& painter, render::Vec2 topLeft, float width, std::string_view text,
-                        const TextStyle& style, float lineHeight)
+    std::vector<std::string> BreakLines(const Painter& painter, float width, std::string_view text, const TextStyle& style)
     {
-        float y = topLeft.y;
+        std::vector<std::string> lines;
         std::string line;
         std::size_t start = 0;
         while (start < text.size())
         {
-            std::size_t end = text.find(' ', start);
-            if (end == std::string_view::npos)
-            {
-                end = text.size();
-            }
+            const std::size_t end = std::min(text.find(' ', start), text.size());
             const std::string_view word = text.substr(start, end - start);
             start = end + 1;
             if (word.empty())
             {
                 continue;
             }
-
             std::string candidate = line.empty() ? std::string(word) : line + ' ' + std::string(word);
             // A word that doesn't fit on its own still gets a line of its own.
             if (!line.empty() && painter.MeasureString(candidate, style) > width)
             {
-                painter.DrawString({topLeft.x, y}, line, style);
-                y += lineHeight;
+                lines.push_back(std::move(line));
                 candidate = std::string(word);
             }
             line = std::move(candidate);
         }
         if (!line.empty())
+        {
+            lines.push_back(std::move(line));
+        }
+        return lines;
+    }
+
+    float DrawParagraph(Painter& painter, render::Vec2 topLeft, float width, std::string_view text,
+                        const TextStyle& style, float lineHeight)
+    {
+        float y = topLeft.y;
+        for (const std::string& line : BreakLines(painter, width, text, style))
         {
             painter.DrawString({topLeft.x, y}, line, style);
             y += lineHeight;

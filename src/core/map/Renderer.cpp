@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "core/Log.h"
+#include "core/render/ScreenPicture.h"
 
 namespace parallax::map
 {
@@ -465,62 +466,6 @@ namespace parallax::map
             drawAll();
         }
 
-        // Fills the screen with a picture: pixel by pixel if it has the same size, stretched if it is smaller.
-        void ShowPicture(IDirect3DDevice9* device, IDirect3DTexture9* picture, float width, float height,
-                         bool stretched)
-        {
-            struct Corner
-            {
-                float x, y, z, w;
-                float u, v;
-            };
-            // Direct3D 9 counts pixels from their middle, and points of a picture from their corner.
-            const float right = width - 0.5f;
-            const float bottom = height - 0.5f;
-            const Corner corners[] = {{-0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f}, {right, -0.5f, 0.0f, 1.0f, 1.0f, 0.0f},
-                                      {-0.5f, bottom, 0.0f, 1.0f, 0.0f, 1.0f}, {right, bottom, 0.0f, 1.0f, 1.0f, 1.0f}};
-            constexpr std::pair<D3DRENDERSTATETYPE, DWORD> kStates[] = {
-                {D3DRS_ZENABLE, D3DZB_FALSE},      {D3DRS_ZWRITEENABLE, FALSE},
-                {D3DRS_ALPHABLENDENABLE, FALSE},   {D3DRS_ALPHATESTENABLE, FALSE},
-                {D3DRS_CULLMODE, D3DCULL_NONE},    {D3DRS_FILLMODE, D3DFILL_SOLID},
-                {D3DRS_FOGENABLE, FALSE},          {D3DRS_STENCILENABLE, FALSE},
-                {D3DRS_SCISSORTESTENABLE, FALSE},  {D3DRS_CLIPPLANEENABLE, 0},
-                {D3DRS_COLORWRITEENABLE, 0x0F},    {D3DRS_SRGBWRITEENABLE, FALSE},
-                {D3DRS_WRAP0, 0},                  {D3DRS_MULTISAMPLEMASK, 0xFFFFFFFF},
-            };
-            for (const auto& [state, value] : kStates)
-            {
-                device->SetRenderState(state, value);
-            }
-            constexpr std::pair<D3DTEXTURESTAGESTATETYPE, DWORD> kStageStates[] = {
-                {D3DTSS_COLOROP, D3DTOP_SELECTARG1}, {D3DTSS_COLORARG1, D3DTA_TEXTURE},
-                {D3DTSS_ALPHAOP, D3DTOP_SELECTARG1}, {D3DTSS_ALPHAARG1, D3DTA_TEXTURE},
-                {D3DTSS_TEXCOORDINDEX, 0},           {D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE},
-                {D3DTSS_RESULTARG, D3DTA_CURRENT},
-            };
-            for (const auto& [state, value] : kStageStates)
-            {
-                device->SetTextureStageState(0, state, value);
-            }
-            const DWORD filter = stretched ? D3DTEXF_LINEAR : D3DTEXF_POINT;
-            const std::pair<D3DSAMPLERSTATETYPE, DWORD> samplerStates[] = {
-                {D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP}, {D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP},
-                {D3DSAMP_MAGFILTER, filter},           {D3DSAMP_MINFILTER, filter},
-                {D3DSAMP_MIPFILTER, D3DTEXF_NONE},     {D3DSAMP_SRGBTEXTURE, FALSE},
-            };
-            for (const auto& [state, value] : samplerStates)
-            {
-                device->SetSamplerState(0, state, value);
-            }
-            device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-            device->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-            device->SetVertexShader(nullptr);
-            device->SetPixelShader(nullptr);
-            device->SetFVF(D3DFVF_XYZRHW | D3DFVF_TEX1);
-            device->SetTexture(0, picture);
-            device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, corners, sizeof(Corner));
-        }
-
         // Covers the whole target at one depth, and returns how many pixels of it are seen.
         std::optional<DWORD> CountSeen(IDirect3DDevice9* device, IDirect3DQuery9* query, float depth)
         {
@@ -877,9 +822,9 @@ namespace parallax::map
             }
             picture_->content = content;
         }
-        ShowPicture(device, picture_->result.Get(), static_cast<float>(description.Width),
-                    static_cast<float>(description.Height),
-                    picture_->width != description.Width || picture_->height != description.Height);
+        render::ShowPicture(device, picture_->result.Get(), static_cast<float>(description.Width),
+                            static_cast<float>(description.Height),
+                            picture_->width != description.Width || picture_->height != description.Height);
         return true;
     }
 

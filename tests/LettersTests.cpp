@@ -61,4 +61,5 @@ TEST_CASE("capitals exist for every letter that the texts have")
     CHECK(Upper("абвгдежзийклмнопрстуфхцчшщъыьэюяё") == "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯЁ");
     CHECK(Upper("ґанок, їжак, єнот, і") == "ҐАНОК, ЇЖАК, ЄНОТ, І");
     CHECK(Upper("Ґ → й") == "Ґ → Й");
+    CHECK(Upper("não, ações, você, às") == "NÃO, AÇÕES, VOCÊ, ÀS");
 }

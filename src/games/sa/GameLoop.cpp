@@ -41,6 +41,34 @@ namespace parallax::sa::game_loop
             }
         }
 
+        std::vector<Handler>& HandlersBeforeExit()
+        {
+            static std::vector<Handler> handlers;
+            return handlers;
+        }
+
+        // The only call of CGame::Shutdown, right after the last frame. SA-MP puts its own code into that function, which
+        // leaves the server and ends the program. Then Windows only lets every library destroy what it still has, and
+        // freeing textures at that point can crash.
+        auto& ShutdownEvent()
+        {
+            static plugin::CdeclEvent<plugin::AddressList<0x748E6B, plugin::H_CALL>, plugin::PRIORITY_BEFORE,
+                                      plugin::ArgPickNone, void()>
+                event;
+            return event;
+        }
+
+        void Exit()
+        {
+            static bool done = false;
+            if (!done)
+            {
+                done = true;
+                RunAll(HandlersBeforeExit());
+                log::Info("The game closes, and the mod has freed its video memory");
+            }
+        }
+
         void __cdecl Process()
         {
             RunAll(HandlersBefore());
@@ -58,6 +86,8 @@ namespace parallax::sa::game_loop
             plugin::Events::gameProcessEvent.before += [] { RunAll(HandlersBefore()); };
             plugin::Events::gameProcessEvent += [] { RunAll(HandlersAfter()); };
         }
+        ShutdownEvent() += [] { Exit(); };
+        plugin::Events::shutdownRwEvent += [] { Exit(); }; // if another mod has changed that call
     }
 
     void BeforeFrame(Handler handler)
@@ -68,5 +98,10 @@ namespace parallax::sa::game_loop
     void AfterFrame(Handler handler)
     {
         HandlersAfter().push_back(handler);
+    }
+
+    void BeforeExit(Handler handler)
+    {
+        HandlersBeforeExit().push_back(handler);
     }
 }

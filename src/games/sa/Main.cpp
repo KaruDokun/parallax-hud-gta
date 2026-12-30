@@ -3,17 +3,21 @@
 #include <plugin.h>
 #include <GameVersion.h>
 
-#include "core/Input.h"
 #include "core/Log.h"
 #include "core/Version.h"
+#include "games/sa/Brief.h"
 #include "games/sa/Brightness.h"
 #include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/GameLoop.h"
+#include "games/sa/GamepadPicture.h"
 #include "games/sa/Icons.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
 #include "games/sa/LoadScreen.h"
+#include "games/sa/Loading.h"
+#include "games/sa/MenuKeys.h"
+#include "games/sa/PageFade.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseMenu.h"
 #include "games/sa/RadioPreview.h"
@@ -51,10 +55,10 @@ namespace
             }
 
             // Hooks and event handlers are installed from here on, only on a supported executable.
-            // The keyboard is read at the start of every frame, before the game reads its own, so the game's
-            // menus and all the mod's screens see the same key presses in the same frame.
+            // The keyboard and the gamepad are read at the start of every frame, before the game reads its own keys, so
+            // the game's menus and all the mod's screens see the same presses in the same frame.
             parallax::sa::game_loop::Install();
-            parallax::sa::game_loop::BeforeFrame(&parallax::input::Update);
+            parallax::sa::game_loop::BeforeFrame(&parallax::sa::menu_keys::Update);
             parallax::sa::brightness::Install();
             parallax::sa::effects_fix::Install();
             parallax::sa::fonts::Install();
@@ -64,14 +68,18 @@ namespace
             parallax::sa::startup::Install();
             parallax::sa::screen_background::Install();
             parallax::sa::load_screen::Install();
+            parallax::sa::loading::Install();
             parallax::sa::start_screen::Install();
             parallax::sa::radio_preview::Install();
             parallax::sa::key_bindings::Install();
             parallax::sa::keyboard_picture::Install();
+            parallax::sa::gamepad_picture::Install();
             parallax::sa::settings_screen::Install();
             parallax::sa::map_baking::Install();
             parallax::sa::map_screen::Install();
             parallax::sa::server_zones::Install();
+            parallax::sa::brief::Install();
+            parallax::sa::page_fade::Install();
             parallax::sa::pause_menu::Install();
 #if defined(DEBUG)
             parallax::sa::render_test::Install();

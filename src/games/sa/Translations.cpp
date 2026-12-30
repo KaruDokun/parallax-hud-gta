@@ -32,14 +32,17 @@ namespace parallax::sa::translations
             }
 
             Translation translation;
-            for (const auto& [key, name] : root.value("names", json::object()).items())
+            // Named, or they would be gone before the loops use them.
+            const json names = root.value("names", json::object());
+            const json missions = root.value("missions", json::object());
+            for (const auto& [key, name] : names.items())
             {
                 if (name.is_string())
                 {
                     translation.names[key] = name.get<std::string>();
                 }
             }
-            for (const auto& [key, mission] : root.value("missions", json::object()).items())
+            for (const auto& [key, mission] : missions.items())
             {
                 if (mission.is_object())
                 {
@@ -63,6 +66,11 @@ namespace parallax::sa::translations
         {
             static const std::optional<Translation> russian = Load("ru.json");
             return russian ? &*russian : nullptr;
+        }
+        if (language == localization::Language::Portuguese)
+        {
+            static const std::optional<Translation> portuguese = Load("pt.json");
+            return portuguese ? &*portuguese : nullptr;
         }
         return nullptr;
     }

@@ -94,6 +94,32 @@ namespace parallax::files
             sum.points += 16;
         }
 
+        // The colors of the 16 points of a block, 0xRRGGBB.
+        std::array<std::uint32_t, 16> ReadColorBlock(ByteReader& block, bool canHaveHoles)
+        {
+            const auto first = block.Read<std::uint16_t>();
+            const auto second = block.Read<std::uint16_t>();
+            const auto choices = block.Read<std::uint32_t>();
+            const Color a = Unpack565(first);
+            const Color b = Unpack565(second);
+            const bool holes = canHaveHoles && first <= second;
+            const auto pack = [](int red, int green, int blue) { return static_cast<std::uint32_t>(red << 16 | green << 8 | blue); };
+            const auto between = [&](int partOfA, int partOfB)
+            {
+                const int parts = partOfA + partOfB;
+                const auto channel = [&](int x, int y) { return (partOfA * x + partOfB * y) / parts; };
+                return pack(channel(a.red, b.red), channel(a.green, b.green), channel(a.blue, b.blue));
+            };
+            const std::array<std::uint32_t, 4> colors{pack(a.red, a.green, a.blue), pack(b.red, b.green, b.blue),
+                                                      holes ? between(1, 1) : between(2, 1), holes ? 0 : between(1, 2)};
+            std::array<std::uint32_t, 16> points{};
+            for (std::size_t i = 0; i < points.size(); ++i)
+            {
+                points[i] = colors[(choices >> (2 * i)) & 3];
+            }
+            return points;
+        }
+
         // The eight levels of opacity of a DXT5 block.
         std::array<int, 8> OpacityLevels(int first, int second)
         {
@@ -322,5 +348,51 @@ namespace parallax::files
             result.push_back(std::move(picture));
         });
         return result;
+    }
+
+    std::optional<ColorPicture> ReadColors(Bytes data)
+    {
+        std::optional<ColorPicture> result;
+        ForEachTexture(data, ~0u, [&](const Texture& texture)
+        {
+            if (result)
+            {
+                return;
+            }
+            ColorPicture& picture = result.emplace();
+            picture.width = texture.width;
+            picture.height = texture.height;
+            picture.pixels.resize(static_cast<std::size_t>(texture.width) * texture.height);
+            ByteReader reader(texture.level);
+            if (texture.format == 0)
+            {
+                for (std::uint32_t& pixel : picture.pixels)
+                {
+                    pixel = reader.Read<std::uint32_t>() & 0xFFFFFF;
+                }
+                return;
+            }
+            for (std::uint32_t top = 0; top < texture.height; top += 4)
+            {
+                for (std::uint32_t left = 0; left < texture.width; left += 4)
+                {
+                    if (texture.format != kDxt1)
+                    {
+                        reader.Skip(8); // the opacity
+                    }
+                    const std::array<std::uint32_t, 16> block = ReadColorBlock(reader, texture.format == kDxt1);
+                    for (std::uint32_t i = 0; i < 16; ++i)
+                    {
+                        const std::uint32_t x = left + i % 4;
+                        const std::uint32_t y = top + i / 4;
+                        if (x < texture.width && y < texture.height)
+                        {
+                            picture.pixels[static_cast<std::size_t>(y) * texture.width + x] = block[i];
+                        }
+                    }
+                }
+            }
+        });
+        return result && !result->pixels.empty() ? result : std::nullopt;
     }
 }

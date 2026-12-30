@@ -39,6 +39,8 @@ namespace parallax::sa::map_screen
     {
         std::optional<map::Scene> scene;
         bool failed = false; // the scene file is there but can't be used
+        // The player's own choice of the 2D or 3D view while the flat map, which has only one, is on the screen.
+        std::optional<bool> savedFlat;
         bool open = false;
         map::Renderer renderer;
         MapOverlay overlay;

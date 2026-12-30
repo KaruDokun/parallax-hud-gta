@@ -1,6 +1,7 @@
 #include "games/sa/GameStart.h"
 
 #include <plugin.h>
+#include <C_PcSave.h>
 #include <CGame.h>
 #include <CGenericGameStorage.h>
 #include <CMenuManager.h>
@@ -68,6 +69,27 @@ namespace parallax::sa::game_start
         }
         // CMenuManager::m_bLoadingData: the restart loads the save instead of starting a new game.
         FrontEndMenuManager.m_bWantToLoad = true;
+        return true;
+    }
+
+    bool SaveGame(int slot)
+    {
+        if (slot < 1 || slot > kSlotCount)
+        {
+            log::Warning("No save slot {}", slot);
+            return false;
+        }
+        const int index = slot - 1;
+        FrontEndMenuManager.m_nSelectedSaveGame = static_cast<char>(index);
+        // plugin-sdk names this well for the other calls, but here true means an error (0x619060).
+        const bool failed = PcSaveHelper.SaveSlot(index);
+        PcSaveHelper.PopulateSlotInfo(); // the game's own list of saves
+        if (failed)
+        {
+            log::Error("The game couldn't write save slot {}", slot);
+            return false;
+        }
+        log::Info("Saved into slot {}", slot);
         return true;
     }
 

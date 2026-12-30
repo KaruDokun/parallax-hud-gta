@@ -97,6 +97,7 @@
     <ClInclude Include="..\..\..\core\files\RenderWare.h" />
     <ClInclude Include="..\..\..\core\files\TextTable.h" />
     <ClInclude Include="..\..\..\core\files\Textures.h" />
+    <ClInclude Include="..\..\..\core\map\FlatPicture.h" />
     <ClInclude Include="..\..\..\core\map\SceneFormat.h" />
     <ClInclude Include="..\..\..\core\Vec3.h" />
     <ClInclude Include="Baker.h" />
@@ -104,6 +105,7 @@
     <ClInclude Include="Buildings.h" />
     <ClInclude Include="ExtraRoads.h" />
     <ClInclude Include="FaceIndex.h" />
+    <ClInclude Include="FlatMap.h" />
     <ClInclude Include="Ground.h" />
     <ClInclude Include="HeightGrids.h" />
     <ClInclude Include="Land.h" />
@@ -152,6 +154,7 @@
     <ClCompile Include="Bars.cpp" />
     <ClCompile Include="Buildings.cpp" />
     <ClCompile Include="ExtraRoads.cpp" />
+    <ClCompile Include="FlatMap.cpp" />
     <ClCompile Include="Ground.cpp" />
     <ClCompile Include="HeightGrids.cpp" />
     <ClCompile Include="Land.cpp" />

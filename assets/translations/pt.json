@@ -1,0 +1,739 @@
+{
+  "names": {
+    "LG_02": "Pátio aéreo",
+    "LG_03": "Ammu-Nation",
+    "LG_04": "Barbearia",
+    "LG_06": "Marina",
+    "LG_13": "C.R.A.S.H.",
+    "LG_16": "Ataque inimigo",
+    "LG_17": "Incêndio",
+    "LG_18": "Namorada",
+    "LG_19": "Hospital",
+    "LG_22": "Máfia",
+    "LG_24": "Oficina de tuning",
+    "LG_27": "Polícia",
+    "LG_28": "Imóvel à venda",
+    "LG_29": "Imóvel indisponível",
+    "LG_30": "Corrida",
+    "LG_32": "Casa segura",
+    "LG_33": "Escola",
+    "LG_36": "Tatuagem",
+    "LG_39": "Rancho do Toreno",
+    "LG_40": "Tríades",
+    "LG_41": "Cassino das Tríades",
+    "LG_42": "Loja de roupas",
+    "LG_45": "Encontro na boate",
+    "LG_46": "Encontro no bar",
+    "LG_47": "Restaurante",
+    "LG_48": "Transporte de carga",
+    "LG_49": "Destino",
+    "LG_50": "Objeto",
+    "LG_51": "Assalto",
+    "LG_52": "Torneio de corridas",
+    "LG_53": "Academia",
+    "LG_54": "Amigo",
+    "LG_55": "Ameaça",
+    "LG_56": "Ponto de interesse",
+    "LG_57": "Pátio de apreensão",
+    "LG_62": "Grove Street Families",
+    "LG_63": "Mistério",
+    "LG_65": "Aeródromo mais próximo",
+    "LG_66": "Pedreira",
+    "LG_67": "Lanchonete",
+    "SFAIR": "Aeroporto de Easter Bay",
+    "LAIR": "Aeroporto de Los Santos",
+    "VAIR": "Aeroporto de Las Venturas",
+    "REST": "Área restrita",
+    "STAT021": "Gordura",
+    "STAT022": "Vigor",
+    "STAT064": "Respeito total",
+    "STAT225": "Capacidade pulmonar",
+    "STAT025": "Atração",
+    "STAT023": "Músculos",
+    "STAT160": "Direção",
+    "STAT223": "Pilotagem",
+    "STAT229": "Habilidade com motos",
+    "STAT230": "Habilidade com bicicletas",
+    "STAT164": "Colete",
+    "STAT081": "Jogos de azar",
+    "STAT330": "Patente de piloto",
+    "STAT170": "Afogamentos",
+    "STAT135": "Idas ao hospital",
+    "STAT184": "Namoradas atuais",
+    "STAT186": "Garotas com quem saiu",
+    "STAT188": "Encontros de sucesso",
+    "STAT185": "Encontros fracassados",
+    "STAT187": "Noites com garotas",
+    "STAT189": "Garotas dispensadas",
+    "STAT190": "Prostitutas visitadas",
+    "STAT200": "Refeições",
+    "STAT233": "Sorte",
+    "STAT053": "Folha de pagamento",
+    "STAT013": "Gastos com armas",
+    "STAT014": "Gastos com roupas",
+    "STAT015": "Gastos com imóveis",
+    "STAT016": "Gastos com conserto e pintura",
+    "STAT030": "Gastos com tatuagens",
+    "STAT031": "Gastos com cabelo",
+    "STAT033": "Gastos com prostitutas",
+    "STAT054": "Gastos em strip clubs",
+    "STAT055": "Gastos com tuning",
+    "STAT020": "Gastos com comida",
+    "STAT062": "Total gasto em compras",
+    "STAT035": "Dinheiro apostado",
+    "STAT037": "Dinheiro ganho em apostas",
+    "STAT334": "Dinheiro perdido em apostas",
+    "STAT038": "Maior ganho em apostas",
+    "STAT039": "Maior perda em apostas",
+    "STAT041": "Dinheiro de roubos a casas",
+    "STAT040": "Maior roubo a uma casa",
+    "STAT328": "Habilidade com a arma atual",
+    "STAT329": "Níveis de habilidade com armas",
+    "STAT126": "Balas disparadas",
+    "STAT127": "Explosivos usados, kg",
+    "STAT128": "Balas que acertaram",
+    "STAT191": "Casas roubadas",
+    "STAT192": "Cofres arrombados",
+    "STAT182": "Subornos à polícia",
+    "STAT183": "Carros roubados",
+    "STAT194": "Itens roubados vendidos",
+    "STAT131": "Estrelas de procurado recebidas",
+    "STAT132": "Estrelas de procurado despistadas",
+    "STAT133": "Prisões",
+    "STAT155": "Assassinatos por encomenda",
+    "STAT217": "Drogas vendidas",
+    "STAT218": "Drogas compradas",
+    "STAT325": "Criminosos mortos",
+    "STAT324": "Membros de gangues mortos",
+    "STAT120": "Pessoas mortas por outros",
+    "STAT121": "Pessoas mortas por você",
+    "STAT122": "Veículos terrestres destruídos",
+    "STAT123": "Barcos destruídos",
+    "STAT124": "Aviões e helicópteros destruídos",
+    "STAT125": "Prejuízo causado",
+    "STAT129": "Pneus furados a tiros",
+    "STAT130": "Tiros na cabeça",
+    "STAT216": "Incêndios provocados",
+    "STAT176": "Mortes desde o último jogo salvo",
+    "STAT177": "Mortes legítimas",
+    "STAT323": "Gangue menos querida",
+    "STAT234": "Territórios tomados",
+    "STAT235": "Territórios perdidos",
+    "STAT337": "Território sob controle",
+    "STAT236": "Territórios atuais",
+    "STAT237": "Máximo de territórios",
+    "STAT238": "Membros recrutados",
+    "STAT163": "Recrutas mortos",
+    "STAT239": "Inimigos de gangues mortos",
+    "STAT240": "Aliados mortos",
+    "STAT331": "Gangue mais forte",
+    "STAT332": "2ª gangue mais forte",
+    "STAT333": "3ª gangue mais forte",
+    "STAT252": "Progresso com Denise",
+    "STAT253": "Progresso com Michelle",
+    "STAT254": "Progresso com Helena",
+    "STAT255": "Progresso com Barbara",
+    "STAT256": "Progresso com Katie",
+    "STAT257": "Progresso com Millie",
+    "STAT003": "Distância a pé",
+    "STAT026": "Distância a nado",
+    "STAT004": "Distância de carro",
+    "STAT027": "Distância de bicicleta",
+    "STAT005": "Distância de moto",
+    "STAT006": "Distância de barco",
+    "STAT007": "Distância de carrinho de golfe",
+    "STAT008": "Distância de helicóptero",
+    "STAT009": "Distância de avião",
+    "STAT028": "Distância na esteira",
+    "STAT169": "Tempo de voo",
+    "STAT173": "Tempo com a mochila a jato",
+    "STAT044": "Maior tempo na esteira",
+    "STAT029": "Distância na bicicleta ergométrica",
+    "STAT045": "Maior tempo na bicicleta ergométrica",
+    "STAT143": "Melhor manobra INSANA",
+    "STAT144": "Saltos únicos encontrados",
+    "STAT145": "Saltos únicos feitos",
+    "STAT010": "Maior distância empinando",
+    "STAT017": "Maior tempo empinando",
+    "STAT011": "Maior distância na roda da frente",
+    "STAT018": "Maior tempo na roda da frente",
+    "STAT012": "Maior distância em 2 rodas",
+    "STAT019": "Maior tempo em 2 rodas",
+    "STAT139": "Salto INSANO mais longo",
+    "STAT140": "Salto INSANO mais alto",
+    "STAT141": "Mais cambalhotas num salto INSANO",
+    "STAT142": "Maior rotação num salto INSANO",
+    "STAT052": "Última perseguição com 5 ou mais estrelas",
+    "STAT051": "Maior perseguição com 5 ou mais estrelas",
+    "STAT156": "Última pontuação na dança",
+    "STAT002": "Cesta mais distante",
+    "STAT046": "Maior peso no supino",
+    "STAT047": "Maior peso com halteres",
+    "STAT205": "Rampage: mais civis mortos",
+    "STAT206": "Rampage: mais policiais mortos",
+    "STAT207": "Rampage: mais veículos civis destruídos",
+    "STAT208": "Rampage: mais veículos policiais destruídos",
+    "STAT209": "Rampage: mais tanques destruídos",
+    "STAT322": "Pichações cobertas",
+    "STAT231": "Fotos tiradas",
+    "STAT243": "Ostras coletadas",
+    "STAT241": "Ferraduras coletadas",
+    "STAT146": "Tentativas de missão",
+    "STAT147": "Missões completas",
+    "STAT157": "Maior nível de vigilante",
+    "STAT152": "Criminosos mortos como vigilante",
+    "STAT159": "Maior nível de bombeiro",
+    "STAT153": "Incêndios apagados",
+    "STAT158": "Maior nível de paramédico",
+    "STAT151": "Pessoas salvas de ambulância",
+    "STAT149": "Dinheiro ganho no táxi",
+    "STAT150": "Passageiros levados",
+    "STAT161": "Missões de caminhão completas",
+    "STAT162": "Dinheiro ganho com o caminhão",
+    "STAT210": "Nível de cafetão",
+    "STAT171": "Garotas agenciadas",
+    "STAT036": "Dinheiro ganho como cafetão",
+    "STAT213": "Veículos exportados",
+    "STAT214": "Veículos importados",
+    "STAT201": "Dinheiro ganho na pedreira",
+    "STAT202": "Tempo para completar a pedreira",
+    "STAT154": "Pacotes entregues",
+    "STAT166": "Fotografias tiradas",
+    "STAT167": "Rampages tentados",
+    "STAT168": "Rampages completos",
+    "STAT246": "Rampage a dois: melhor tempo",
+    "STAT247": "Rampage a dois de carro: melhor tempo",
+    "STAT248": "Rampage a dois a pé: melhor tempo",
+    "STAT249": "Rampage a dois de helicóptero: melhor tempo",
+    "STAT250": "Rampage a dois de moto: melhor tempo",
+    "STAT172": "8-Track: melhor posição",
+    "STAT048": "8-Track: melhor tempo",
+    "STAT212": "8-Track: melhor volta",
+    "STAT221": "Pista de terra: melhor posição",
+    "STAT220": "Pista de terra: melhor tempo",
+    "STAT219": "Pista de terra: melhor volta",
+    "STAT049": "BMX: melhor tempo",
+    "STAT222": "NRG-500: melhor tempo",
+    "STAT174": "Níveis completos no estande de tiro",
+    "STAT175": "Mais carros estacionados como manobrista",
+    "STAT179": "Tempo no Bloodring",
+    "STAT178": "Mortes no Bloodring",
+    "STAT211": "Kickstart: melhor pontuação",
+    "STAT215": "Melhor pontuação no basquete",
+    "STAT000": "Progresso",
+    "STAT320": "Tempo de jogo",
+    "STAT134": "Dias passados no jogo",
+    "STAT136": "Vezes que salvou em casa",
+    "STAT137": "Trapaças usadas",
+    "STAT138": "Veículos repintados",
+    "STAT326": "Estação de rádio favorita",
+    "STAT327": "Estação de rádio menos ouvida",
+    "STAT195": "Bolas encaçapadas na sinuca",
+    "STAT196": "Vitórias na sinuca",
+    "STAT197": "Derrotas na sinuca",
+    "STAT198": "Idas à academia",
+    "STAT258": "Lowrider Race: melhor posição",
+    "STAT259": "Lowrider Race: melhor tempo",
+    "STAT260": "Little Loop: melhor posição",
+    "STAT261": "Little Loop: melhor tempo",
+    "STAT262": "Backroad Wanderer: melhor posição",
+    "STAT263": "Backroad Wanderer: melhor tempo",
+    "STAT264": "City Circuit: melhor posição",
+    "STAT265": "City Circuit: melhor tempo",
+    "STAT266": "Vinewood: melhor posição",
+    "STAT267": "Vinewood: melhor tempo",
+    "STAT268": "Freeway: melhor posição",
+    "STAT269": "Freeway: melhor tempo",
+    "STAT270": "Into the Country: melhor posição",
+    "STAT271": "Into the Country: melhor tempo",
+    "STAT272": "Badlands A: melhor posição",
+    "STAT273": "Badlands A: melhor tempo",
+    "STAT274": "Badlands B: melhor posição",
+    "STAT275": "Badlands B: melhor tempo",
+    "STAT276": "Dirtbike Danger: melhor posição",
+    "STAT277": "Dirtbike Danger: melhor tempo",
+    "STAT278": "Bandito County: melhor posição",
+    "STAT279": "Bandito County: melhor tempo",
+    "STAT280": "Go-Go-Kart: melhor posição",
+    "STAT281": "Go-Go-Kart: melhor tempo",
+    "STAT282": "San Fierro Fastlane: melhor posição",
+    "STAT283": "San Fierro Fastlane: melhor tempo",
+    "STAT284": "San Fierro Hills: melhor posição",
+    "STAT285": "San Fierro Hills: melhor tempo",
+    "STAT286": "Country Endurance: melhor posição",
+    "STAT287": "Country Endurance: melhor tempo",
+    "STAT288": "SF to LV: melhor posição",
+    "STAT289": "SF to LV: melhor tempo",
+    "STAT290": "Dam Rider: melhor posição",
+    "STAT291": "Dam Rider: melhor tempo",
+    "STAT292": "Desert Tricks: melhor posição",
+    "STAT293": "Desert Tricks: melhor tempo",
+    "STAT294": "LV Ringroad: melhor posição",
+    "STAT295": "LV Ringroad: melhor tempo",
+    "STAT296": "World War Aces: melhor tempo",
+    "STAT297": "Barnstorming: melhor tempo",
+    "STAT298": "Military Service: melhor tempo",
+    "STAT299": "Chopper Checkpoint: melhor tempo",
+    "STAT300": "Whirly Bird Waypoint: melhor tempo",
+    "STAT301": "Heli Hell: melhor tempo",
+    "STWE001": "Pistola",
+    "STWE002": "Pistola com silenciador",
+    "STWE003": "Desert Eagle",
+    "STWE004": "Escopeta",
+    "STWE005": "Escopeta de cano serrado",
+    "STWE006": "Escopeta de combate",
+    "STWE007": "Micro SMG",
+    "STWE008": "SMG",
+    "STWE009": "AK-47",
+    "STWE010": "M4",
+    "STWE011": "Tec-9",
+    "WS_POOR": "Iniciante",
+    "WS_STD": "Gângster",
+    "WS_PRO": "Assassino",
+    "ST_LAB0": "Maior gangue",
+    "ST_LAB1": "2ª maior gangue",
+    "ST_LAB2": "3ª maior gangue",
+    "ST_GNG5": "Máfia",
+    "ST_GNG6": "Tríade Mountain Cloud",
+    "ST_PR02": "Soldado da aeronáutica",
+    "ST_PR03": "Aspirante",
+    "ST_PR04": "Cabo",
+    "ST_PR05": "Tenente",
+    "ST_PR06": "Sargento",
+    "ST_PR07": "Capitão",
+    "ST_PR10": "Barão Vermelho",
+    "ST_PR18": "Marechal do ar",
+    "ST_PR19": "Ás",
+    "INSTUN": "Manobra insana",
+    "PRINST": "Manobra insana perfeita",
+    "DBINST": "Manobra insana dupla",
+    "DBPINS": "Manobra insana dupla perfeita",
+    "TRINST": "Manobra insana tripla",
+    "PRTRST": "Manobra insana tripla perfeita",
+    "QUINST": "Manobra insana quádrupla",
+    "PQUINS": "Manobra insana quádrupla perfeita",
+    "NOSTUC": "Nenhuma ainda"
+  },
+  "missions": {
+    "ITBEG": {
+      "name": "In the Beginning",
+      "summary": "Cinco anos depois de ir embora, CJ volta para o enterro da mãe. O policial Tenpenny já o espera: põe nele a culpa pela morte de um policial e o larga no território dos Ballas."
+    },
+    "INTRO_1": {
+      "name": "Big Smoke",
+      "summary": "CJ encontra a casa da mãe vazia e é bem recebido por Big Smoke. Juntos eles vão ao cemitério, onde a família espera."
+    },
+    "FUNERAL": {
+      "name": "Sweet & Kendl",
+      "summary": "Diante do túmulo, voltam as velhas brigas com Sweet. Então os Ballas atacam, e os quatro amigos correm de bicicleta para a Grove Street."
+    },
+    "INTRO_2": {
+      "name": "Ryder",
+      "summary": "Um corte de cabelo novo e uma pizza com Ryder. Ryder tenta assaltar a pizzaria, o dono tem uma escopeta, e os dois saem às pressas."
+    },
+    "SWEET_1": {
+      "name": "Tagging Up Turf",
+      "summary": "Sweet quer ver se CJ ainda se importa com o bairro. CJ cobre as pichações dos Ballas com o verde da Grove Street, bem nas ruas deles."
+    },
+    "SWEET1B": {
+      "name": "Cleaning the Hood",
+      "summary": "O crack está destruindo as Grove Street Families. CJ e Ryder cuidam de um traficante e limpam uma boca dos Ballas."
+    },
+    "SWEET_3": {
+      "name": "Drive-Thru",
+      "summary": "O almoço com a turma acaba quando um carro cheio de Ballas segue para a Grove Street. CJ dirige, Sweet e Ryder atiram, e Big Smoke termina a comida."
+    },
+    "SWEET_2": {
+      "name": "Nines and AK's",
+      "summary": "Big Smoke ensina CJ a atirar na casa de Emmet, numa fileira de garrafas. Depois é hora de se vestir de verde."
+    },
+    "SWEET_4": {
+      "name": "Drive-By",
+      "summary": "As Families revidam. CJ leva Sweet, Ryder e Big Smoke pelas ruas dos Ballas, com armas em todas as janelas."
+    },
+    "SWEET_5": {
+      "name": "Sweet's Girl",
+      "summary": "Sweet foi ver a namorada do lado errado de uma briga entre as Families. CJ abre caminho pelas Seville Boulevard Families para tirar os dois de lá."
+    },
+    "SWEET_6": {
+      "name": "Cesar Vialpando",
+      "summary": "Kendl está saindo com um homem de uma gangue rival. CJ monta um lowrider e vai a uma competição para descobrir quem ele é, e Cesar se mostra gente boa."
+    },
+    "SMOKE_1": {
+      "name": "OG Loc",
+      "summary": "Loc saiu da cadeia e quer acertar contas. CJ o leva atrás do homem que ele culpa e depois ao novo emprego, limpando o chão de uma lanchonete."
+    },
+    "SMOKE_2": {
+      "name": "Running Dog",
+      "summary": "A conversa de Big Smoke com dois Vagos dá errado. Um deles foge, e CJ corre atrás dele a pé."
+    },
+    "SMOKE_3": {
+      "name": "Wrong Side of the Tracks",
+      "summary": "Os Vagos fogem em cima de um trem. CJ segue ao lado dos trilhos para que Big Smoke possa derrubá-los a tiros."
+    },
+    "SMOKE_4": {
+      "name": "Just Business",
+      "summary": "A reunião de negócios de Big Smoke no centro é uma emboscada da máfia russa. Ele e CJ saem atirando e fogem de moto pelos canais de esgoto."
+    },
+    "RYDER_1": {
+      "name": "Home Invasion",
+      "summary": "Ryder conhece um velho coronel com a casa cheia de armas. CJ entra de noite e leva as caixas sem acordá-lo."
+    },
+    "RYDER_3": {
+      "name": "Catalyst",
+      "summary": "Um trem cheio de armas parou do lado errado da cidade. CJ segura as outras gangues e joga as caixas para Ryder."
+    },
+    "RYDER_2": {
+      "name": "Robbing Uncle Sam",
+      "summary": "A próxima ideia de Ryder é o depósito da Guarda Nacional. CJ carrega caixas de armas com uma empilhadeira enquanto os soldados atiram."
+    },
+    "CESAR_1": {
+      "name": "High Stakes, Low-Rider",
+      "summary": "Cesar coloca CJ numa corrida de lowriders por Los Santos, com muito dinheiro em jogo."
+    },
+    "STRAP_1": {
+      "name": "Life's a Beach",
+      "summary": "OG Loc precisa de um sistema de som para a festa. CJ entra dançando numa festa na praia e vai embora com a van que tem um."
+    },
+    "STRAP_2": {
+      "name": "Madd Dogg's Rhymes",
+      "summary": "OG Loc não sabe escrever. CJ entra de noite na mansão de Madd Dogg e rouba o caderno de rimas do famoso rapper."
+    },
+    "STRAP_3": {
+      "name": "Management Issues",
+      "summary": "O empresário de Madd Dogg está no caminho de OG Loc. CJ toma o lugar do motorista e joga o carro no mar, com o empresário dentro."
+    },
+    "STRAP_4": {
+      "name": "House Party",
+      "summary": "OG Loc finalmente faz a sua festa no bairro. Os Ballas também vêm, sem convite, e a Grove Street precisa se defender."
+    },
+    "CRASH_1": {
+      "name": "Burning Desire",
+      "summary": "Tenpenny quer uma casa de gangue queimada. CJ faz o serviço, ouve uma garota presa lá dentro e entra no fogo para tirar Denise."
+    },
+    "CRASH_3": {
+      "name": "Gray Imports",
+      "summary": "Os Ballas estão comprando armas dos russos no porto. Tenpenny manda CJ acabar com o negócio."
+    },
+    "CRASH_2": {
+      "name": "Doberman",
+      "summary": "CJ vai a Glen Park atrás de um homem que traiu a Grove Street, e começa a luta pelos bairros."
+    },
+    "SWEET_7": {
+      "name": "Los Sepulcros",
+      "summary": "Os Ballas enterram um dos seus. Sweet, CJ e a turma pulam o muro do cemitério para pegar Kane, um dos chefes deles."
+    },
+    "LA1FIN1": {
+      "name": "Reuniting the Families",
+      "summary": "Sweet reúne as Families num motel para fazer as pazes. A polícia invade o prédio, e CJ volta para buscar o irmão."
+    },
+    "LA1FIN2": {
+      "name": "The Green Sabre",
+      "summary": "Cesar mostra a CJ quem armou a morte da mãe dele: Big Smoke e Ryder estão com o inimigo. Sweet é baleado e preso, e CJ é levado para fora da cidade."
+    },
+    "BCRASH1": {
+      "name": "Badlands",
+      "summary": "Tenpenny larga CJ na mata com uma tarefa: achar uma testemunha escondida no Mount Chiliad, silenciá-la e trazer uma foto."
+    },
+    "CATCUT1": {
+      "name": "First Date",
+      "summary": "A prima de Cesar precisa de um parceiro. CJ conhece Catalina, que tem pavio curto e uma lista de lugares para assaltar."
+    },
+    "CAT_3": {
+      "name": "Tanker Commander",
+      "summary": "Catalina assalta um posto de gasolina. Ela e CJ saem com um caminhão-tanque, perseguidos pelos donos furiosos."
+    },
+    "TRUTH_1": {
+      "name": "Body Harvest",
+      "summary": "The Truth quer uma colheitadeira que pertence a uma fazenda de gente muito bem armada. CJ vai buscá-la."
+    },
+    "TRAILER": {
+      "name": "King in Exile",
+      "summary": "Los Santos já não é segura para Cesar e Kendl. Eles se juntam a CJ no trailer em Angel Pine para planejar o próximo passo."
+    },
+    "CATCUT2": {
+      "name": "First Base",
+      "summary": "CJ volta à cabana de Catalina. Ela fica feliz em vê-lo, do jeito dela, e já escolheu o próximo alvo."
+    },
+    "CAT_1": {
+      "name": "Local Liquor Store",
+      "summary": "Alguém assaltou a loja de bebidas minutos antes de CJ e Catalina. Eles perseguem os ladrões de quadriciclo e ficam com o dinheiro."
+    },
+    "CATCUT3": {
+      "name": "Gone Courting",
+      "summary": "Mais uma visita à cabana de Catalina, mais uma briga e mais um assalto na lista dela."
+    },
+    "CAT_4": {
+      "name": "Against All Odds",
+      "summary": "Catalina e CJ explodem o cofre de uma casa de apostas e despistam a polícia no caminho de volta ao esconderijo."
+    },
+    "CATCUT4": {
+      "name": "Made in Heaven",
+      "summary": "Catalina chama de amor, CJ chama de trabalho. Ainda falta um lugar na lista dela."
+    },
+    "CAT_2": {
+      "name": "Small Town Bank",
+      "summary": "CJ e Catalina assaltam o banco de Palomino Creek. A polícia aparece, e tudo termina numa perseguição pelo interior."
+    },
+    "BCESAR4": {
+      "name": "Wu Zi Mu",
+      "summary": "Cesar achou um racha no interior. CJ vence e faz um amigo útil: Woozie, um chefe das Tríades de San Fierro."
+    },
+    "BCES4_2": {
+      "name": "Farewell, My Love...",
+      "summary": "Catalina tem um namorado novo, e ele corre. CJ vence os dois e ganha a escritura de uma garagem em San Fierro."
+    },
+    "TRUTH_2": {
+      "name": "Are You Going to San Fierro?",
+      "summary": "A polícia está a caminho da fazenda de The Truth. CJ queima toda a plantação, derruba um helicóptero e dirige uma van velha até San Fierro."
+    },
+    "GAR_1": {
+      "name": "Wear Flowers in Your Hair",
+      "summary": "A garagem ganha na corrida é uma ruína. The Truth conhece as pessoas certas para consertá-la, e CJ roda a cidade para buscá-las."
+    },
+    "SCRA_1": {
+      "name": "555 We Tip",
+      "summary": "Tenpenny quer um promotor fora do caminho. CJ se passa por manobrista, enche o carro do homem de drogas e chama a polícia."
+    },
+    "GAR_2": {
+      "name": "Deconstruction",
+      "summary": "Os operários da obra ao lado gritaram com Kendl. CJ responde com um trator, uma betoneira e um mestre de obras muito azarado."
+    },
+    "ZERO_1": {
+      "name": "Air Raid",
+      "summary": "Berkley, velho rival de Zero, ataca com aviões de brinquedo. CJ sobe no telhado e os derruba antes que destruam os transmissores."
+    },
+    "ZERO_2": {
+      "name": "Supply Lines...",
+      "summary": "Hora de revidar. CJ pilota um aviãozinho armado por San Fierro atrás dos mensageiros de Berkley, com pouquíssimo combustível."
+    },
+    "ZERO_4": {
+      "name": "New Model Army",
+      "summary": "Zero e Berkley resolvem tudo com tanques de brinquedo. CJ pilota o helicóptero de controle remoto e abre caminho até a base inimiga."
+    },
+    "SYND_1": {
+      "name": "Photo Opportunity",
+      "summary": "Cesar descobriu de onde vêm as drogas de Los Santos. Ele e CJ fotografam todos na reunião secreta, inclusive Ryder."
+    },
+    "SYND_2": {
+      "name": "Jizzy",
+      "summary": "Para se aproximar do sindicato, CJ vai trabalhar para Jizzy, o espalhafatoso dono do Pleasure Domes Club, e faz seus serviços pela cidade."
+    },
+    "FAR_2": {
+      "name": "T-Bone Mendez",
+      "summary": "Motoqueiros roubaram as drogas do sindicato. CJ os persegue, recupera os pacotes e ganha um pouco da confiança de T-Bone."
+    },
+    "FAR_3": {
+      "name": "Mike Toreno",
+      "summary": "Toreno foi sequestrado. CJ e T-Bone seguem o sinal do celular dele pela cidade e o tiram de lá antes que a van parta."
+    },
+    "SYND_3": {
+      "name": "Outrider",
+      "summary": "Uma van cheia de drogas está saindo da cidade. CJ vai na frente com um lança-foguetes e limpa os bloqueios."
+    },
+    "SCRA_2": {
+      "name": "Snail Trail",
+      "summary": "Um repórter vai encontrar alguém que sabe demais sobre Tenpenny. CJ o segue até Los Santos para silenciar os dois."
+    },
+    "SYND_4": {
+      "name": "Ice Cold Killa",
+      "summary": "CJ não precisa mais de Jizzy. Ele invade o Pleasure Domes de surpresa e sai com o telefone que sabe quando o sindicato se reúne."
+    },
+    "SYND_5": {
+      "name": "Pier 69",
+      "summary": "O sindicato e os Ballas se encontram no píer. Com Cesar e as Tríades nos telhados, CJ vai atrás de T-Bone e depois de Ryder."
+    },
+    "SYND_6": {
+      "name": "Toreno's Last Flight",
+      "summary": "Só falta um do sindicato. CJ abre caminho até um heliporto e persegue o helicóptero de Toreno com um lança-foguetes."
+    },
+    "SYND_7": {
+      "name": "Yay Ka-Boom-Boom",
+      "summary": "Agora é a vez da fábrica de drogas. CJ entra com um carro cheio de explosivos, sai atirando e deixa tudo explodir."
+    },
+    "WUZI_1": {
+      "name": "Mountain Cloud Boys",
+      "summary": "Woozie vai encontrar uma gangue amiga e só acha corpos. CJ o tira vivo dos becos de Chinatown."
+    },
+    "FAR_4": {
+      "name": "Ran Fa Li",
+      "summary": "O chefe calado de Woozie precisa de um carro que está no aeroporto. É uma armadilha, e CJ o leva para casa com os Da Nang Boys na cola."
+    },
+    "FAR_5": {
+      "name": "Lure",
+      "summary": "Ran Fa Li precisa sair da cidade sem ser visto. CJ leva um carro isca para as colinas e atrai os inimigos."
+    },
+    "WUZI_2": {
+      "name": "Amphibious Assault",
+      "summary": "CJ nada até um cargueiro na baía, passa pelos guardas e instala uma escuta."
+    },
+    "WUZI_4": {
+      "name": "The Da Nang Thang",
+      "summary": "Derrubado a caminho do navio dos Da Nang Boys, CJ sobe a bordo com uma faca, liberta as pessoas presas no porão e enfrenta o Snakehead."
+    },
+    "FAR_1": {
+      "name": "Back to School",
+      "summary": "Antes de viver de roubar carros, CJ aprende a dominá-los. A autoescola o faz passar por todas as manobras que existem."
+    },
+    "STEAL_1": {
+      "name": "Zeroing In",
+      "summary": "O primeiro carro da lista da garagem está na rua. CJ o encontra pelas ligações da dona, tira-o da pista e o leva."
+    },
+    "STEAL_2": {
+      "name": "Test Drive",
+      "summary": "CJ e Cesar entram numa concessionária, escolhem dois dos melhores carros e saem pela vitrine com a polícia atrás."
+    },
+    "STEAL_4": {
+      "name": "Customs Fast Track",
+      "summary": "O próximo carro está trancado num contêiner de um navio. CJ desce um por um com o guindaste até abrir o certo."
+    },
+    "STEAL_5": {
+      "name": "Puncture Wounds",
+      "summary": "A motorista do próximo carro não para por ninguém. CJ joga pregos na pista, troca os pneus e o leva para casa."
+    },
+    "DESERT1": {
+      "name": "Monster",
+      "summary": "Uma voz distorcida no telefone sabe demais sobre CJ. Ela o chama para um rancho no deserto e uma corrida contra o tempo num monster truck."
+    },
+    "DESERT2": {
+      "name": "Highjack",
+      "summary": "A voz quer um caminhão-tanque, e ele não vai parar. Cesar pilota a moto, e CJ pula para o caminhão."
+    },
+    "DESERT3": {
+      "name": "Interdiction",
+      "summary": "Um helicóptero com uma carga secreta precisa de cobertura. CJ afasta os atacantes com um lança-foguetes e leva a carga a uma cidade fantasma."
+    },
+    "DESERT4": {
+      "name": "Verdant Meadows",
+      "summary": "Um aeródromo abandonado está à venda no deserto. Mandam CJ comprá-lo, queira ele um aeródromo ou não."
+    },
+    "DESERT5": {
+      "name": "Learning to Fly",
+      "summary": "Um aeródromo precisa de um piloto. Com uma televisão velha como professora, CJ aprende a pilotar aviões e helicópteros."
+    },
+    "DESERT6": {
+      "name": "N.O.E.",
+      "summary": "CJ leva um pacote a Angel Pine de avião, voando abaixo do radar o caminho todo. Se subir demais, os caças aparecem."
+    },
+    "DESERT9": {
+      "name": "Stowaway",
+      "summary": "Um avião do governo está prestes a decolar. CJ entra no porão a toda velocidade, planta uma bomba e sai de paraquedas."
+    },
+    "DESERT8": {
+      "name": "Black Project",
+      "summary": "The Truth ouviu falar de um segredo na Area 69. CJ invade a base, desce até o fundo e sai voando com uma mochila a jato."
+    },
+    "DESER10": {
+      "name": "Green Goo",
+      "summary": "Agora The Truth quer o que está num trem do exército. CJ pousa nele com a mochila a jato e pega um pote de gosma verde."
+    },
+    "CASINO1": {
+      "name": "Fender Ketchup",
+      "summary": "Um homem dos Sindacco não diz quem anda quebrando o cassino das Tríades. CJ o amarra na frente de um carro e dirige muito rápido."
+    },
+    "CASEEN2": {
+      "name": "Explosive Situation",
+      "summary": "Assaltar um cassino exige explosivos. CJ rouba dinamite de uma pedreira e sai do buraco saltando com uma moto de trilha."
+    },
+    "CASINO3": {
+      "name": "You've Had Your Chips",
+      "summary": "Alguém está enchendo o Four Dragons de fichas falsas. CJ encontra a fábrica e destrói as máquinas."
+    },
+    "CASINO4": {
+      "name": "Don Peyote",
+      "summary": "The Truth perdeu dois visitantes ingleses no deserto. CJ encontra Paul e Maccer, e uma fazenda cheia de criadores de cobras furiosos."
+    },
+    "CASINO5": {
+      "name": "Intensive Care",
+      "summary": "Os Forelli levaram Johnny Sindacco do hospital numa ambulância. CJ encontra a certa e ganha a confiança dos Sindacco."
+    },
+    "CASINO6": {
+      "name": "The Meat Business",
+      "summary": "Ken Rosenberg está preso entre três famílias da máfia. CJ vai com ele ao matadouro dos Sindacco e o tira de lá."
+    },
+    "CASINO7": {
+      "name": "Fish in a Barrel",
+      "summary": "Woozie assina os papéis com os sócios, e CJ ganha a sua parte no cassino Four Dragons."
+    },
+    "DOC_2": {
+      "name": "Madd Dogg",
+      "summary": "Madd Dogg perdeu tudo e está no telhado de um cassino. CJ chega bem a tempo de salvá-lo e o leva a um lugar para se recuperar."
+    },
+    "VCRASH1": {
+      "name": "Misappropriation",
+      "summary": "O FBI tem um dossiê sobre Tenpenny. CJ caça o agente que o carrega e traz o dossiê."
+    },
+    "CASINO9": {
+      "name": "Freefall",
+      "summary": "Assassinos dos Forelli chegam de avião de Liberty City. CJ pula do próprio avião para o deles e não os deixa pousar."
+    },
+    "VCRASH2": {
+      "name": "High Noon",
+      "summary": "Tenpenny não precisa mais de CJ e deixa Pulaski para acabar com ele no deserto. CJ escapa e vira a caçada."
+    },
+    "CASIN10": {
+      "name": "Saint Mark's Bistro",
+      "summary": "Para ganhar a confiança de Salvatore Leone, CJ voa até Liberty City, visita um restaurante dos Forelli e não deixa ninguém de pé."
+    },
+    "HEIST_1": {
+      "name": "Architectural Espionage",
+      "summary": "O assalto precisa de um plano. CJ entra no departamento de obras da cidade para fotografar as plantas do Caligula's Palace."
+    },
+    "HEIST_3": {
+      "name": "Key to Her Heart",
+      "summary": "Uma crupiê do Caligula's tem um cartão de acesso. CJ a segue do trabalho até em casa e começa a conhecê-la."
+    },
+    "HEIST_2": {
+      "name": "Dam and Blast",
+      "summary": "Para apagar a Strip, CJ salta de paraquedas na represa Sherman à noite e coloca explosivos nos geradores."
+    },
+    "HEIST_4": {
+      "name": "Cop Wheels",
+      "summary": "A turma precisa de motos da polícia. CJ rouba quatro pela cidade e sobe com cada uma num caminhão em movimento."
+    },
+    "HEIST_5": {
+      "name": "Up, Up and Away!",
+      "summary": "A fuga precisa de um carro-forte. CJ pega um helicóptero do exército com um ímã e levanta um da rua."
+    },
+    "HEIST_9": {
+      "name": "Breaking the Bank at Caligula's",
+      "summary": "Tudo se junta: vestido de crupiê, CJ deixa a turma entrar no Caligula's, as luzes se apagam, e o cofre da máfia é esvaziado."
+    },
+    "MAN_1": {
+      "name": "A Home in the Hills",
+      "summary": "Madd Dogg quer de volta a mansão que está com um traficante. CJ salta de paraquedas com as Tríades e a toma, sala por sala."
+    },
+    "MAN_2": {
+      "name": "Vertical Bird",
+      "summary": "Toreno tem um último trabalho. CJ sobe num navio de guerra na baía, rouba um caça e afunda uma frota de barcos espiões."
+    },
+    "MAN_3": {
+      "name": "Home Coming",
+      "summary": "Sweet está livre, enfim. Ele não quer mansão, só a Grove Street, então os irmãos voltam para casa e expulsam os traficantes."
+    },
+    "MAN_5": {
+      "name": "Cut Throat Business",
+      "summary": "OG Loc virou estrela com rimas roubadas. CJ e Madd Dogg o perseguem de um set de filmagem até a gravadora para acertar as contas."
+    },
+    "GROVE_1": {
+      "name": "Beat Down on B Dup",
+      "summary": "Sweet e CJ tomam Glen Park e encontram B Dup, que abandonou os velhos amigos, e Big Bear, que enfim está pronto para voltar."
+    },
+    "GROVE_2": {
+      "name": "Grove 4 Life",
+      "summary": "CJ tem o dinheiro e os amigos, mas Sweet ainda quer as ruas. Juntos eles reconquistam Idlewood."
+    },
+    "RIOT_1": {
+      "name": "Riot",
+      "summary": "Tenpenny é absolvido, e Los Santos pega fogo. CJ leva Sweet para casa por uma cidade fora de controle."
+    },
+    "RIOT_2": {
+      "name": "Los Desperados",
+      "summary": "Cesar quer o bairro dele de volta. CJ leva a Grove Street a El Corona para ajudar os Aztecas a expulsar os Vagos."
+    },
+    "RIOT_4": {
+      "name": "End of the Line",
+      "summary": "Uma fortaleza, dois traidores. CJ abre caminho até Big Smoke e depois persegue Tenpenny pelas ruas em chamas, de volta à Grove Street."
+    }
+  }
+}

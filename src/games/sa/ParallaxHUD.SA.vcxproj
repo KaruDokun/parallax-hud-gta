@@ -122,6 +122,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\core\Gamepad.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="..\..\core\Input.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
@@ -162,6 +166,10 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
+    <ClCompile Include="..\..\core\render\CrossFade.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="..\..\core\render\Font.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
@@ -174,36 +182,60 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
+    <!-- The work on whole pictures and on letters is optimized in Debug builds too: without it the pause menu takes more
+         than a second to open. -->
     <ClCompile Include="..\..\core\render\Pixels.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
+      <Optimization Condition="'$(Configuration)'=='Debug'">MaxSpeed</Optimization>
+      <BasicRuntimeChecks Condition="'$(Configuration)'=='Debug'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)'=='Debug'">OldStyle</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
     </ClCompile>
     <ClCompile Include="..\..\core\render\PngFile.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\ScreenPicture.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
     <ClCompile Include="..\..\core\render\StbImplementation.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
+      <Optimization Condition="'$(Configuration)'=='Debug'">MaxSpeed</Optimization>
+      <BasicRuntimeChecks Condition="'$(Configuration)'=='Debug'">Default</BasicRuntimeChecks>
+      <DebugInformationFormat Condition="'$(Configuration)'=='Debug'">OldStyle</DebugInformationFormat>
+      <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
     </ClCompile>
+    <ClCompile Include="Brief.cpp" />
+    <ClCompile Include="BriefPage.cpp" />
     <ClCompile Include="Brightness.cpp" />
+    <ClCompile Include="ButtonPicture.cpp" />
+    <ClCompile Include="CjPage.cpp" />
     <ClCompile Include="ControlsTab.cpp" />
     <ClCompile Include="EffectsFix.cpp" />
     <ClCompile Include="Fonts.cpp" />
     <ClCompile Include="FrameCapture.cpp" />
     <ClCompile Include="GameLoop.cpp" />
+    <ClCompile Include="GamepadActions.cpp" />
+    <ClCompile Include="GamepadPicture.cpp" />
     <ClCompile Include="GameStart.cpp" />
+    <ClCompile Include="GameText.cpp" />
     <ClCompile Include="InstalledMods.cpp" />
     <ClCompile Include="Letters.cpp" />
     <ClCompile Include="Localization.cpp" />
     <ClCompile Include="KeyBindings.cpp" />
     <ClCompile Include="KeyboardPicture.cpp" />
+    <ClCompile Include="MenuKeys.cpp" />
     <ClCompile Include="Missions.cpp" />
     <ClCompile Include="ModSettings.cpp" />
     <ClCompile Include="ModsTab.cpp" />
     <ClCompile Include="Multiplayer.cpp" />
     <ClCompile Include="GameSettings.cpp" />
     <ClCompile Include="Icons.cpp" />
+    <ClCompile Include="Loading.cpp" />
+    <ClCompile Include="LoadingView.cpp" />
     <ClCompile Include="LoadScreen.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="map\Blips.cpp" />
@@ -224,10 +256,12 @@
     <ClCompile Include="map\MapView.cpp" />
     <ClCompile Include="map\ServerZones.cpp" />
     <ClCompile Include="map\Territories.cpp" />
+    <ClCompile Include="PageFade.cpp" />
     <ClCompile Include="Panorama.cpp" />
     <ClCompile Include="PauseBackdrop.cpp" />
     <ClCompile Include="PauseMenu.cpp" />
     <ClCompile Include="PauseMenuView.cpp" />
+    <ClCompile Include="PlayerModel.cpp" />
     <ClCompile Include="Precompiled.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -241,14 +275,21 @@
     <ClCompile Include="SettingsScreen.cpp" />
     <ClCompile Include="StartScreen.cpp" />
     <ClCompile Include="StartupLoad.cpp" />
+    <ClCompile Include="Stats.cpp" />
+    <ClCompile Include="StatsPage.cpp" />
+    <ClCompile Include="Tabs.cpp" />
+    <ClCompile Include="TestGamepad.cpp" />
     <ClCompile Include="Translations.cpp" />
     <ClCompile Include="VideoSettings.cpp" />
+    <ClCompile Include="WeaponNames.cpp" />
     <ClCompile Include="Widgets.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\core\Gamepad.h" />
     <ClInclude Include="..\..\core\Input.h" />
     <ClInclude Include="..\..\core\Log.h" />
     <ClInclude Include="..\..\core\map\Camera.h" />
+    <ClInclude Include="..\..\core\map\FlatPicture.h" />
     <ClInclude Include="..\..\core\map\HeightGrid.h" />
     <ClInclude Include="..\..\core\map\Outline.h" />
     <ClInclude Include="..\..\core\map\Overlay.h" />
@@ -260,31 +301,43 @@
     <ClInclude Include="..\..\core\Module.h" />
     <ClInclude Include="..\..\core\render\Canvas.h" />
     <ClInclude Include="..\..\core\render\Color.h" />
+    <ClInclude Include="..\..\core\render\CrossFade.h" />
     <ClInclude Include="..\..\core\render\Font.h" />
     <ClInclude Include="..\..\core\render\Geometry.h" />
     <ClInclude Include="..\..\core\render\Image.h" />
     <ClInclude Include="..\..\core\render\Painter.h" />
     <ClInclude Include="..\..\core\render\Pixels.h" />
     <ClInclude Include="..\..\core\render\PngFile.h" />
+    <ClInclude Include="..\..\core\render\ScreenPicture.h" />
     <ClInclude Include="..\..\core\Version.h" />
+    <ClInclude Include="Brief.h" />
+    <ClInclude Include="BriefPage.h" />
     <ClInclude Include="Brightness.h" />
+    <ClInclude Include="ButtonPicture.h" />
+    <ClInclude Include="CjPage.h" />
     <ClInclude Include="ControlsTab.h" />
     <ClInclude Include="EffectsFix.h" />
     <ClInclude Include="Fonts.h" />
     <ClInclude Include="FrameCapture.h" />
     <ClInclude Include="GameLoop.h" />
+    <ClInclude Include="GamepadActions.h" />
+    <ClInclude Include="GamepadPicture.h" />
     <ClInclude Include="GameStart.h" />
+    <ClInclude Include="GameText.h" />
     <ClInclude Include="InstalledMods.h" />
     <ClInclude Include="Letters.h" />
     <ClInclude Include="Localization.h" />
     <ClInclude Include="KeyBindings.h" />
     <ClInclude Include="KeyboardPicture.h" />
+    <ClInclude Include="MenuKeys.h" />
     <ClInclude Include="Missions.h" />
     <ClInclude Include="ModSettings.h" />
     <ClInclude Include="ModsTab.h" />
     <ClInclude Include="Multiplayer.h" />
     <ClInclude Include="GameSettings.h" />
     <ClInclude Include="Icons.h" />
+    <ClInclude Include="Loading.h" />
+    <ClInclude Include="LoadingView.h" />
     <ClInclude Include="LoadScreen.h" />
     <ClInclude Include="map\Blips.h" />
     <ClInclude Include="map\BugReport.h" />
@@ -307,10 +360,12 @@
     <ClInclude Include="map\Projection.h" />
     <ClInclude Include="map\ServerZones.h" />
     <ClInclude Include="map\Territories.h" />
+    <ClInclude Include="PageFade.h" />
     <ClInclude Include="Panorama.h" />
     <ClInclude Include="PauseBackdrop.h" />
     <ClInclude Include="PauseMenu.h" />
     <ClInclude Include="PauseMenuView.h" />
+    <ClInclude Include="PlayerModel.h" />
     <ClInclude Include="Precompiled.h" />
     <ClInclude Include="RadioPreview.h" />
     <ClInclude Include="RenderTest.h" />
@@ -322,8 +377,13 @@
     <ClInclude Include="SettingsScreen.h" />
     <ClInclude Include="StartScreen.h" />
     <ClInclude Include="StartupLoad.h" />
+    <ClInclude Include="Stats.h" />
+    <ClInclude Include="StatsPage.h" />
+    <ClInclude Include="Tabs.h" />
+    <ClInclude Include="TestGamepad.h" />
     <ClInclude Include="Translations.h" />
     <ClInclude Include="VideoSettings.h" />
+    <ClInclude Include="WeaponNames.h" />
     <ClInclude Include="Widgets.h" />
   </ItemGroup>
   <ItemGroup>

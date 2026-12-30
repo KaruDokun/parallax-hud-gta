@@ -18,6 +18,7 @@
 #include "core/render/Image.h"
 #include "core/render/Pixels.h"
 #include "games/sa/FrameCapture.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/SaveInfo.h"
 #include "games/sa/Scenes.h"
@@ -56,6 +57,7 @@ namespace parallax::sa::save_pictures
             Clock::time_point selectedAt;
             int moving = 0; // the save slot the panorama has moved for; 0 when there is none
             Clock::time_point movedAt;
+            std::optional<int> panorama; // the save that it moved for last
         };
 
         // A function-local static, constructed on first use (see Log.cpp for why).
@@ -135,7 +137,7 @@ namespace parallax::sa::save_pictures
             ReleaseTextures();
         };
         // The textures belong to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += [] { ReleaseTextures(); };
+        game_loop::BeforeExit([] { ReleaseTextures(); });
     }
 
     void Update(const startup::SaveSlot& save)
@@ -168,6 +170,18 @@ namespace parallax::sa::save_pictures
         panorama::Show(*setup);
         state.moving = save.slot;
         state.movedAt = Clock::now();
+        state.panorama = save.slot;
+    }
+
+    std::optional<int> PanoramaSlot()
+    {
+        return Current().panorama;
+    }
+
+    bool Has(const startup::SaveSlot& save)
+    {
+        DropOutdated(save);
+        return save.info && PictureOf(save.slot).image;
     }
 
     void Cancel()

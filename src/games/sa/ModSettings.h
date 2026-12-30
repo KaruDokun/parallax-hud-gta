@@ -7,16 +7,27 @@
 
 namespace parallax::sa::mod_settings
 {
-    // The language of the mod's own texts. The game's own setting doesn't know Ukrainian and Russian.
+    // The language of the mod's own texts. The game's own setting doesn't know the last three.
     enum class Menus
     {
         LikeGame,
         English,
         Ukrainian,
         Russian,
+        Portuguese,
     };
     Menus MenuLanguage();
     void SetMenuLanguage(Menus language);
+
+    // Which gamepad the prompts show. Automatic goes by what is known about the connected one.
+    enum class Buttons
+    {
+        Automatic,
+        Xbox,
+        PlayStation,
+    };
+    Buttons ButtonIcons();
+    void SetButtonIcons(Buttons buttons);
 
     // Behind the start menu is a living town. Otherwise it has a plain background, and the game doesn't load a town for it.
     bool Panorama();

@@ -7,7 +7,6 @@
 #include <plugin.h>
 #include <CAudioEngine.h>
 #include <CMenuManager.h>
-#include <CPad.h>
 #include <eAudioEvents.h>
 #include <extensions/Screen.h>
 
@@ -16,9 +15,12 @@
 #include <cmath>
 #include <optional>
 
+#include "core/Gamepad.h"
 #include "core/Input.h"
 #include "core/render/Canvas.h"
+#include "games/sa/MenuKeys.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/Tabs.h"
 #include "games/sa/map/GameInfo.h"
 #include "games/sa/map/MapState.h"
 #include "games/sa/map/MapTools.h"
@@ -28,6 +30,8 @@ namespace parallax::sa::map_screen
 {
     namespace
     {
+        using gamepad::Button;
+
         // Per second, while a key is held.
         constexpr float kZoomSpeed = 1.6f;
         constexpr float kMoveSpeed = 0.7f; // parts of the camera's distance
@@ -69,7 +73,10 @@ namespace parallax::sa::map_screen
 
         void ToggleFlatView(State& state)
         {
-            state.motion.SetFlat(!state.motion.IsFlat());
+            if (!state.scene->isFlat)
+            {
+                state.motion.SetFlat(!state.motion.IsFlat());
+            }
         }
 
         void ToggleTerritories(State& state)
@@ -187,15 +194,10 @@ namespace parallax::sa::map_screen
 
         void HandleIndexPad(State& state)
         {
-            const CPad* pad = CPad::GetPad(0);
-            const CControllerState& now = pad->NewState;
-            const CControllerState& before = pad->OldState;
-            const auto pressed = [&](short CControllerState::*button) { return now.*button != 0 && before.*button == 0; };
-
-            const bool right = pressed(&CControllerState::DPadRight);
-            const bool left = pressed(&CControllerState::DPadLeft);
-            const bool choose = pressed(&CControllerState::ButtonCross);
-            const int step = (pressed(&CControllerState::DPadDown) ? 1 : 0) - (pressed(&CControllerState::DPadUp) ? 1 : 0);
+            const bool right = gamepad::Pressed(Button::Right);
+            const bool left = gamepad::Pressed(Button::Left);
+            const bool choose = gamepad::Pressed(Button::A);
+            const int step = (gamepad::PressedOrRepeated(Button::Down) ? 1 : 0) - (gamepad::PressedOrRepeated(Button::Up) ? 1 : 0);
             if (right || left || choose || step != 0)
             {
                 state.mousePoints = false;
@@ -254,7 +256,7 @@ namespace parallax::sa::map_screen
             const auto held = [arrows](int letter, int arrow)
             { return input::IsDown(letter) || (arrows && input::IsDown(arrow)); };
             Move(state, Direction(held('D', VK_RIGHT), held('A', VK_LEFT)), Direction(held('W', VK_UP), held('S', VK_DOWN)));
-            Turn(state, Direction(input::IsDown('E'), input::IsDown('Q')));
+            Turn(state, Direction(input::IsDown('X'), input::IsDown('Z')));
 
             const float away =
                 Direction(input::IsDown(VK_SUBTRACT) || input::IsDown(VK_OEM_MINUS) || input::IsDown(VK_NEXT),
@@ -295,6 +297,7 @@ namespace parallax::sa::map_screen
             if (moved || input::Pressed(VK_LBUTTON))
             {
                 state.mousePoints = true;
+                menu_keys::UseKeyboard();
             }
             const float notches = -input::Wheel(); // towards the player zooms out and scrolls down
 #if defined(DEBUG)
@@ -305,6 +308,10 @@ namespace parallax::sa::map_screen
             {
                 HandleIndexMouse(state, notches);
                 return;
+            }
+            if (!state.press && MouseOnBar(state))
+            {
+                return; // the tabs belong to the pause menu
             }
             if (input::Pressed(VK_LBUTTON))
             {
@@ -328,10 +335,8 @@ namespace parallax::sa::map_screen
                     {
                         state.motion.Release();
                     }
-                    // Losing the window's focus also ends the press, but it isn't a click. Neither is a click on the
-                    // bar, which hides the map.
-                    else if (input::Released(VK_LBUTTON) &&
-                             (state.index.IsOpen() || static_cast<float>(y) > kBarHeight * pixelsPerUnit))
+                    // Losing the window's focus also ends the press, but it isn't a click.
+                    else if (input::Released(VK_LBUTTON))
                     {
                         ToggleWaypoint(state);
                     }
@@ -349,37 +354,31 @@ namespace parallax::sa::map_screen
 
         // The left stick moves the map, the right one turns and zooms it, and the triggers zoom too. The buttons are
         // the same as in GTA 6: pressing the left stick goes to the player, pressing the right one switches between
-        // 2D and 3D, Square sets the waypoint. L1 hides the territories of the gangs.
+        // 2D and 3D, X sets the waypoint. Y hides the territories of the gangs.
         void HandleGamepad(State& state)
         {
-            // While a menu is open, the game keeps the keyboard and the mouse out of this state.
-            const CPad* pad = CPad::GetPad(0);
-            const CControllerState& now = pad->NewState;
-            const CControllerState& before = pad->OldState;
-            const auto stick = [](short value) { return std::clamp(static_cast<float>(value) / 128.0f, -1.0f, 1.0f); };
-
-            if (now.LeftStickX != 0 || now.LeftStickY != 0)
+            if (gamepad::LeftX() != 0.0f || gamepad::LeftY() != 0.0f)
             {
                 state.mousePoints = false;
-                Move(state, stick(now.LeftStickX), -stick(now.LeftStickY));
+                Move(state, gamepad::LeftX(), gamepad::LeftY());
             }
-            Turn(state, stick(now.RightStickX));
-            const float away = stick(now.RightStickY) + Direction(now.LeftShoulder2 != 0, now.RightShoulder2 != 0);
+            Turn(state, gamepad::RightX());
+            const float away = -gamepad::RightY() + Direction(gamepad::IsDown(Button::LT), gamepad::IsDown(Button::RT));
             Zoom(state, std::clamp(away, -1.0f, 1.0f) * kZoomSpeed * state.frameSeconds);
 
-            if (now.ShockButtonL != 0 && before.ShockButtonL == 0)
+            if (gamepad::Pressed(Button::LS))
             {
                 CenterOnPlayer(state);
             }
-            if (now.ShockButtonR != 0 && before.ShockButtonR == 0)
+            if (gamepad::Pressed(Button::RS))
             {
                 ToggleFlatView(state);
             }
-            if (now.LeftShoulder1 != 0 && before.LeftShoulder1 == 0)
+            if (gamepad::Pressed(Button::Y))
             {
                 ToggleTerritories(state);
             }
-            if (now.ButtonSquare != 0 && before.ButtonSquare == 0)
+            if (gamepad::Pressed(Button::X))
             {
                 ToggleWaypoint(state);
             }
@@ -402,9 +401,14 @@ namespace parallax::sa::map_screen
         return state.mousePoints && state.index.Covers(MouseOnCanvas(state));
     }
 
+    bool MouseOnBar(const State& state)
+    {
+        return state.mousePoints && !state.index.IsOpen() && MouseOnCanvas(state).y < tabs::kBarHeight;
+    }
+
     map::ScreenPoint Cursor(const State& state)
     {
-        if (!state.mousePoints || MouseOnIndex(state))
+        if (!state.mousePoints || MouseOnIndex(state) || MouseOnBar(state))
         {
             return {};
         }

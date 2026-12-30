@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -209,6 +210,33 @@ TEST_CASE("textures are known by their average color and their holes")
     CHECK(pictures[1].values[0] == 255);
     CHECK(pictures[1].values[1] == 0);
     CHECK_THROWS_AS(SummarizeTextures(Text("no textures at all")), FileError);
+}
+
+TEST_CASE("the colors of a texture are read point by point")
+{
+    const std::optional<ColorPicture> plain = ReadColors(test::MakeTextures({{"radar00", 8, 0xFF20C040, false}}));
+    REQUIRE(plain);
+    CHECK(plain->width == 8);
+    CHECK(plain->height == 8);
+    REQUIRE(plain->pixels.size() == 64);
+    CHECK(plain->pixels.front() == 0x20C040);
+    CHECK(plain->pixels.back() == 0x20C040);
+
+    // One block of DXT1: red and blue, and two colors between them. Every row has all four.
+    test::DataWriter native;
+    native.Add(std::uint32_t{9}).Add(std::uint32_t{0x1106}).AddName("radar01", 32).AddName("", 32);
+    native.Add(std::uint32_t{0x0200}).Add(std::uint32_t{0x31545844}).Add(std::uint16_t{4}).Add(std::uint16_t{4});
+    native.Add(std::uint8_t{16}).Add(std::uint8_t{1}).Add(std::uint8_t{4}).Add(std::uint8_t{8}).Add(std::uint32_t{8});
+    native.Add(std::uint16_t{0xF800}).Add(std::uint16_t{0x001F}).Add(std::uint32_t{0xE4E4E4E4});
+    const std::optional<ColorPicture> packed = ReadColors(test::MakeTextures(native));
+    REQUIRE(packed);
+    REQUIRE(packed->pixels.size() == 16);
+    CHECK(packed->pixels[0] == 0xFF0000);
+    CHECK(packed->pixels[1] == 0x0000FF);
+    CHECK(packed->pixels[2] == 0xAA0055);
+    CHECK(packed->pixels[15] == 0x5500AA);
+
+    CHECK_FALSE(ReadColors(test::MakeTextures(std::vector<test::Picture>{})));
 }
 
 TEST_CASE("the road network knows the directions of its lanes")

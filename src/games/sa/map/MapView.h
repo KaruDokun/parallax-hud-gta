@@ -1,4 +1,4 @@
-// How the map screen looks, after GTA 6's: a dark bar with the time at the top, the money below it, a ring in
+// How the map screen looks, after GTA 6's: the bar with the tabs at the top (see Tabs.h), a ring in
 // the middle that points at a place and a box that tells about it, the name of the district at the bottom left,
 // prompts at the bottom right. In the greens and the gold of San Andreas.
 //
@@ -13,6 +13,7 @@
 
 #include "core/render/Geometry.h"
 #include "core/render/Painter.h"
+#include "games/sa/Localization.h"
 #include "games/sa/Widgets.h"
 
 namespace parallax::sa::map_screen
@@ -31,6 +32,14 @@ namespace parallax::sa::map_screen
         std::string distance; // from the player, under the ring
     };
 
+    // Something to know about the map itself, at the bottom left.
+    struct Notice
+    {
+        localization::Text title;
+        localization::Text text;
+        std::optional<float> share; // of a work in progress, from 0 to 1
+    };
+
     struct View
     {
         std::string time;
@@ -41,17 +50,15 @@ namespace parallax::sa::map_screen
         std::optional<render::Vec2> waypoint;
         std::optional<render::Vec2> waypointRing; // instead, around the icon that the waypoint is at
         render::Vec2 cursor; // the middle of the ring
-        std::optional<render::Vec2> pointer; // the tip of an arrow, while the mouse is over the index
+        std::optional<render::Vec2> pointer; // the tip of an arrow, while the mouse is over the index or the bar
         std::span<const widgets::Prompt> prompts; // from top to bottom
+        std::optional<Notice> notice;
         // How far the index covers the left side: the bar makes way for it, from 0 to 1.
         float indexOpened = 0.0f;
         float indexWidth = 0.0f;
     };
 
-    // The dark bar at the top hides the map behind it.
-    inline constexpr float kBarHeight = 106.0f;
-
-    // Adds the places of the texts that lie on the map without a background: the money and the prompts.
+    // Adds the places of the texts that lie on the map without a background: the prompts.
     void AddTexts(const render::Painter& painter, const View& view, std::vector<render::Rect>& areas);
 
     // Adds the parts of the canvas that the texts around the map, the card and the pins take: names on the map keep away

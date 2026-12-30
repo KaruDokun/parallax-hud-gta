@@ -13,7 +13,9 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "core/Input.h"
@@ -23,8 +25,8 @@
 #include "core/map/Renderer.h"
 #include "core/map/Scene.h"
 #include "core/render/Canvas.h"
-#include "core/render/Color.h"
 #include "core/render/Painter.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/Multiplayer.h"
@@ -45,12 +47,8 @@ namespace parallax::sa::map_screen
     namespace
     {
         using localization::Text;
+        using gamepad::Button;
         using widgets::Prompt;
-
-        constexpr float kFadeInSeconds = 0.18f;
-
-        // What the map fades in from: the shade of the pause menu.
-        constexpr render::Color kShade = render::Color::FromHex(0x16201A);
 
         // A function-local static, constructed on first use (see Log.cpp for why).
         State& Current()
@@ -85,32 +83,98 @@ namespace parallax::sa::map_screen
             }
         }
 
-        // The scene is read when the map opens for the first time and stays in memory.
+        // The scene is read when the map opens for the first time and stays in memory. Until its file is ready, a flat map
+        // takes its place.
         bool HasScene()
         {
             State& state = Current();
-            if (state.scene)
+            if (state.scene && !state.scene->isFlat)
             {
                 return true;
             }
             IDirect3DDevice9* device = Device();
-            if (state.failed || !device)
+            if (!device)
             {
                 return false;
             }
-            const std::optional<std::filesystem::path> file = map_baking::SceneFile();
-            if (!file)
+            if (const std::optional<std::filesystem::path> file = map_baking::SceneFile(); file && !state.failed)
             {
-                log::Info("Map: the 3D map isn't ready, so the stock map opens");
-                return false;
+                if (std::optional<map::Scene> scene = map::LoadScene(device, *file))
+                {
+                    state.scene = std::move(scene);
+                    LogVideoCard(device);
+                    return true;
+                }
+                state.failed = true;
             }
-            state.scene = map::LoadScene(device, *file);
-            state.failed = !state.scene;
-            if (state.scene)
+            if (!state.scene)
             {
-                LogVideoCard(device);
+                if (const std::unique_ptr<map::FlatPicture> flat = map_baking::TakeFlatMap())
+                {
+                    state.scene = map::MakeFlatScene(device, *flat);
+                }
+                log::Info("Map: the 3D map isn't ready, so {}", state.scene ? "a flat one opens" : "the stock map opens");
             }
             return state.scene.has_value();
+        }
+
+        // Reads everything that lies on the map. The scene has to be there.
+        void ReadContents(State& state)
+        {
+            const game_info::Player player = game_info::FindPlayer();
+            state.onWaypoint = false;
+            state.goal.reset();
+            state.way = {};
+            state.texts.clear();
+            const map::HeightGrid& ground = state.scene->heights.surface;
+            state.districts.Read(ground);
+            if (mod_settings::MapFog() && !multiplayer::IsActive())
+            {
+                state.fog.Read(game_info::MarksHidden() ? std::nullopt : std::optional(map::GroundPoint{player.x, player.y}));
+            }
+            else
+            {
+                state.fog.Clear();
+            }
+            state.overlay.Read(state.districts, ground, state.fog, mod_settings::MapTerritories());
+            state.names.Read(state.districts.All(), ground, state.fog);
+            state.marks.Read(ground);
+            state.index.Fill(state.marks.All(), state.districts, player.x, player.y);
+        }
+
+        // The flat map is only seen from above. The 3D map comes back to the view that the player has chosen for it.
+        void ChooseView(State& state)
+        {
+            if (state.scene->isFlat)
+            {
+                if (!state.savedFlat)
+                {
+                    state.savedFlat = state.motion.IsFlat();
+                }
+                state.motion.SetFlat(true);
+            }
+            else if (state.savedFlat)
+            {
+                state.motion.SetFlat(*state.savedFlat);
+                state.savedFlat.reset();
+            }
+        }
+
+        // The 3D map takes the place of the flat one as soon as it is ready, but not while the player drags the map or reads
+        // the index.
+        void ReplaceFlatMap(State& state)
+        {
+            if (!state.scene->isFlat || state.failed || state.press || state.index.IsOpen() || !map_baking::SceneFile())
+            {
+                return;
+            }
+            if (HasScene() && !state.scene->isFlat)
+            {
+                log::Info("Map: the 3D map takes the place of the flat one");
+                state.renderer.ReleaseVideoMemory(); // with the last picture
+                ReadContents(state);
+                ChooseView(state);
+            }
         }
 
         // --- What the screen shows ------------------------------------------------------------------
@@ -118,55 +182,60 @@ namespace parallax::sa::map_screen
         std::vector<Prompt> Prompts(const State& state)
         {
             static constexpr Text kCenter{"CENTER", "CENTRER", "ZENTRIEREN", "CENTRA", "CENTRAR", "ДО ГРАВЦЯ",
-                                          "К ИГРОКУ"};
+                                          "К ИГРОКУ", "CENTRALIZAR"};
             static constexpr Text kFlatView{"2D VIEW", "VUE 2D", "2D-ANSICHT", "VISTA 2D", "VISTA 2D", "2D-ВИГЛЯД",
-                                            "2D-ВИД"};
+                                            "2D-ВИД", "VISTA 2D"};
             static constexpr Text kSpaceView{"3D VIEW", "VUE 3D", "3D-ANSICHT", "VISTA 3D", "VISTA 3D", "3D-ВИГЛЯД",
-                                             "3D-ВИД"};
-            static constexpr Text kTurn{"ROTATE", "PIVOTER", "DREHEN", "RUOTA", "GIRAR", "ОБЕРТАТИ", "ПОВОРАЧИВАТЬ"};
+                                             "3D-ВИД", "VISTA 3D"};
+            static constexpr Text kTurn{"ROTATE", "PIVOTER", "DREHEN", "RUOTA", "GIRAR", "ОБЕРТАТИ", "ПОВОРАЧИВАТЬ",
+                                        "GIRAR"};
             static constexpr Text kHideTerritories{"HIDE TERRITORIES", "MASQUER TERRITOIRES", "REVIERE AUSBLENDEN",
                                                    "NASCONDI TERRITORI", "OCULTAR TERRITORIOS", "СХОВАТИ ТЕРИТОРІЇ",
-                                                   "СКРЫТЬ ТЕРРИТОРИИ"};
+                                                   "СКРЫТЬ ТЕРРИТОРИИ", "OCULTAR TERRITÓRIOS"};
             static constexpr Text kShowTerritories{"SHOW TERRITORIES", "AFFICHER TERRITOIRES", "REVIERE EINBLENDEN",
                                                    "MOSTRA TERRITORI", "MOSTRAR TERRITORIOS", "ПОКАЗАТИ ТЕРИТОРІЇ",
-                                                   "ПОКАЗАТЬ ТЕРРИТОРИИ"};
+                                                   "ПОКАЗАТЬ ТЕРРИТОРИИ", "MOSTRAR TERRITÓRIOS"};
             static constexpr Text kSet{"SET WAYPOINT", "PLACER UN REPÈRE", "WEGPUNKT SETZEN", "IMPOSTA TAPPA", "FIJAR DESTINO",
-                                       "ПОСТАВИТИ МІТКУ", "ПОСТАВИТЬ МЕТКУ"};
+                                       "ПОСТАВИТИ МІТКУ", "ПОСТАВИТЬ МЕТКУ", "MARCAR DESTINO"};
             static constexpr Text kRemove{"REMOVE WAYPOINT", "RETIRER LE REPÈRE", "WEGPUNKT ENTFERNEN", "RIMUOVI TAPPA",
-                                          "QUITAR DESTINO", "ПРИБРАТИ МІТКУ", "УБРАТЬ МЕТКУ"};
-            static constexpr Text kIndex{"INDEX", "INDEX", "INDEX", "INDICE", "ÍNDICE", "ПОКАЖЧИК", "УКАЗАТЕЛЬ"};
+                                          "QUITAR DESTINO", "ПРИБРАТИ МІТКУ", "УБРАТЬ МЕТКУ", "REMOVER DESTINO"};
+            static constexpr Text kIndex{"INDEX", "INDEX", "INDEX", "INDICE", "ÍNDICE", "ПОКАЖЧИК", "УКАЗАТЕЛЬ",
+                                         "ÍNDICE"};
             static constexpr Text kSelect{"SELECT", "CHOISIR", "AUSWÄHLEN", "SELEZIONA", "SELECCIONAR", "ВИБРАТИ",
-                                          "ВЫБРАТЬ"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+                                          "ВЫБРАТЬ", "SELECIONAR"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
 
             const bool flat = state.motion.IsFlat();
             std::vector<Prompt> prompts;
             if (!state.marks.All().empty())
             {
-                prompts.push_back({kIndex, "TAB"});
+                prompts.push_back({kIndex, "TAB", Button::Right});
             }
             if (!game_info::MarksHidden())
             {
-                prompts.push_back({kCenter, "C"});
+                prompts.push_back({kCenter, "C", Button::LS});
             }
-            prompts.push_back({flat ? kSpaceView : kFlatView, "T"});
+            if (!state.scene->isFlat)
+            {
+                prompts.push_back({flat ? kSpaceView : kFlatView, "T", Button::RS});
+            }
             if (!flat)
             {
-                prompts.push_back({kTurn, "Q / E"});
+                prompts.push_back({kTurn, "Z / X", Button::RightStick});
             }
             if (state.overlay.HasTerritories())
             {
-                prompts.push_back({mod_settings::MapTerritories() ? kHideTerritories : kShowTerritories, "G"});
+                prompts.push_back({mod_settings::MapTerritories() ? kHideTerritories : kShowTerritories, "G", Button::Y});
             }
             if (state.index.IsOpen() && !state.index.Place())
             {
-                prompts.push_back({kSelect, "ENTER"});
+                prompts.push_back({kSelect, "ENTER", Button::A});
             }
             else if (!game_info::MarksHidden())
             {
-                prompts.push_back({state.onWaypoint ? kRemove : kSet, "ENTER"});
+                prompts.push_back({state.onWaypoint ? kRemove : kSet, "ENTER", Button::X});
             }
-            prompts.push_back({kBack, "BACKSPACE"});
+            prompts.push_back({kBack, "BACKSPACE", Button::B});
             return prompts;
         }
 
@@ -204,7 +273,14 @@ namespace parallax::sa::map_screen
             if (goal)
             {
                 const game_info::Player player = game_info::FindPlayer();
-                state.way = FindWay(*state.scene, {player.x, player.y, player.z}, goal->x, goal->y);
+                if (state.scene->isFlat) // it knows no roads
+                {
+                    state.way.length = std::hypot(goal->x - player.x, goal->y - player.y);
+                }
+                else
+                {
+                    state.way = FindWay(*state.scene, {player.x, player.y, player.z}, goal->x, goal->y);
+                }
             }
             state.overlay.ShowRoute(state.way.points);
         }
@@ -267,6 +343,72 @@ namespace parallax::sa::map_screen
             const game_info::Player player = game_info::FindPlayer();
             return Card{blip.name, DistrictName(state, blip.x, blip.y),
                         game_info::Distance(std::hypot(blip.x - player.x, blip.y - player.y))};
+        }
+
+        // What the player should know about the flat map.
+        std::optional<Notice> Explain(const State& state)
+        {
+            static constexpr Text kMaking{"The 3D map is being made", "La carte 3D est en préparation",
+                                          "Die 3D-Karte wird erstellt", "La mappa 3D è in preparazione",
+                                          "El mapa 3D se está creando", "3D-карта готується", "3D-карта готовится",
+                                          "O mapa 3D está sendo criado"};
+            static constexpr Text kMeanwhile{
+                "You can go on playing. Until then, this is the game's flat map.",
+                "Vous pouvez continuer à jouer. En attendant, voici la carte plate du jeu.",
+                "Du kannst weiterspielen. Bis dahin siehst du die flache Karte des Spiels.",
+                "Puoi continuare a giocare. Nel frattempo, questa è la mappa piatta del gioco.",
+                "Puedes seguir jugando. Mientras tanto, este es el mapa plano del juego.",
+                "Можна грати далі. А поки що це плоска мапа самої гри.",
+                "Можно играть дальше. А пока что это плоская карта самой игры.",
+                "Você pode continuar jogando. Até lá, este é o mapa plano do jogo."};
+            static constexpr Text kMissing{"There is no 3D map", "Pas de carte 3D", "Es gibt keine 3D-Karte",
+                                           "Nessuna mappa 3D", "No hay mapa 3D", "3D-карти немає", "3D-карты нет",
+                                           "Não há mapa 3D"};
+            static constexpr Text kMemory{
+                "The game has too little memory left to make it. It tries again at the next start.",
+                "Il reste trop peu de mémoire au jeu pour la créer. Nouvel essai au prochain démarrage.",
+                "Dem Spiel fehlt der Speicher dafür. Beim nächsten Start versucht es die Mod noch einmal.",
+                "Il gioco ha troppa poca memoria per crearla. Nuovo tentativo al prossimo avvio.",
+                "Al juego le queda poca memoria para crearlo. Lo intentará de nuevo en el próximo inicio.",
+                "Грі бракує пам'яті, щоб її зробити. Наступного запуску мод спробує ще раз.",
+                "Игре не хватает памяти, чтобы её сделать. При следующем запуске мод попробует ещё раз.",
+                "Falta memória ao jogo para criá-lo. O mod tentará de novo na próxima vez que o jogo abrir."};
+            static constexpr Text kTooOften{
+                "The game ended several times while it was being made. ParallaxHUD.log says how to try again.",
+                "Le jeu s'est fermé plusieurs fois pendant sa création. ParallaxHUD.log explique comment réessayer.",
+                "Das Spiel hat sich dabei mehrmals beendet. In ParallaxHUD.log steht, wie es noch einmal geht.",
+                "Il gioco si è chiuso più volte durante la creazione. ParallaxHUD.log spiega come riprovare.",
+                "El juego se cerró varias veces mientras se creaba. ParallaxHUD.log explica cómo volver a intentarlo.",
+                "Гра кілька разів закрилася, поки мапа готувалася. Як спробувати ще раз, написано в ParallaxHUD.log.",
+                "Игра несколько раз закрылась, пока карта готовилась. Как попробовать ещё раз, написано в ParallaxHUD.log.",
+                "O jogo fechou várias vezes durante a criação. O ParallaxHUD.log diz como tentar de novo."};
+            static constexpr Text kOther{
+                "It couldn't be made. The reason is in ParallaxHUD.log.",
+                "Impossible de la créer. La raison est dans ParallaxHUD.log.",
+                "Sie konnte nicht erstellt werden. Der Grund steht in ParallaxHUD.log.",
+                "Non è stato possibile crearla. Il motivo è in ParallaxHUD.log.",
+                "No se ha podido crear. El motivo está en ParallaxHUD.log.",
+                "Її не вдалося зробити. Причина записана в ParallaxHUD.log.",
+                "Её не удалось сделать. Причина записана в ParallaxHUD.log.",
+                "Não foi possível criá-lo. O motivo está no ParallaxHUD.log."};
+
+            if (!state.scene->isFlat)
+            {
+                return std::nullopt;
+            }
+            const map_baking::Failure failure = state.failed ? map_baking::Failure::Other : map_baking::WhyNot();
+            switch (failure)
+            {
+            case map_baking::Failure::None:
+                break;
+            case map_baking::Failure::Memory:
+                return Notice{kMissing, kMemory, std::nullopt};
+            case map_baking::Failure::TooOften:
+                return Notice{kMissing, kTooOften, std::nullopt};
+            case map_baking::Failure::Other:
+                return Notice{kMissing, kOther, std::nullopt};
+            }
+            return Notice{kMaking, kMeanwhile, map_baking::Progress().value_or(map_baking::SceneFile() ? 1.0f : 0.0f)};
         }
 
         // --- The frame limiter ----------------------------------------------------------------------
@@ -357,13 +499,14 @@ namespace parallax::sa::map_screen
             }
             state.renderer.ReleaseVideoMemory();
         };
-        plugin::Events::shutdownRwEvent += []
-        {
-            State& state = Current();
-            state.open = false;
-            state.renderer.ReleaseVideoMemory();
-            state.scene.reset();
-        };
+        game_loop::BeforeExit(
+            []
+            {
+                State& state = Current();
+                state.open = false;
+                state.renderer.ReleaseVideoMemory();
+                state.scene.reset();
+            });
     }
 
     bool Open()
@@ -375,6 +518,7 @@ namespace parallax::sa::map_screen
         }
         const Clock::time_point begin = Clock::now();
         const game_info::Player player = game_info::FindPlayer();
+        ChooseView(state);
         if (game_info::MarksHidden())
         {
             // The stock map opens in the middle then, because the player's place would tell nothing.
@@ -391,24 +535,7 @@ namespace parallax::sa::map_screen
         state.mousePoints = false;
         state.press.reset();
         state.scrolled = 0.0f;
-        state.onWaypoint = false;
-        state.goal.reset();
-        state.way = {};
-        state.texts.clear();
-        const map::HeightGrid& ground = state.scene->heights.surface;
-        state.districts.Read(ground);
-        if (mod_settings::MapFog() && !multiplayer::IsActive())
-        {
-            state.fog.Read(game_info::MarksHidden() ? std::nullopt : std::optional(map::GroundPoint{player.x, player.y}));
-        }
-        else
-        {
-            state.fog.Clear();
-        }
-        state.overlay.Read(state.districts, ground, state.fog, mod_settings::MapTerritories());
-        state.names.Read(state.districts.All(), ground, state.fog);
-        state.marks.Read(ground);
-        state.index.Fill(state.marks.All(), state.districts, player.x, player.y);
+        ReadContents(state);
         state.openedAt = state.drawnAt = Clock::now();
         state.frameSeconds = 0.0f;
         state.frames = 0;
@@ -438,6 +565,12 @@ namespace parallax::sa::map_screen
     bool IsOpen()
     {
         return Current().open;
+    }
+
+    bool IsFlat()
+    {
+        const State& state = Current();
+        return state.scene && state.scene->isFlat;
     }
 
     bool TakesAllKeys()
@@ -482,6 +615,7 @@ namespace parallax::sa::map_screen
             return;
         }
 
+        ReplaceFlatMap(state);
         const Clock::time_point now = Clock::now();
         state.frameSeconds = std::clamp(SecondsBetween(state.drawnAt, now), 0.0001f, 0.1f);
         state.drawnAt = now;
@@ -550,8 +684,9 @@ namespace parallax::sa::map_screen
             .waypoint = waypoint,
             .waypointRing = waypointRing,
             .cursor = cursor,
-            .pointer = MouseOnIndex(state) ? std::optional(MouseOnCanvas(state)) : std::nullopt,
+            .pointer = MouseOnIndex(state) || MouseOnBar(state) ? std::optional(MouseOnCanvas(state)) : std::nullopt,
             .prompts = prompts,
+            .notice = Explain(state),
             .indexOpened = state.index.Opened(),
             .indexWidth = MapIndex::kPanelWidth,
         };
@@ -570,9 +705,6 @@ namespace parallax::sa::map_screen
         DrawFrame(painter, view);
         state.index.Draw(painter, state.frameSeconds);
         DrawPointer(painter, view);
-
-        const float fade = 1.0f - SecondsBetween(state.openedAt, now) / kFadeInSeconds;
-        painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kShade.Faded(fade));
 
 #if defined(DEBUG)
         map_tools::CountFrame(state.motion.Current(), state.renderer,

@@ -37,20 +37,20 @@ namespace parallax::sa
         // From the top of the column to its bottom.
         constexpr std::array kHeadings{
             Heading{Section::Personal, map_icons::kArrow, {"PERSONAL", "PERSONNEL", "PERSÖNLICH", "PERSONALE", "PERSONAL",
-                                                           "ОСОБИСТЕ", "ЛИЧНОЕ"}},
+                                                           "ОСОБИСТЕ", "ЛИЧНОЕ", "PESSOAL"}},
             Heading{Section::Missions, map_icons::kBook, {"MISSIONS", "MISSIONS", "MISSIONEN", "MISSIONI", "MISIONES",
-                                                          "МІСІЇ", "МИССИИ"}},
+                                                          "МІСІЇ", "МИССИИ", "MISSÕES"}},
             Heading{Section::Activities, 54, {"ACTIVITIES", "ACTIVITÉS", "AKTIVITÄTEN", "ATTIVITÀ", "ACTIVIDADES",
-                                              "РОЗВАГИ", "РАЗВЛЕЧЕНИЯ"}},
+                                              "РОЗВАГИ", "РАЗВЛЕЧЕНИЯ", "ATIVIDADES"}},
             Heading{Section::Vehicles, map_icons::kCar, {"VEHICLES", "VÉHICULES", "FAHRZEUGE", "VEICOLI", "VEHÍCULOS",
-                                                         "ТРАНСПОРТ", "ТРАНСПОРТ"}},
+                                                         "ТРАНСПОРТ", "ТРАНСПОРТ", "VEÍCULOS"}},
             Heading{Section::AmmuNation, 6, localization::Same("AMMU-NATION")},
-            Heading{Section::Style, 45, {"STYLE", "STYLE", "STIL", "STILE", "ESTILO", "СТИЛЬ", "СТИЛЬ"}},
+            Heading{Section::Style, 45, {"STYLE", "STYLE", "STIL", "STILE", "ESTILO", "СТИЛЬ", "СТИЛЬ", "ESTILO"}},
             Heading{Section::Food, 50,
                     {"FOOD & DRINK", "MANGER ET BOIRE", "ESSEN & TRINKEN", "CIBO E BEVANDE", "COMIDA Y BEBIDA",
-                     "ЇЖА ТА НАПОЇ", "ЕДА И НАПИТКИ"}},
+                     "ЇЖА ТА НАПОЇ", "ЕДА И НАПИТКИ", "COMIDA E BEBIDA"}},
             Heading{Section::Services, 22, {"SERVICES", "SERVICES", "DIENSTE", "SERVIZI", "SERVICIOS", "ПОСЛУГИ",
-                                            "УСЛУГИ"}},
+                                            "УСЛУГИ", "SERVIÇOS"}},
         };
         static_assert(kHeadings.size() == static_cast<std::size_t>(Section::Count));
 

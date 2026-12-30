@@ -19,9 +19,11 @@
 #include "core/render/Color.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/GameSettings.h"
+#include "games/sa/GamepadPicture.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
 #include "games/sa/Localization.h"
+#include "games/sa/MenuKeys.h"
 
 namespace parallax::sa::controls_tab
 {
@@ -46,6 +48,7 @@ namespace parallax::sa::controls_tab
         using render::Vec2;
         using widgets::kInk;
         using widgets::kMargin;
+        using gamepad::Button;
         using widgets::Prompt;
 
         constexpr Color kWhite = render::colors::kWhite;
@@ -236,6 +239,14 @@ namespace parallax::sa::controls_tab
             return std::min(inputs.count + 1, key_bindings::kPlaceCount);
         }
 
+        // The gamepad takes the place of the keyboard while it is what the player plays with. Its buttons can't be changed
+        // here: the game has fixed ones, and GInput has its own settings.
+        bool ShowsGamepad()
+        {
+            constexpr int kGamepadOption = 1; // on the list of options: see GameSettings.cpp
+            return Current().focus == Focus::List && (menu_keys::ByGamepad() || Options()[kGamepadOption].get() != 0);
+        }
+
         // --- Input ------------------------------------------------------------------------------------------
 
         void EnterKeys()
@@ -287,19 +298,19 @@ namespace parallax::sa::controls_tab
             const Inputs inputs = key_bindings::InputsOf(lines[state.line].line->action);
             state.slot = std::min(state.slot, SlotCount(inputs) - 1);
 
-            if (input::Pressed(VK_BACK) || input::Pressed(VK_ESCAPE))
+            if (menu_keys::Back())
             {
                 state.focus = Focus::List;
                 state.note.clear();
                 return;
             }
-            if (input::PressedOrRepeated(VK_UP) || input::PressedOrRepeated(VK_DOWN))
+            if (menu_keys::Up() || menu_keys::Down())
             {
-                state.line = (state.line + (input::PressedOrRepeated(VK_DOWN) ? 1 : -1) + count) % count;
+                state.line = (state.line + (menu_keys::Down() ? 1 : -1) + count) % count;
                 state.slot = 0;
                 return;
             }
-            if (input::PressedOrRepeated(VK_RIGHT))
+            if (menu_keys::Right())
             {
                 if (state.slot + 1 < SlotCount(inputs))
                 {
@@ -311,7 +322,7 @@ namespace parallax::sa::controls_tab
                 }
                 return;
             }
-            if (input::PressedOrRepeated(VK_LEFT))
+            if (menu_keys::Left())
             {
                 if (state.slot > 0)
                 {
@@ -324,7 +335,7 @@ namespace parallax::sa::controls_tab
                 }
                 return;
             }
-            if (input::Pressed(VK_DELETE) && state.slot < inputs.count)
+            if (menu_keys::Remove() && state.slot < inputs.count)
             {
                 key_bindings::Clear(lines[state.line].line->action, inputs.list[state.slot]);
                 game_settings::MarkChanged();
@@ -332,7 +343,7 @@ namespace parallax::sa::controls_tab
                 state.note.clear();
                 return;
             }
-            if (input::Pressed(VK_RETURN))
+            if (menu_keys::Accept())
             {
                 state.focus = Focus::Listening;
                 state.listeningSince = Clock::now();
@@ -346,7 +357,7 @@ namespace parallax::sa::controls_tab
             State& state = Current();
             const Line* line = SelectedLine();
             // Esc is also read directly, so it always works, even if the game believes some key is stuck.
-            if (!line || input::Pressed(VK_ESCAPE))
+            if (!line || input::Pressed(VK_ESCAPE) || gamepad::Pressed(Button::B))
             {
                 Settle();
                 return;
@@ -364,7 +375,8 @@ namespace parallax::sa::controls_tab
                                                "Diese Taste behält das Spiel für sich.",
                                                "Il gioco riserva questo tasto per sé.",
                                                "El juego se reserva esta tecla.", "Гра лишає цю клавішу за собою.",
-                                               "Игра оставляет эту клавишу за собой."};
+                                               "Игра оставляет эту клавишу за собой.",
+                                               "O jogo reserva esta tecla para si."};
                 ShowNote(std::string(Tr(kRefused)));
                 break;
             }
@@ -378,7 +390,8 @@ namespace parallax::sa::controls_tab
                 if (!losers.empty())
                 {
                     static constexpr Text kTakenFrom{"Taken from: ", "Pris à : ", "Weggenommen von: ", "Tolto a: ",
-                                                     "Quitado de: ", "Забрано в дії: ", "Снято с действия: "};
+                                                     "Quitado de: ", "Забрано в дії: ", "Снято с действия: ",
+                                                     "Retirado de: "};
                     ShowNote(std::string(Tr(kTakenFrom)) + losers);
                 }
                 const Inputs now = key_bindings::InputsOf(line->action);
@@ -392,8 +405,8 @@ namespace parallax::sa::controls_tab
         bool HandleList()
         {
             State& state = Current();
-            const bool up = input::PressedOrRepeated(VK_UP);
-            const bool down = input::PressedOrRepeated(VK_DOWN);
+            const bool up = menu_keys::Up();
+            const bool down = menu_keys::Down();
             if (up || down)
             {
                 state.row = (state.row + (down ? 1 : -1) + RowCount()) % RowCount();
@@ -404,9 +417,9 @@ namespace parallax::sa::controls_tab
                 }
                 return true;
             }
-            const bool enter = input::Pressed(VK_RETURN);
-            const bool right = input::PressedOrRepeated(VK_RIGHT);
-            const bool left = input::PressedOrRepeated(VK_LEFT);
+            const bool enter = menu_keys::Accept();
+            const bool right = menu_keys::Right();
+            const bool left = menu_keys::Left();
             if (const Option* option = SelectedOption())
             {
                 if (enter || right || left)
@@ -415,7 +428,12 @@ namespace parallax::sa::controls_tab
                     return true;
                 }
             }
-            else if (enter || right)
+            else if ((enter || right) && !ShowsGamepad())
+            {
+                EnterKeys();
+                return true;
+            }
+            else if (input::Pressed(VK_RETURN)) // the keyboard wants to change its keys
             {
                 EnterKeys();
                 return true;
@@ -446,9 +464,12 @@ namespace parallax::sa::controls_tab
         {
             const State& state = Current();
             static constexpr Text kSchemeTitle{"CONTROL SCHEME", "MODE DE CONTRÔLE", "STEUERUNG", "SCHEMA DI CONTROLLO",
-                                               "ESQUEMA DE CONTROL", "СХЕМА КЕРУВАННЯ", "СХЕМА УПРАВЛЕНИЯ"};
+                                               "ESQUEMA DE CONTROL", "СХЕМА КЕРУВАННЯ", "СХЕМА УПРАВЛЕНИЯ",
+                                               "ESQUEMA DE CONTROLE"};
             static constexpr Text kSituationsTitle{"KEYS", "TOUCHES", "TASTEN", "TASTI", "TECLAS", "КЛАВІШІ",
-                                                   "КЛАВИШИ"};
+                                                   "КЛАВИШИ", "TECLAS"};
+            static constexpr Text kButtonsTitle{"BUTTONS", "BOUTONS", "TASTEN", "PULSANTI", "BOTONES", "КНОПКИ", "КНОПКИ",
+                                                "BOTÕES"};
 
             const std::span<const Option> options = Options();
             const std::span<const Situation> situations = key_bindings::Situations();
@@ -510,7 +531,7 @@ namespace parallax::sa::controls_tab
             }
 
             y += kSectionGap;
-            DrawSectionTitle(painter, y, kSituationsTitle, opacity);
+            DrawSectionTitle(painter, y, ShowsGamepad() ? kButtonsTitle : kSituationsTitle, opacity);
             y += kSectionHeight;
             for (const Situation& situation : situations)
             {
@@ -521,7 +542,7 @@ namespace parallax::sa::controls_tab
                             const float centerY = (row.top + row.bottom) * 0.5f;
                             const float centerX = row.right - kRowPadding - 11.0f;
                             DrawDot(painter, centerX, centerY, shown, ink, opacity);
-                            if (key_bindings::HasUnsetAction(situation))
+                            if (!ShowsGamepad() && key_bindings::HasUnsetAction(situation))
                             {
                                 const Rect badge = Rect::FromSize(centerX - 48.0f, centerY - 12.0f, 24.0f, 24.0f);
                                 painter.FillRoundedRect(badge, 5.0f, kPink.Faded(opacity));
@@ -563,6 +584,51 @@ namespace parallax::sa::controls_tab
         {
             const float seconds = std::chrono::duration<float>(Clock::now() - Current().listeningSince).count();
             return 0.5f + 0.5f * std::cos(seconds * 6.0f);
+        }
+
+        // The situation's name, tied to the picture below by a line.
+        void DrawSituationName(Painter& painter, const Frame& frame, float center, float pictureTop, float opacity)
+        {
+            painter.DrawString({center, frame.Y(kTitleTop)}, localization::Upper(Tr(CurrentSituation().name)),
+                               {fonts::Heading(), 38.0f * frame.scale, kWhite.Faded(opacity), 0.03f}, TextAlign::Center);
+            painter.FillVerticalGradient({center - 1.0f, frame.Y(kTitleTop + 36.0f), center + 1.0f, pictureTop - 4.0f},
+                                         kWhite.WithAlpha(190).Faded(opacity), kWhite.WithAlpha(90).Faded(opacity));
+        }
+
+        void DrawGamepad(Painter& painter, const Frame& frame, float opacity)
+        {
+            static constexpr Text kHint{
+                "If some buttons don't work in the game, get the free mod GInput: the game itself barely knows gamepads.",
+                "Si des boutons ne marchent pas en jeu, installez le mod gratuit GInput\u00A0: le jeu connaît mal les manettes.",
+                "Wenn Tasten im Spiel nicht gehen, hilft die kostenlose Mod GInput: Das Spiel selbst kennt Gamepads kaum.",
+                "Se alcuni pulsanti non funzionano nel gioco, prova la mod gratuita GInput: il gioco conosce poco i controller.",
+                "Si algún botón no funciona en el juego, usa el mod gratuito GInput: el juego apenas conoce los mandos.",
+                "Якщо якісь кнопки в грі не працюють, поставте безкоштовний мод GInput: сама гра майже не знає геймпадів.",
+                "Если какие-то кнопки в игре не работают, поставьте бесплатный мод GInput: сама игра почти не знает геймпадов.",
+                "Se algum botão não funcionar no jogo, use o mod gratuito GInput: o jogo em si quase não conhece "
+                "controles."};
+            static constexpr Text kNotConnected{
+                "No gamepad is connected. The menus show its buttons as soon as you press one.",
+                "Aucune manette n'est connectée. Les menus affichent ses boutons dès que vous en pressez un.",
+                "Kein Gamepad ist angeschlossen. Die Menüs zeigen seine Tasten, sobald du eine drückst.",
+                "Nessun controller è collegato. I menu mostrano i suoi pulsanti appena ne premi uno.",
+                "No hay ningún mando conectado. Los menús muestran sus botones en cuanto pulsas uno.",
+                "Геймпад не підключено. Меню покажуть його кнопки, щойно ви натиснете одну з них.",
+                "Геймпад не подключён. Меню покажут его кнопки, как только вы нажмёте одну из них.",
+                "Nenhum controle está conectado. Os menus mostram os botões dele assim que você apertar um."};
+            const float right = painter.GetCanvas().Width() - 40.0f;
+            const Rect area{frame.left - 50.0f * frame.scale, frame.Y(kTitleTop + 60.0f), right, frame.Y(900.0f)};
+            const float center = (area.left + area.right) * 0.5f;
+            const float pictureTop = (area.top + area.bottom) * 0.5f - 215.0f * frame.scale;
+            DrawSituationName(painter, frame, center, pictureTop, opacity);
+            gamepad_picture::Draw(painter, area, CurrentSituation(), frame.scale, opacity);
+            const menu_keys::Kind kind = menu_keys::GamepadKind();
+            if (kind != menu_keys::Kind::GInput)
+            {
+                painter.DrawString({center, area.bottom + 6.0f}, Tr(kind == menu_keys::Kind::None ? kNotConnected : kHint),
+                                   {fonts::Text(), 22.0f * frame.scale, kWhite.WithAlpha(200).Faded(opacity), 0.0f},
+                                   TextAlign::Center);
+            }
         }
 
         void DrawPicture(Painter& painter, const Frame& frame, const Placement& placement, float opacity)
@@ -612,12 +678,7 @@ namespace parallax::sa::controls_tab
             const float keyboardHeight = keyboard_picture::KeyboardHeight(keyboardWidth);
             const float top = frame.Y(kKeyboardTop);
 
-            // The situation's name, tied to the keyboard by a line.
-            const float center = frame.left + keyboardWidth * 0.5f;
-            painter.DrawString({center, frame.Y(kTitleTop)}, localization::Upper(Tr(CurrentSituation().name)),
-                               {fonts::Heading(), 38.0f * frame.scale, kWhite.Faded(opacity), 0.03f}, TextAlign::Center);
-            painter.FillVerticalGradient({center - 1.0f, frame.Y(kTitleTop + 36.0f), center + 1.0f, top - 4.0f},
-                                         kWhite.WithAlpha(190).Faded(opacity), kWhite.WithAlpha(90).Faded(opacity));
+            DrawSituationName(painter, frame, frame.left + keyboardWidth * 0.5f, top, opacity);
 
             keyboard_picture::DrawKeyboard(painter, {frame.left, top}, keyboardWidth, marks, opacity);
             keyboard_picture::DrawMouse(
@@ -675,7 +736,7 @@ namespace parallax::sa::controls_tab
             if (slots == 0)
             {
                 static constexpr Text kNotSet{"NOT SET", "NON DÉFINI", "NICHT BELEGT", "NON IMPOSTATO", "SIN ASIGNAR",
-                                              "НЕ ЗАДАНО", "НЕ ЗАДАНО"};
+                                              "НЕ ЗАДАНО", "НЕ ЗАДАНО", "SEM TECLA"};
                 const render::TextStyle style{fonts::Heading(), 24.0f * s, kGold.Faded(opacity), 0.04f};
                 painter.DrawStringInRect({row.left, row.top, right, row.bottom}, Tr(kNotSet), style, TextAlign::Right);
                 right -= painter.MeasureString(Tr(kNotSet), style) + kCapGap * s;
@@ -753,6 +814,11 @@ namespace parallax::sa::controls_tab
         DrawList(painter, opacity);
 
         const Frame frame = FrameFor(painter.GetCanvas());
+        if (ShowsGamepad())
+        {
+            DrawGamepad(painter, frame, opacity);
+            return;
+        }
         const Placement placement = Place(CurrentSituation());
         DrawPicture(painter, frame, placement, opacity);
         DrawBlocks(painter, frame, placement, opacity);
@@ -770,45 +836,49 @@ namespace parallax::sa::controls_tab
     std::span<const Prompt> Prompts()
     {
         static constexpr Text kChangeKeys{"CHANGE KEYS", "CHANGER LES TOUCHES", "TASTEN ÄNDERN", "CAMBIA TASTI",
-                                          "CAMBIAR TECLAS", "ЗМІНИТИ КЛАВІШІ", "ИЗМЕНИТЬ КЛАВИШИ"};
-        static constexpr Text kChange{"CHANGE", "CHANGER", "ÄNDERN", "CAMBIA", "CAMBIAR", "ЗМІНИТИ", "ИЗМЕНИТЬ"};
-        static constexpr Text kAdd{"ADD", "AJOUTER", "HINZUFÜGEN", "AGGIUNGI", "AÑADIR", "ДОДАТИ", "ДОБАВИТЬ"};
-        static constexpr Text kClear{"CLEAR", "EFFACER", "LÖSCHEN", "RIMUOVI", "QUITAR", "ОЧИСТИТИ", "ОЧИСТИТЬ"};
+                                          "CAMBIAR TECLAS", "ЗМІНИТИ КЛАВІШІ", "ИЗМЕНИТЬ КЛАВИШИ", "MUDAR TECLAS"};
+        static constexpr Text kChange{"CHANGE", "CHANGER", "ÄNDERN", "CAMBIA", "CAMBIAR", "ЗМІНИТИ", "ИЗМЕНИТЬ",
+                                      "MUDAR"};
+        static constexpr Text kAdd{"ADD", "AJOUTER", "HINZUFÜGEN", "AGGIUNGI", "AÑADIR", "ДОДАТИ", "ДОБАВИТЬ",
+                                   "ADICIONAR"};
+        static constexpr Text kClear{"CLEAR", "EFFACER", "LÖSCHEN", "RIMUOVI", "QUITAR", "ОЧИСТИТИ", "ОЧИСТИТЬ",
+                                     "LIMPAR"};
         static constexpr Text kRestoreAll{"RESTORE ALL", "TOUT RÉINITIALISER", "ALLES ZURÜCKSETZEN", "RIPRISTINA TUTTO",
-                                          "RESTABLECER TODO", "СКИНУТИ ВСЕ", "СБРОСИТЬ ВСЁ"};
+                                          "RESTABLECER TODO", "СКИНУТИ ВСЕ", "СБРОСИТЬ ВСЁ", "RESTAURAR TUDO"};
         static constexpr Text kRestoreDefaults{"RESTORE DEFAULTS", "VALEURS PAR DÉFAUT", "STANDARDWERTE",
                                                "VALORI PREDEFINITI", "VALORES PREDETERMINADOS", "СКИНУТИ ВКЛАДКУ",
-                                               "СБРОСИТЬ ВКЛАДКУ"};
-        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+                                               "СБРОСИТЬ ВКЛАДКУ", "RESTAURAR PADRÕES"};
+        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
         static constexpr Text kPressKey{"PRESS A KEY OR A MOUSE BUTTON", "APPUYEZ SUR UNE TOUCHE OU UN BOUTON",
                                         "TASTE ODER MAUSTASTE DRÜCKEN", "PREMI UN TASTO O UN PULSANTE DEL MOUSE",
                                         "PULSA UNA TECLA O UN BOTÓN DEL RATÓN", "НАТИСНІТЬ КЛАВІШУ АБО КНОПКУ МИШІ",
-                                        "НАЖМИТЕ КЛАВИШУ ИЛИ КНОПКУ МЫШИ"};
-        static constexpr Text kCancel{"CANCEL", "ANNULER", "ABBRECHEN", "ANNULLA", "CANCELAR", "СКАСУВАТИ", "ОТМЕНА"};
+                                        "НАЖМИТЕ КЛАВИШУ ИЛИ КНОПКУ МЫШИ", "PRESSIONE UMA TECLA OU UM BOTÃO DO MOUSE"};
+        static constexpr Text kCancel{"CANCEL", "ANNULER", "ABBRECHEN", "ANNULLA", "CANCELAR", "СКАСУВАТИ", "ОТМЕНА",
+                                      "CANCELAR"};
 
         static constexpr std::array<Prompt, 3> kOnOption{{
-            {kRestoreAll, "R"},
-            {kRestoreDefaults, "DEL"},
-            {kBack, "BACKSPACE"},
+            {kRestoreAll, "R", Button::Y},
+            {kRestoreDefaults, "DEL", Button::X},
+            {kBack, "BACKSPACE", Button::B},
         }};
         static constexpr std::array<Prompt, 4> kOnSituation{{
             {kChangeKeys, "ENTER"},
-            {kRestoreAll, "R"},
-            {kRestoreDefaults, "DEL"},
-            {kBack, "BACKSPACE"},
+            {kRestoreAll, "R", Button::Y},
+            {kRestoreDefaults, "DEL", Button::X},
+            {kBack, "BACKSPACE", Button::B},
         }};
         static constexpr std::array<Prompt, 3> kOnKey{{
-            {kChange, "ENTER"},
-            {kClear, "DEL"},
-            {kBack, "BACKSPACE"},
+            {kChange, "ENTER", Button::A},
+            {kClear, "DEL", Button::X},
+            {kBack, "BACKSPACE", Button::B},
         }};
         static constexpr std::array<Prompt, 2> kOnFreePlace{{
-            {kAdd, "ENTER"},
-            {kBack, "BACKSPACE"},
+            {kAdd, "ENTER", Button::A},
+            {kBack, "BACKSPACE", Button::B},
         }};
         static constexpr std::array<Prompt, 2> kListening{{
             {kPressKey},
-            {kCancel, "ESC"},
+            {kCancel, "ESC", Button::B},
         }};
 
         const State& state = Current();
@@ -818,7 +888,7 @@ namespace parallax::sa::controls_tab
         }
         if (state.focus == Focus::List)
         {
-            if (SelectedOption())
+            if (SelectedOption() || menu_keys::ByGamepad())
             {
                 return kOnOption;
             }

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -32,4 +33,13 @@ namespace parallax::files
     // Throw FileError if the file is damaged. A texture in a format that the game doesn't use on the PC is left out.
     std::vector<TextureSummary> SummarizeTextures(Bytes data);
     std::vector<OpacityPicture> ReadOpacity(Bytes data);
+
+    struct ColorPicture
+    {
+        std::uint32_t width = 0;
+        std::uint32_t height = 0;
+        std::vector<std::uint32_t> pixels; // 0xRRGGBB, the first row at the top
+    };
+    // The largest level of the first texture. Nothing if there is none that can be read.
+    std::optional<ColorPicture> ReadColors(Bytes data);
 }
