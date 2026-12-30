@@ -16,7 +16,7 @@ namespace parallax::sa::multiplayer
         if (!active && GetModuleHandleW(L"samp.dll"))
         {
             active = true;
-            log::Info("SA-MP is in the game: no start screen, no saves, and no fog on the map");
+            log::Info("SA-MP is in the game: the pause menu has only Map, Settings and Quit Game");
         }
         return active;
     }

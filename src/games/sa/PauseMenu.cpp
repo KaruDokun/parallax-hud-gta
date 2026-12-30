@@ -113,10 +113,12 @@ namespace parallax::sa::pause_menu
              Action::QuitGame,
              6},
         }};
-        // On a server there is no game to load and none to start again.
-        constexpr std::array<Item, 5> kMultiplayerItems{kMainItems[0], kMainItems[2], kMainItems[3], kMainItems[4],
-                                                        kMainItems[5]};
-        static_assert(kMainItems[1].action == Action::OpenGame);
+        // On a server there is no game to load or to start again, no story to read about, and the server keeps the
+        // progress.
+        constexpr std::array<Item, 3> kMultiplayerItems{kMainItems[0], kMainItems[4], kMainItems[5]};
+        static_assert(kMultiplayerItems[0].action == Action::OpenMap &&
+                      kMultiplayerItems[1].action == Action::OpenSettings &&
+                      kMultiplayerItems[2].action == Action::QuitGame);
 
         constexpr Text kGameHeading{"Game", "Partie", "Spiel", "Partita", "Partida", "Гра", "Игра"};
         // Saves are deleted on the Load Game screen.
