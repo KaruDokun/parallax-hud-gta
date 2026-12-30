@@ -70,8 +70,8 @@ namespace parallax::sa::menu_keys
         }
 
         // DualShock 4 and DualSense number their buttons in the same way. The game would take them for those of an older
-        // gamepad and call Square Circle.
-        Reading ReadSony()
+        // gamepad and call Square Circle. The sticks come from the game, and `hasKeys` means that they are the keyboard's.
+        Reading ReadSony(bool hasKeys)
         {
             const DIJOYSTATE2& state = ControlsManager.m_currPadState;
             constexpr std::array kOrder{Button::X,  Button::A,  Button::B,    Button::Y,     Button::LB, Button::RB,
@@ -88,6 +88,10 @@ namespace parallax::sa::menu_keys
                 reading[Button::Right] = hat >= 4500 && hat <= 13500;
                 reading[Button::Down] = hat >= 13500 && hat <= 22500;
                 reading[Button::Left] = hat >= 22500 && hat <= 31500;
+            }
+            if (hasKeys)
+            {
+                return reading;
             }
             const CControllerState& game = CPad::GetPad(0)->NewState;
             const bool onStick = LOWORD(hat) == 0xFFFF; // the game mixes the D-pad into the stick
@@ -156,19 +160,19 @@ namespace parallax::sa::menu_keys
                 state.kind = Kind::None;
                 return std::nullopt;
             }
+            // While no menu is open, the game takes the keys for a gamepad too: Space is Cross then, and W is the stick. So
+            // a key that is held down leaves out what the game has understood. This runs before the game reads its keys, so
+            // all of that is one frame old, and a key that was just let go counts too.
+            const bool keysNow = input::AnythingDown() || input::Wheel() != 0.0f;
+            const bool hasKeys = !FrontEndMenuManager.m_bMenuActive && (keysNow || state.hadKeys);
+            state.hadKeys = keysNow;
             if (!hasGInput && *reinterpret_cast<const DWORD*>(kJoystickVendor) == kSony)
             {
-                state.kind = Kind::Sony; // read right from the joystick, not from the game's own mapping
-                return ReadSony();
+                state.kind = Kind::Sony; // the buttons come right from the joystick, not from the game's own mapping
+                return ReadSony(hasKeys);
             }
             state.kind = hasGInput ? Kind::GInput : Kind::Other;
-            // While no menu is open, the game puts what the keys mean in there too: Space is Cross then. So a key that
-            // is held down leaves the gamepad out. This runs before the game reads its keys, so what is in there is one
-            // frame old: a key that was just let go counts too.
-            const bool keysNow = input::AnythingDown() || input::Wheel() != 0.0f;
-            const bool keys = keysNow || state.hadKeys;
-            state.hadKeys = keysNow;
-            if (!FrontEndMenuManager.m_bMenuActive && keys)
+            if (hasKeys)
             {
                 return std::nullopt;
             }

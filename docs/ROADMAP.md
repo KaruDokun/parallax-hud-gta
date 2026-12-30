@@ -152,7 +152,7 @@ Nothing of the stock menu is left: every page has the look of the mod, and all o
 | [#132][132] | The CJ tab ✓ |
 | [#139][139] | Brazilian Portuguese ✓ |
 | [#137][137] | Test with real gamepads |
-| [#138][138] | Release v0.2.4 |
+| [#138][138] | Release v0.2.4 ✓ |
 
 ---
 
