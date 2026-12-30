@@ -298,7 +298,7 @@ namespace parallax::sa::diagnostics
                     return NameOf(script->m_szName);
                 }
             }
-            return NameOf("unknown"); // a script of a mod has said that this is a mission
+            return {}; // for a moment after a save is loaded, there is a mission without a script
         }
 
         void TakeSnapshot()
