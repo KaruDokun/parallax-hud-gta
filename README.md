@@ -88,7 +88,7 @@ The keys for each screen are shown at the bottom right.
 
 The mouse works in the pause menu, on its tabs and on the map. On the CJ tab, **Z** and **X** or the right stick turn CJ round.
 
-The mod finds gamepads of the Xbox kind by itself, and with them everything that Steam Input or DS4Windows shows as one. Settings, Controls, **Button Icons** chooses which buttons the prompts show. For playing, not only for the menus, the mod [GInput](https://cookieplmonster.github.io/mods/gta-sa/#ginput) is worth having: the game itself barely knows gamepads.
+The mod finds gamepads of the Xbox kind, DualShock 4 and DualSense by itself, and also everything that Steam Input, DS4Windows or GInput pass on. Settings, Controls, **Button Icons** chooses which buttons the prompts show. For playing, not only for the menus, the mod [GInput](https://cookieplmonster.github.io/mods/gta-sa/#ginput) is worth having: the game itself barely knows gamepads.
 
 ### On the map
 
