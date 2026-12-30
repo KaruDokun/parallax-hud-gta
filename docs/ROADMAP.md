@@ -131,6 +131,28 @@ The map of San Andreas as one 3D scene in the style of GTA 6: flat from above, t
 - v0.2.2: the mods of Mod Loader in the settings, and a start menu without the panorama ✓
 - v0.2.3: support for SA-MP, fixes for Proper Shaders and mods for effects, and a map that can be drawn faster
 
+### v0.2.4: The whole menu
+
+Nothing of the stock menu is left: every page has the look of the mod, and all of it works with a gamepad.
+
+| Issue | Task |
+|---|---|
+| [#125][125] | Research: the pages of the menu that are still stock ✓ |
+| [#126][126] | Design: mockups of the whole menu ✓ |
+| [#127][127] | One place for keyboard, mouse and gamepad input ✓ |
+| [#34][34] | Button prompts for Xbox and PlayStation ✓ |
+| [#128][128] | Questions and messages in one style ✓ |
+| [#129][129] | Tabs above the map ✓ |
+| [#130][130] | Brief ✓ |
+| [#131][131] | Stats ✓ |
+| [#133][133] | Save Game in a safehouse ✓ |
+| [#136][136] | The gamepad in Settings, Controls ✓ |
+| [#135][135] | The map before the 3D map is ready |
+| [#134][134] | A loading screen |
+| [#132][132] | The CJ tab |
+| [#137][137] | Test with real gamepads |
+| [#138][138] | Release v0.2.4 |
+
 ---
 
 ## Later versions
@@ -152,9 +174,6 @@ Picked up in the version that first needs it:
 
 ## Backlog
 
-- Tabs above the map: character (CJ skills), Journal (Brief), Progress (Stats).
-- Restyled Save Game page.
-- Key prompts for a gamepad ([#34][34]).
 - The mouse on the start screen and in the settings.
 - Restyled game texts: help boxes, subtitles, mission objectives, notifications.
 - Weapon and radio wheels — if we decide to port them.
@@ -208,3 +227,17 @@ Picked up in the version that first needs it:
 [76]: https://github.com/anc1eeent/parallax-hud-gta/issues/76
 [77]: https://github.com/anc1eeent/parallax-hud-gta/issues/77
 [78]: https://github.com/anc1eeent/parallax-hud-gta/issues/78
+[125]: https://github.com/anc1eeent/parallax-hud-gta/issues/125
+[126]: https://github.com/anc1eeent/parallax-hud-gta/issues/126
+[127]: https://github.com/anc1eeent/parallax-hud-gta/issues/127
+[128]: https://github.com/anc1eeent/parallax-hud-gta/issues/128
+[129]: https://github.com/anc1eeent/parallax-hud-gta/issues/129
+[130]: https://github.com/anc1eeent/parallax-hud-gta/issues/130
+[131]: https://github.com/anc1eeent/parallax-hud-gta/issues/131
+[132]: https://github.com/anc1eeent/parallax-hud-gta/issues/132
+[133]: https://github.com/anc1eeent/parallax-hud-gta/issues/133
+[134]: https://github.com/anc1eeent/parallax-hud-gta/issues/134
+[135]: https://github.com/anc1eeent/parallax-hud-gta/issues/135
+[136]: https://github.com/anc1eeent/parallax-hud-gta/issues/136
+[137]: https://github.com/anc1eeent/parallax-hud-gta/issues/137
+[138]: https://github.com/anc1eeent/parallax-hud-gta/issues/138

@@ -47,7 +47,9 @@ The pause menu is a side panel over a blurred frame of the game, and Load Game s
 
 Everything is in the game's five languages, English, French, German, Italian and Spanish, and also in Ukrainian and Russian.
 
-Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in version 0.3: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
+Brief and Stats are tabs next to the map: everything people have said and missions have asked for, and the statistics with bars for the skills. Saving in a safehouse has the same look as Load Game. The whole menu works with a gamepad, and the prompts show the buttons of an Xbox or a PlayStation one.
+
+A new HUD and a minimap come in version 0.3: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 
 ## Installation
 
@@ -71,31 +73,35 @@ You need GTA San Andreas **1.0 US**. With any other version the mod stays off, a
 
 The keys for each screen are shown at the bottom right.
 
-| Key | What it does |
-|---|---|
-| **↑ ↓** | Choose a line |
-| **← →** | Change an option |
-| **Enter** | Open or apply |
-| **Backspace**, **Esc** | Back |
-| **Q**, **E** | Previous and next settings tab |
-| **Del** | Restore the defaults of a tab, clear a key, or delete a save |
-| **+ −** | Priority of a mod |
+| Keyboard | Xbox | PlayStation | What it does |
+|---|---|---|---|
+| **↑ ↓** | D-pad, left stick | D-pad, left stick | Choose a line |
+| **← →** | D-pad, left stick | D-pad, left stick | Change an option |
+| **Enter** | **A** | **Cross** | Open or apply |
+| **Backspace**, **Esc** | **B** | **Circle** | Back |
+| **Q**, **E** | **LB**, **RB** | **L1**, **R1** | Previous and next tab |
+| **Page Up**, **Page Down**, wheel | right stick | right stick | Scroll |
+| **Del** | **X** | **Square** | Delete a save, clear a key, or restore the defaults of a tab |
+| **R** | **Y** | **Triangle** | Restore all settings |
+| **+ −** | **LT**, **RT** | **L2**, **R2** | Priority of a mod |
+| **Esc** in the game | **Start** | **Start** | Open the pause menu |
 
-The mouse and the gamepad work in the pause menu and on the map.
+The mouse works in the pause menu, on its tabs and on the map.
+
+The mod finds gamepads of the Xbox kind by itself, and with them everything that Steam Input or DS4Windows shows as one. Settings, Controls, **Button Icons** chooses which buttons the prompts show. For playing, not only for the menus, the mod [GInput](https://cookieplmonster.github.io/mods/gta-sa/#ginput) is worth having: the game itself barely knows gamepads.
 
 ### On the map
 
 | Keyboard | Mouse | Gamepad | What it does |
 |---|---|---|---|
 | **W A S D**, arrows | drag | left stick | Move |
-| **+ −**, **Page Up**, **Page Down** | wheel | right stick, **L2**, **R2** | Zoom |
-| **Q**, **E** | drag with the right button | right stick | Turn |
+| **+ −**, **Page Up**, **Page Down** | wheel | right stick, **LT**, **RT** | Zoom |
+| **Z**, **X** | drag with the right button | right stick | Turn |
 | **T** | | press the right stick | 2D or 3D view |
 | **C** | | press the left stick | Go to the player |
-| **Enter** | click | **Square** | Set or remove the waypoint |
+| **Enter** | click | **X** | Set or remove the waypoint |
 | **Tab** | click on an icon at the left | D-pad | Index of all places |
-| **G** | | **L1** | Hide or show gang territories |
-| **Backspace**, **Esc** | | **Triangle** | Back |
+| **G** | | **Y** | Hide or show gang territories |
 
 ## Principles
 
@@ -155,6 +161,8 @@ ParallaxHUD is made by **Ivan Fedorchuk**: [GitHub](https://github.com/anc1eeent
 | [Saira ExtraCondensed](https://github.com/Omnibus-Type/Saira) font | The Saira Project Authors | [SIL OFL 1.1](assets/fonts/SairaExtraCondensed/OFL.txt) |
 | [Wix Madefor Text](https://github.com/wix/wixmadefor) font, for Cyrillic names | The Wix Madefor Project Authors | [SIL OFL 1.1](assets/fonts/WixMadeforText/OFL.txt) |
 | [Sofia Sans Extra Condensed](https://github.com/lettersoup/Sofia-Sans) font, for Cyrillic names | The Sofia Sans Project Authors | [SIL OFL 1.1](assets/fonts/SofiaSansExtraCondensed/OFL.txt) |
+| Picture of the Xbox gamepad, from the [Gamepad Asset Pack](https://github.com/AL2009man/Gamepad-Asset-Pack), without its logos | Al. Lopez (AL2009man) | [MIT](assets/ui/input/gamepad-xbox.LICENSE.txt) |
+| Outline of the PlayStation gamepad, after [Input Prompts](https://kenney.nl/assets/input-prompts) | Kenney | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | [stb_truetype, stb_rect_pack, stb_image](https://github.com/nothings/stb) | Sean Barrett | [Public domain or MIT](third_party/stb/LICENSE) |
 | [JSON for Modern C++](https://github.com/nlohmann/json) | Niels Lohmann | [MIT](third_party/nlohmann/LICENSE.MIT) |
 | [meshoptimizer](https://github.com/zeux/meshoptimizer) | Arseny Kapoulkine | [MIT](third_party/meshoptimizer/LICENSE.md) |
