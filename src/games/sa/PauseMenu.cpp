@@ -235,6 +235,14 @@ namespace parallax::sa::pause_menu
             return found == items.end() ? 0 : static_cast<int>(found - items.begin());
         }
 
+        // The place of an item of the main page on the stock pause page.
+        int StockEntryOf(Action action)
+        {
+            return kMainItems[static_cast<std::size_t>(
+                                  FindRow(Page::Main, [action](const Item& item) { return item.action == action; }))]
+                .stockEntry;
+        }
+
         void ShowPage(Page page, int row)
         {
             gState.page = page;
@@ -312,8 +320,9 @@ namespace parallax::sa::pause_menu
                 menu.SwitchToNewScreen(MENUPAGE_BRIEFS);
                 break;
             case Action::OpenStats:
-                // The number of this page is 0, which the game takes for "where the current page's first item
-                // leads". On the pause page that is Stats, so it works out.
+                // The number of this page is 0, which the game takes for "where the selected item of the stock page
+                // leads". That is still Brief or Map if one of them was open before, so Stats has to be selected.
+                menu.m_nCurrentMenuEntry = StockEntryOf(Action::OpenStats);
                 menu.SwitchToNewScreen(MENUPAGE_STATS);
                 break;
             case Action::OpenSettings:
