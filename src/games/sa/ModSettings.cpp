@@ -25,6 +25,7 @@ namespace parallax::sa::mod_settings
             bool panorama = true;
             bool mapFog = true;
             bool mapTerritories = true;
+            int mapHeight = 0;
             Menus menuLanguage = Menus::LikeGame;
         };
 
@@ -68,6 +69,14 @@ namespace parallax::sa::mod_settings
                     settings.menuLanguage = static_cast<Menus>(known - kLanguages.begin());
                 }
             }
+            if (const auto found = root.find("mapResolution"); found != root.end() && found->is_number_integer())
+            {
+                const auto known = std::ranges::find(kMapHeights, found->get<int>());
+                if (known != kMapHeights.end())
+                {
+                    settings.mapHeight = *known;
+                }
+            }
             return settings;
         }
 
@@ -79,6 +88,10 @@ namespace parallax::sa::mod_settings
             if (settings.menuLanguage != Menus::LikeGame)
             {
                 root["menuLanguage"] = kLanguages[static_cast<std::size_t>(settings.menuLanguage)];
+            }
+            if (settings.mapHeight > 0)
+            {
+                root["mapResolution"] = settings.mapHeight;
             }
             std::ofstream file(File(), std::ios::trunc);
             file << root.dump(4) << '\n';
@@ -144,5 +157,15 @@ namespace parallax::sa::mod_settings
     void SetMapTerritories(bool on)
     {
         Change(&Settings::mapTerritories, on);
+    }
+
+    int MapHeight()
+    {
+        return Current().mapHeight;
+    }
+
+    void SetMapHeight(int pixels)
+    {
+        Change(&Settings::mapHeight, pixels);
     }
 }

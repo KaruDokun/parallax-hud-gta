@@ -142,7 +142,7 @@ Unlike in GTA 6, the keys are changed right in the preview: Enter goes from the 
 
 Because the mod changes the same fields and calls `SaveSettings`, the file format stays the game's own, and removing the mod leaves the settings as they were set.
 
-The game has no option for the fog on the map, so **Map Fog** is the mod's own. It is kept in `ParallaxHUD/settings.json`; without this file the fog is on. The same file remembers whether the map shows the territories of the gangs, which is switched on the map itself, and what lies behind the start menu (**Start Menu**, see [start-menu-panorama.md](start-menu-panorama.md)). The **Mods** tab changes the settings of Mod Loader: see [mod-loader.md](mod-loader.md).
+The game has no option for the fog on the map, so **Map Fog** is the mod's own. It is kept in `ParallaxHUD/settings.json`; without this file the fog is on. The same file remembers whether the map shows the territories of the gangs, which is switched on the map itself, and what lies behind the start menu (**Start Menu**, see [start-menu-panorama.md](start-menu-panorama.md)). **Map Resolution** is there as `mapResolution` (540, 720 or 900 rows of pixels); without it the 3D map is as sharp as the screen. The **Mods** tab changes the settings of Mod Loader: see [mod-loader.md](mod-loader.md).
 
 ## Approach
 

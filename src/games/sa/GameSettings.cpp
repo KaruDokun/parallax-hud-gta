@@ -130,6 +130,14 @@ namespace parallax::sa::game_settings
             localization::Same("English"),  localization::Same("Français"), localization::Same("Deutsch"),
             localization::Same("Italiano"), localization::Same("Español"),
         };
+        // In the order of mod_settings::kMapHeights.
+        constexpr std::array<Text, mod_settings::kMapHeights.size()> kMapResolutions{
+            localization::Same("540p"),
+            localization::Same("720p"),
+            localization::Same("900p"),
+            Text{"Same as Screen", "Comme l'écran", "Wie der Bildschirm", "Come lo schermo", "Como la pantalla",
+                 "Як в екрана", "Как у экрана"},
+        };
         // In the order of mod_settings::Menus.
         constexpr std::array<Text, 4> kMenuLanguages{
             Text{"Same as the Game", "Comme le jeu", "Wie das Spiel", "Come il gioco", "Como el juego", "Як у грі",
@@ -454,6 +462,35 @@ namespace parallax::sa::game_settings
                 .get = [] { return static_cast<int>(mod_settings::MapFog()); },
                 .set = [](int value) { mod_settings::SetMapFog(value != 0); },
                 .restore = [] { mod_settings::SetMapFog(true); },
+            },
+            Option{
+                .label = {"Map Resolution", "Résolution de la carte", "Kartenauflösung", "Risoluzione della mappa",
+                          "Resolución del mapa", "Роздільність карти", "Разрешение карты"},
+                .description = {
+                    "Choose less if the 3D map is slow on your PC. The map gets softer, names and icons stay sharp.",
+                    "Réduisez-la si la carte 3D est lente sur votre PC. La carte devient plus floue, les noms et les "
+                    "icônes restent nets.",
+                    "Wähle weniger, wenn die 3D-Karte auf deinem PC langsam ist. Die Karte wird weicher, Namen und "
+                    "Symbole bleiben scharf.",
+                    "Riducila se la mappa 3D è lenta sul tuo PC. La mappa diventa più morbida, nomi e icone restano "
+                    "nitidi.",
+                    "Redúcela si el mapa 3D va lento en tu PC. El mapa se ve más suave; los nombres y los iconos siguen "
+                    "nítidos.",
+                    "Оберіть меншу, якщо 3D-карта на вашому ПК гальмує. Карта стане м'якшою, назви й значки лишаться "
+                    "чіткими.",
+                    "Выберите меньшее, если 3D-карта на вашем ПК тормозит. Карта станет мягче, названия и значки "
+                    "останутся чёткими.",
+                },
+                .kind = Kind::Choice,
+                .choices = kMapResolutions,
+                .get = [] {
+                    const auto& heights = mod_settings::kMapHeights;
+                    return static_cast<int>(std::ranges::find(heights, mod_settings::MapHeight()) - heights.begin());
+                },
+                .set = [](int value) {
+                    mod_settings::SetMapHeight(mod_settings::kMapHeights[static_cast<std::size_t>(value)]);
+                },
+                .restore = [] { mod_settings::SetMapHeight(0); },
             },
         };
 

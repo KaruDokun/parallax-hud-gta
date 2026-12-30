@@ -28,6 +28,10 @@ namespace parallax::map
         // lost, when it shuts down and when the map closes; the next Draw() makes it all again.
         void ReleaseVideoMemory();
 
+        // The map is drawn with this many rows of pixels at most and stretched over the screen, which is faster on a
+        // slow video card. Zero draws every pixel of the screen.
+        void LimitHeight(int pixels);
+
         // What the last picture took.
         struct Stats
         {
@@ -106,6 +110,7 @@ namespace parallax::map
         std::vector<bool> buriedTiles_;
         std::vector<bool> buriedBars_;
         int mostSamples_ = 8; // to try; a slow video card gets fewer
+        UINT mostRows_ = 0;   // of the picture; zero for as many as the screen has
         Clock::time_point nextCheck_; // of the video card's speed
         Clock::time_point lastDraw_;
         float frameMilliseconds_ = 0.0f; // from one drawing to the next while the map moves, on average

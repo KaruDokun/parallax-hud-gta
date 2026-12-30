@@ -336,8 +336,8 @@ namespace parallax::sa::map_screen
         void LogClosed(const State& state)
         {
             const float seconds = SecondsBetween(state.openedAt, Clock::now());
-            log::Info("Map closed after {:.0f} s, {:.0f} frames per second", seconds,
-                      static_cast<float>(state.frames) / std::max(seconds, 0.001f));
+            log::Info("Map closed after {:.0f} s, {:.0f} frames per second, {:.1f} ms on the video card", seconds,
+                      static_cast<float>(state.frames) / std::max(seconds, 0.001f), state.renderer.GpuMilliseconds());
         }
     }
 
@@ -382,6 +382,7 @@ namespace parallax::sa::map_screen
         {
             state.motion.JumpTo(player.x, player.y, kOpeningDistance, state.scene->heights);
         }
+        state.renderer.LimitHeight(mod_settings::MapHeight());
         state.open = true;
         state.mouseX = std::clamp(FrontEndMenuManager.m_nMouseTempPosX, 0, static_cast<int>(SCREEN_WIDTH));
         state.mouseY = std::clamp(FrontEndMenuManager.m_nMouseTempPosY, 0, static_cast<int>(SCREEN_HEIGHT));
@@ -428,8 +429,8 @@ namespace parallax::sa::map_screen
         bug_report::Cancel();
 #endif
         RestoreFrameLimiter(state);
+        LogClosed(state); // before the renderer forgets what it has measured
         state.renderer.ReleaseVideoMemory();
-        LogClosed(state);
     }
 
     bool IsOpen()
