@@ -291,6 +291,10 @@ namespace parallax::sa::map_screen
         // Other mods have limiters of their own for the menus. Windowed Mode 2.0 waits after every frame while the
         // menu is open, for 30 frames per second unless its settings say something else. So while the frame with the
         // map goes to the screen, the game says that no menu is open.
+        //
+        // The game's own limiter has to be back at that moment. The game also takes this setting for VSync, and in full
+        // screen it restarts Direct3D as soon as it changes. That takes time, and Proper Shaders doesn't survive it: the
+        // game crashes or its picture stays black. Only the wait of the game's main loop should see the limiter off.
         auto& ShowFrameEvent()
         {
             // The call of RsCameraShowRaster in Idle. A local static for the same reason as in Current().
@@ -300,9 +304,13 @@ namespace parallax::sa::map_screen
             return event;
         }
 
-        void HideMenuFromLimiters()
+        void BeforeShowFrame()
         {
             State& state = Current();
+            if (state.savedLimiter)
+            {
+                FrontEndMenuManager.m_bPrefsVsync = *state.savedLimiter;
+            }
             if (state.open && FrontEndMenuManager.m_bMenuActive)
             {
                 state.menuHidden = true;
@@ -310,9 +318,13 @@ namespace parallax::sa::map_screen
             }
         }
 
-        void ShowMenuAgain()
+        void AfterShowFrame()
         {
             State& state = Current();
+            if (state.savedLimiter)
+            {
+                FrontEndMenuManager.m_bPrefsVsync = false;
+            }
             if (state.menuHidden)
             {
                 state.menuHidden = false;
@@ -332,9 +344,17 @@ namespace parallax::sa::map_screen
     void Install()
     {
         map_icons::Install();
-        ShowFrameEvent().before += [] { HideMenuFromLimiters(); };
-        ShowFrameEvent().after += [] { ShowMenuAgain(); };
-        plugin::Events::d3dLostEvent += [] { Current().renderer.ReleaseVideoMemory(); };
+        ShowFrameEvent().before += [] { BeforeShowFrame(); };
+        ShowFrameEvent().after += [] { AfterShowFrame(); };
+        plugin::Events::d3dLostEvent += []
+        {
+            State& state = Current();
+            if (state.open)
+            {
+                log::Info("Map: Direct3D restarts while the map is open");
+            }
+            state.renderer.ReleaseVideoMemory();
+        };
         plugin::Events::shutdownRwEvent += []
         {
             State& state = Current();
