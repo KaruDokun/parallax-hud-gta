@@ -73,7 +73,7 @@ The template asks for:
 
 To release a version:
 
-1. In a pull request, set the version in `src/core/Version.h` and describe the changes in `CHANGELOG.md` under a heading such as `## 0.1.0`. The text below that heading becomes the release notes.
+1. In a pull request, set the version in `src/core/Version.h` and describe the changes in `CHANGELOG.md` under a heading such as `## 0.1.0`. The text below that heading becomes the release notes. For a final version, `docs/releases/v0.1.0.md` takes its place if it is there.
 2. After the merge, tag `main` with a release candidate, such as `v0.1.0-rc.1`, and test the zip from its pre-release. If something has to be fixed, merge the fix and tag `v0.1.0-rc.2`.
 3. Tag the tested commit with `v0.1.0`, and close the milestone.
 
