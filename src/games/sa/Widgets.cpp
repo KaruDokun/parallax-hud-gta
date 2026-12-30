@@ -229,37 +229,41 @@ namespace parallax::sa::widgets
         painter.FillRect({bar.left, bar.top, bar.left + width * share, bar.bottom}, kWhite.Faded(opacity));
     }
 
-    float DrawParagraph(Painter& painter, render::Vec2 topLeft, float width, std::string_view text,
-                        const TextStyle& style, float lineHeight)
+    std::vector<std::string> BreakLines(const Painter& painter, float width, std::string_view text, const TextStyle& style)
     {
-        float y = topLeft.y;
+        std::vector<std::string> lines;
         std::string line;
         std::size_t start = 0;
         while (start < text.size())
         {
-            std::size_t end = text.find(' ', start);
-            if (end == std::string_view::npos)
-            {
-                end = text.size();
-            }
+            const std::size_t end = std::min(text.find(' ', start), text.size());
             const std::string_view word = text.substr(start, end - start);
             start = end + 1;
             if (word.empty())
             {
                 continue;
             }
-
             std::string candidate = line.empty() ? std::string(word) : line + ' ' + std::string(word);
             // A word that doesn't fit on its own still gets a line of its own.
             if (!line.empty() && painter.MeasureString(candidate, style) > width)
             {
-                painter.DrawString({topLeft.x, y}, line, style);
-                y += lineHeight;
+                lines.push_back(std::move(line));
                 candidate = std::string(word);
             }
             line = std::move(candidate);
         }
         if (!line.empty())
+        {
+            lines.push_back(std::move(line));
+        }
+        return lines;
+    }
+
+    float DrawParagraph(Painter& painter, render::Vec2 topLeft, float width, std::string_view text,
+                        const TextStyle& style, float lineHeight)
+    {
+        float y = topLeft.y;
+        for (const std::string& line : BreakLines(painter, width, text, style))
         {
             painter.DrawString({topLeft.x, y}, line, style);
             y += lineHeight;

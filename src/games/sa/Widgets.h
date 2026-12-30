@@ -4,7 +4,9 @@
 #pragma once
 
 #include <span>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "core/Gamepad.h"
 #include "core/render/Color.h"
@@ -98,4 +100,8 @@ namespace parallax::sa::widgets
     // capital letters of the first line. Returns where the next line would start.
     float DrawParagraph(render::Painter& painter, render::Vec2 topLeft, float width, std::string_view text,
                         const render::TextStyle& style, float lineHeight);
+
+    // The same lines, without drawing them.
+    std::vector<std::string> BreakLines(const render::Painter& painter, float width, std::string_view text,
+                                        const render::TextStyle& style);
 }

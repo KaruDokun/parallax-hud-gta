@@ -8,8 +8,10 @@
 #pragma once
 
 #include <optional>
+#include <string>
 
 #include "core/render/Painter.h"
+#include "games/sa/StartupLoad.h"
 
 namespace parallax::sa::load_screen
 {
@@ -62,4 +64,10 @@ namespace parallax::sa::load_screen
     std::optional<Action> HandleInput(const Keys& keys);
 
     void Draw(render::Painter& painter, float opacity);
+
+    // How a save is called: "Tagging Up Turf", or "Save 3" when the file doesn't tell.
+    std::string Name(const startup::SaveSlot& save);
+
+    // "Los Santos  ·  12:07"
+    std::string PlaceAndTime(const save::Info& info);
 }

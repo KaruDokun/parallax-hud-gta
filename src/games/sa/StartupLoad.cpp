@@ -7,6 +7,7 @@
 #include <C_PcSave.h>
 #include <CLoadingScreen.h>
 #include <CMenuManager.h>
+#include <extensions/Screen.h>
 
 #include <shellapi.h>
 
@@ -22,8 +23,11 @@
 #include <vector>
 
 #include "core/Log.h"
+#include "core/render/Canvas.h"
+#include "core/render/Painter.h"
 #include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
+#include "games/sa/LoadingView.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/Multiplayer.h"
 #include "games/sa/Panorama.h"
@@ -44,6 +48,10 @@ namespace parallax::sa::startup
         constexpr std::uintptr_t kTitleFadeOut = 0x590990;
         // CLoadingScreen::DoPCScreenChange switches the loading screen to the next picture, with a fade.
         constexpr std::uintptr_t kLoadingScreenChange = 0x590AC0;
+        // CLoadingScreen::RenderSplash draws the picture of the loading screen.
+        constexpr std::uintptr_t kRenderSplash = 0x58FF60;
+        // The game counts the steps of its loading up to this number.
+        constexpr int kAllChunks = 140;
 
         enum class Decision
         {
@@ -56,6 +64,7 @@ namespace parallax::sa::startup
         Decision gDecision = Decision::Pending;
         bool gLoadRequested = false;
         bool gHoldTitleScreen = false;
+        int gFirstChunk = 0; // where the count stood when the title picture became the loading screen
         Clock::time_point gLoadRequestedAt;
 
         // A function-local static for the same reason as the hooks below.
@@ -77,6 +86,30 @@ namespace parallax::sa::startup
         {
             static SafetyHookInline hook;
             return hook;
+        }
+
+        SafetyHookInline& RenderSplashHook()
+        {
+            static SafetyHookInline hook;
+            return hook;
+        }
+
+        // The title picture says how far the loading is, with the same line as the mod's own loading screen.
+        void __cdecl RenderSplash()
+        {
+            RenderSplashHook().ccall<void>();
+            if (!gHoldTitleScreen)
+            {
+                return;
+            }
+            const bool isLeaving = CLoadingScreen::m_bFading && CLoadingScreen::m_bFadeOutCurrSplashToBlack;
+            const float left = isLeaving ? 1.0f - static_cast<float>(static_cast<unsigned char>(CLoadingScreen::m_FadeAlpha)) / 255.0f
+                                         : 1.0f;
+            const float share = static_cast<float>(CLoadingScreen::m_numChunksLoaded - gFirstChunk) /
+                                static_cast<float>(std::max(1, kAllChunks - gFirstChunk));
+            const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
+            render::Painter painter(canvas);
+            loading_view::DrawLine(painter, share, left);
         }
 
         // While the startup world loads, the loading screen stays on the title picture (the first one,
@@ -168,6 +201,7 @@ namespace parallax::sa::startup
 
             gLoadRequested = true;
             gHoldTitleScreen = true;
+            gFirstChunk = CLoadingScreen::m_numChunksLoaded;
             gLoadRequestedAt = Clock::now();
         }
 
@@ -281,6 +315,13 @@ namespace parallax::sa::startup
             log::Warning("Couldn't hook the loading screen: it will switch pictures as usual");
         }
 
+        RenderSplashHook() = safetyhook::create_inline(reinterpret_cast<void*>(kRenderSplash),
+                                                       reinterpret_cast<void*>(&RenderSplash));
+        if (!RenderSplashHook())
+        {
+            log::Warning("Couldn't hook the picture of the loading screen: it won't show how far it is");
+        }
+
         plugin::Events::menuDrawingEvent += []
         {
             static bool handled = false;
@@ -345,8 +386,8 @@ namespace parallax::sa::startup
 
     void HideLoadingScreen()
     {
-        // Every step of the loading asks the loading screen for a new frame. One that has ended draws none, so the last
-        // frame stays, and that is a black one.
+        // Every step of the loading asks the loading screen for a new frame. One that has ended draws none, and the mod's own
+        // one is there instead (see Loading.h).
         CLoadingScreen::Shutdown();
         // The game starts the tune right before it loads and stops it afterwards. From the first frame of the world on, the
         // camera sets this volume again, together with its fade.

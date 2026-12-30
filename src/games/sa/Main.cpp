@@ -15,6 +15,7 @@
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
 #include "games/sa/LoadScreen.h"
+#include "games/sa/Loading.h"
 #include "games/sa/MenuKeys.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseMenu.h"
@@ -66,6 +67,7 @@ namespace
             parallax::sa::startup::Install();
             parallax::sa::screen_background::Install();
             parallax::sa::load_screen::Install();
+            parallax::sa::loading::Install();
             parallax::sa::start_screen::Install();
             parallax::sa::radio_preview::Install();
             parallax::sa::key_bindings::Install();

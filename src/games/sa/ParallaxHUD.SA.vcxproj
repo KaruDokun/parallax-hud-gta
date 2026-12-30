@@ -225,6 +225,8 @@
     <ClCompile Include="Multiplayer.cpp" />
     <ClCompile Include="GameSettings.cpp" />
     <ClCompile Include="Icons.cpp" />
+    <ClCompile Include="Loading.cpp" />
+    <ClCompile Include="LoadingView.cpp" />
     <ClCompile Include="LoadScreen.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="map\Blips.cpp" />
@@ -318,6 +320,8 @@
     <ClInclude Include="Multiplayer.h" />
     <ClInclude Include="GameSettings.h" />
     <ClInclude Include="Icons.h" />
+    <ClInclude Include="Loading.h" />
+    <ClInclude Include="LoadingView.h" />
     <ClInclude Include="LoadScreen.h" />
     <ClInclude Include="map\Blips.h" />
     <ClInclude Include="map\BugReport.h" />

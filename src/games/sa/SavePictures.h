@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include <optional>
+
 #include "core/render/Painter.h"
 #include "games/sa/StartupLoad.h"
 
@@ -19,6 +21,12 @@ namespace parallax::sa::save_pictures
     // Call every frame with the selected save, while the Load Game screen covers the panorama. Prepares
     // the save's picture if there is none yet.
     void Update(const startup::SaveSlot& save);
+
+    // The save whose town the panorama has moved to, or nothing if it still shows the scene of this start.
+    std::optional<int> PanoramaSlot();
+
+    // Whether there is a picture for this save.
+    bool Has(const startup::SaveSlot& save);
 
     // Forgets a picture that isn't taken yet. Call when the Load Game screen closes.
     void Cancel();

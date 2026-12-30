@@ -21,7 +21,7 @@ namespace parallax::sa::missions
     {
         using nlohmann::json;
 
-        struct Mission
+        struct Entry
         {
             std::string name; // in English, simplified
             std::string key;  // of the name in the game's texts
@@ -29,9 +29,9 @@ namespace parallax::sa::missions
         };
 
         // A function-local static, constructed on first use (see Log.cpp for why).
-        std::vector<Mission>& Missions()
+        std::vector<Entry>& Missions()
         {
-            static std::vector<Mission> missions;
+            static std::vector<Entry> missions;
             return missions;
         }
 
@@ -58,21 +58,21 @@ namespace parallax::sa::missions
             return simplified;
         }
 
-        const Mission* Find(const std::string& saved)
+        const Entry* Find(const std::string& saved)
         {
-            const std::vector<Mission>& all = Missions();
-            auto mission = std::ranges::find(all, Simplified(saved), &Mission::name);
+            const std::vector<Entry>& all = Missions();
+            auto mission = std::ranges::find(all, Simplified(saved), &Entry::name);
             if (mission == all.end())
             {
                 // Not English: perhaps the language that the game has now.
-                mission = std::ranges::find_if(all, [&](const Mission& known)
+                mission = std::ranges::find_if(all, [&](const Entry& known)
                                                { return localization::FromGame(TheText.Get(known.key.c_str())) == saved; });
             }
             return mission != all.end() ? &*mission : nullptr;
         }
 
         // Nothing if the mod has no translation into the current language.
-        const translations::Mission* Translated(const Mission& mission)
+        const translations::Mission* Translated(const Entry& mission)
         {
             const translations::Translation* translation = translations::For(localization::Current());
             if (!translation)
@@ -112,7 +112,7 @@ namespace parallax::sa::missions
 
     std::string Name(const std::string& saved)
     {
-        const Mission* mission = Find(saved);
+        const Entry* mission = Find(saved);
         if (!mission)
         {
             return saved;
@@ -127,7 +127,7 @@ namespace parallax::sa::missions
 
     std::string_view Summary(const std::string& saved)
     {
-        const Mission* mission = Find(saved);
+        const Entry* mission = Find(saved);
         if (!mission)
         {
             return {};
@@ -139,5 +139,12 @@ namespace parallax::sa::missions
         // The other languages have no summaries, and an English one fits only an English name.
         const bool english = localization::Current() == localization::Language::English;
         return english || Simplified(saved) == mission->name ? std::string_view(mission->summary) : std::string_view();
+    }
+
+    Mission First()
+    {
+        constexpr const char* kKey = "ITBEG";
+        const std::string saved = localization::FromGame(TheText.Get(kKey)); // as a save would have it
+        return {Name(saved), Summary(saved)};
     }
 }

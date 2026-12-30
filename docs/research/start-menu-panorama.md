@@ -57,7 +57,7 @@ A player can choose a plain background instead, with **Start Menu** in Settings,
 - The menu is there as soon as the title screen has faded out. The 200 frames in which the game only holds the title picture are left out too.
 - Nothing but a few rectangles is drawn, so the frame rate is as high as the PC and its screen allow. The game's own frame limiter isn't used in this state.
 - **Continue** and **New Game** set the same flags as the stock pages. There is no running game to restart, so for a save it is enough to choose the slot and to leave the menu.
-- From there the game loads its world for the first time and would show the `loadsc` artwork with the loading tune. After the panorama this never happens, because the loading screen has ended by then. So the start screen ends it itself, with `CLoadingScreen::Shutdown` (`0x58FF10`), as soon as it has faded to black. `NewChunkLoaded` then does nothing, and the screen stays black until the world is there.
+- From there the game loads its world for the first time and would show the `loadsc` artwork with the loading tune. After the panorama this never happens, because the loading screen has ended by then. So the start screen ends it itself, with `CLoadingScreen::Shutdown` (`0x58FF10`), as soon as it has faded to black. `NewChunkLoaded` then does nothing, and the mod's own loading screen is there instead (see below).
 - The pictures on the Load Game screen are taken from the panorama, so they are missing.
 - The 3D map isn't made in this menu. It begins with the first frame of the game, when it is known how much memory the world leaves.
 
@@ -111,6 +111,21 @@ So a view far from where the player saved can show missing objects and an empty 
 Load Game and New Game use paths the game already uses mid-game.
 
 That path has a fault of its own, which mods for effects bring out: a crash at `0x4AA3A1` while the save loads. `Fx_c::Reset` (`0x49EAE0`) deletes all effects, but the list of effects that belong to objects still points to them. Objects that can be seen from more than 300 meters keep their models over the restart. If a save is being loaded, `CStreaming::RemoveBigBuildings` (`0x4093B0`) then removes these models, and `Fx_c::DestroyEntityFx` (`0x4A1280`) stops effects that are already deleted. The waves of Nextgen Effects are seen from 2000 meters. The mod empties the list first, with the game's own `Fx_c::ExitEntitySystems` (`0x4A12D0`): see `EffectsFix.cpp`.
+
+## The loading screen
+
+A restart into a save or a new game happens outside of the main loop (`0x748DDA`): `CGame::ShutDownForRestart` (`0x53C550`), then `CGame::InitialiseWhenRestarting` (`0x53C680`). The game draws nothing for all that time. It begins a frame with the text "Loading Data", but never shows it, because `CMenuManager::MessageScreen` (`0x579330`) doesn't end the frame that it begins. So the screen stays as the menu has left it. Afterwards the game holds the world behind black for another 1.75 seconds and fades it in for 3 seconds (`DoFade`, `0x53E600`).
+
+The mod covers all of it with one screen of its own (`Loading.cpp`):
+
+1. The menu puts it up. Over the panorama its picture is the last frame of the panorama, which shows the town of the save anyway. In the pause menu it is the picture of the save if there is one, or else the background of the menu.
+2. While the game loads, the mod draws a frame now and then from `CStreaming::ProcessLoadingChannel` (`0x40E170`), which is called for every piece that has come from the disk. Showing a frame waits for the screen, so after each one the mod waits nine times as long as it took: the loading gets at most a tenth slower.
+3. The line at the bottom follows the number of models that are still to come. For the first world of a session it follows the 140 steps of `CLoadingScreen::NewChunkLoaded` (`0x590D00`).
+4. When the game fades the world in, the picture fades out with it.
+
+If a save can't be used, the game says so in frames that it doesn't show either, and starts a new game. The loading screen shows a message of its own then.
+
+After a death or an arrest nothing is loaded: the game only fades to black and moves CJ. So there is no loading screen.
 
 ## Without a save
 

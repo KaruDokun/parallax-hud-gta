@@ -22,6 +22,7 @@
 #include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
+#include "games/sa/Loading.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/MenuKeys.h"
@@ -293,12 +294,26 @@ namespace parallax::sa::start_screen
             }
         }
 
-        // Fades the panorama to black; the new world starts loading once the fade has finished.
+        // Fades the panorama to black behind the loading screen; the new world starts loading once the fade has finished.
         void Leave(Exit exit, int slot = 0)
         {
             const float seconds = MillisecondsSince(gArrivedAt.value_or(Clock::now())) / 1000.0f;
             log::Info("Start screen left after {:.0f} s, {:.0f} frames per second", seconds,
                       static_cast<float>(gFrames) / std::max(seconds, 0.001f));
+            switch (exit)
+            {
+            case Exit::LoadSave:
+                loading::ShowSave(slot, loading::Arrival::Soft);
+                break;
+            case Exit::NewGame:
+                loading::ShowNewGame(loading::Arrival::Soft);
+                break;
+            case Exit::ToPanorama:
+                loading::ShowPanorama(loading::Arrival::Soft);
+                break;
+            case Exit::None:
+                break;
+            }
             gExit = exit;
             gExitSlot = slot;
             gExitDone = false;
@@ -332,6 +347,7 @@ namespace parallax::sa::start_screen
                 }
                 // The save is gone or damaged: come back and show which one.
                 log::Warning("Loading failed: back to the start screen");
+                loading::Cancel();
                 load_screen::MarkDamaged(gExitSlot);
                 gExit = Exit::None;
                 if (!IsSimple())
@@ -362,6 +378,7 @@ namespace parallax::sa::start_screen
                     return;
                 }
                 log::Warning("The panorama is unavailable: the simple start menu stays");
+                loading::Cancel();
                 gPanoramaFailed = true;
             }
         }

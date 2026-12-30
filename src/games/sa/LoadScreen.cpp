@@ -139,23 +139,11 @@ namespace parallax::sa::load_screen
             return std::format("{}-{:02}-{:02}  {:02}:{:02}", date.year, date.month, date.day, date.hour, date.minute);
         }
 
-        // "Tagging Up Turf (2%)", or "Save 3" when the file doesn't tell.
+        // "Tagging Up Turf (2%)"
         std::string Title(const SaveSlot& save)
         {
-            static constexpr Text kSave{"Save", "Sauvegarde", "Spielstand", "Salvataggio", "Partida", "Збереження",
-                                        "Сохранение", "Jogo salvo"};
-            if (!save.info || save.info->name.empty())
-            {
-                return std::format("{} {}", Tr(kSave), save.slot);
-            }
-            const std::string name = missions::Name(save.info->name);
-            return save.info->progress ? std::format("{} ({}%)", name, *save.info->progress) : name;
-        }
-
-        // "Los Santos  ·  12:07"
-        std::string PlaceAndTime(const save::Info& info)
-        {
-            return std::format("{}  ·  {:02}:{:02}", TownName(scenes::CityOf(info)), info.hour, info.minute);
+            const std::string name = Name(save);
+            return save.info && save.info->progress ? std::format("{} ({}%)", name, *save.info->progress) : name;
         }
 
         // --- Drawing ------------------------------------------------------------------------------
@@ -647,5 +635,21 @@ namespace parallax::sa::load_screen
         {
             DrawQuestion(painter, opacity);
         }
+    }
+
+    std::string Name(const SaveSlot& save)
+    {
+        static constexpr Text kSave{"Save", "Sauvegarde", "Spielstand", "Salvataggio", "Partida", "Збереження",
+                                    "Сохранение", "Jogo salvo"};
+        if (!save.info || save.info->name.empty())
+        {
+            return std::format("{} {}", Tr(kSave), save.slot);
+        }
+        return missions::Name(save.info->name);
+    }
+
+    std::string PlaceAndTime(const save::Info& info)
+    {
+        return std::format("{}  ·  {:02}:{:02}", TownName(scenes::CityOf(info)), info.hour, info.minute);
     }
 }

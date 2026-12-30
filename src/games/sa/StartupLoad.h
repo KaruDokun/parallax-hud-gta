@@ -21,8 +21,8 @@ namespace parallax::sa::startup
     // and loads the world that it would have loaded at startup. Returns false if the panorama isn't available.
     bool SwitchToPanorama();
 
-    // Call when the game leaves the simple start menu to load a world, once the screen is black. It stays black until the
-    // world is there, as after the panorama: without this, the game shows its loading pictures and plays its loading tune.
+    // Call when the game leaves the simple start menu to load a world and the mod's loading screen is up. Without this, the
+    // game would show its own loading pictures too, and play its loading tune.
     void HideLoadingScreen();
 
     struct SaveSlot

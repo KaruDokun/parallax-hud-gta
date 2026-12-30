@@ -56,6 +56,7 @@ namespace parallax::sa::save_pictures
             Clock::time_point selectedAt;
             int moving = 0; // the save slot the panorama has moved for; 0 when there is none
             Clock::time_point movedAt;
+            std::optional<int> panorama; // the save that it moved for last
         };
 
         // A function-local static, constructed on first use (see Log.cpp for why).
@@ -168,6 +169,18 @@ namespace parallax::sa::save_pictures
         panorama::Show(*setup);
         state.moving = save.slot;
         state.movedAt = Clock::now();
+        state.panorama = save.slot;
+    }
+
+    std::optional<int> PanoramaSlot()
+    {
+        return Current().panorama;
+    }
+
+    bool Has(const startup::SaveSlot& save)
+    {
+        DropOutdated(save);
+        return save.info && PictureOf(save.slot).image;
     }
 
     void Cancel()

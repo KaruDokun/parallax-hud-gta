@@ -28,6 +28,7 @@
 #include "games/sa/BriefPage.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
+#include "games/sa/Loading.h"
 #include "games/sa/Localization.h"
 #include "games/sa/MenuKeys.h"
 #include "games/sa/Multiplayer.h"
@@ -412,6 +413,7 @@ namespace parallax::sa::pause_menu
             }
             if (question == Question::NewGame)
             {
+                loading::ShowNewGame(loading::Arrival::AtOnce);
                 game_start::StartNewGame();
             }
             else if (question == Question::QuitGame)
@@ -513,8 +515,10 @@ namespace parallax::sa::pause_menu
                 RememberMouse(menu);
                 break;
             case load_screen::Action::Kind::Load:
+                loading::ShowSave(action->slot, loading::Arrival::AtOnce);
                 if (!game_start::LoadSave(action->slot))
                 {
+                    loading::Cancel();
                     load_screen::MarkDamaged(action->slot); // the save is gone or damaged: say so and stay
                 }
                 break;
@@ -888,9 +892,9 @@ namespace parallax::sa::pause_menu
             // The game asks to leave the menu, or opens it at a save point.
             if (!menu->m_bShutDownFrontEndRequested && !menu->m_bSaveMenuActive)
             {
-                // No pause menu over the start screen: neither by Esc, which means Back there, nor by the
-                // request the game makes when its window comes back to the front after Alt+Tab.
-                if (!wasActive && panorama::HoldsGame())
+                // No pause menu over the start screen and the loading screen: neither by Esc, which means Back there, nor
+                // by the request the game makes when its window comes back to the front after Alt+Tab.
+                if (!wasActive && (panorama::HoldsGame() || loading::IsActive()))
                 {
                     menu->m_bStartUpFrontEndRequested = false;
                     gState.opening = Opening::None;

@@ -18,4 +18,12 @@ namespace parallax::sa::missions
     // What happens in the mission with that name in a save. Empty for a name that isn't known, such as one in
     // another language than the game has now.
     std::string_view Summary(const std::string& saved);
+
+    struct Mission
+    {
+        std::string name;
+        std::string_view summary;
+    };
+    // The one that a new game begins with.
+    Mission First();
 }
