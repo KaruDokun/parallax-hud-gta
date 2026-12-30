@@ -44,6 +44,14 @@ namespace parallax::sa::localization
             }
             return letters;
         }
+
+        // A translation of the game into Portuguese replaces the texts of another language and leaves its number, so only
+        // the texts tell. "Yes" is another word in each of the game's own languages.
+        bool GameIsPortuguese()
+        {
+            const std::string_view yes = TheText.Get("FEM_YES");
+            return yes == "SIM" || yes == "Sim";
+        }
     }
 
     Language OfGame()
@@ -71,10 +79,16 @@ namespace parallax::sa::localization
             return Language::Ukrainian;
         case mod_settings::Menus::Russian:
             return Language::Russian;
+        case mod_settings::Menus::Portuguese:
+            return Language::Portuguese;
         case mod_settings::Menus::LikeGame:
             break;
         }
-        return GameIsRussian() ? Language::Russian : OfGame();
+        if (GameIsRussian())
+        {
+            return Language::Russian;
+        }
+        return GameIsPortuguese() ? Language::Portuguese : OfGame();
     }
 
     std::string_view Tr(const Text& text)
@@ -95,6 +109,8 @@ namespace parallax::sa::localization
             return text.ukrainian;
         case Language::Russian:
             return text.russian;
+        case Language::Portuguese:
+            return text.portuguese;
         }
         return text.english;
     }

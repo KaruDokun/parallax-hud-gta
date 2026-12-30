@@ -32,10 +32,10 @@ namespace parallax::sa::brief_page
 
         // In the order of Section.
         constexpr std::array<Text, 4> kSections{{
-            {"All", "Tout", "Alles", "Tutto", "Todo", "Усе", "Всё"},
-            {"Dialogue", "Dialogues", "Dialoge", "Dialoghi", "Diálogos", "Діалоги", "Диалоги"},
-            {"Help Text", "Aide", "Hilfetexte", "Aiuto", "Ayuda", "Підказки", "Подсказки"},
-            {"Objectives", "Objectifs", "Ziele", "Obiettivi", "Objetivos", "Цілі", "Цели"},
+            {"All", "Tout", "Alles", "Tutto", "Todo", "Усе", "Всё", "Tudo"},
+            {"Dialogue", "Dialogues", "Dialoge", "Dialoghi", "Diálogos", "Діалоги", "Диалоги", "Diálogos"},
+            {"Help Text", "Aide", "Hilfetexte", "Aiuto", "Ayuda", "Підказки", "Подсказки", "Dicas"},
+            {"Objectives", "Objectifs", "Ziele", "Obiettivi", "Objetivos", "Цілі", "Цели", "Objetivos"},
         }};
 
         struct State
@@ -152,7 +152,9 @@ namespace parallax::sa::brief_page
                                            "Ancora niente. Qui ci saranno i dialoghi e gli obiettivi delle missioni.",
                                            "Nada todavía. Aquí estarán los diálogos y los objetivos de las misiones.",
                                            "Поки що порожньо. Тут будуть репліки людей і завдання місій.",
-                                           "Пока пусто. Здесь будут реплики людей и задания миссий."};
+                                           "Пока пусто. Здесь будут реплики людей и задания миссий.",
+                                           "Nada ainda. As falas das pessoas e os objetivos das missões vão "
+                                           "aparecer aqui."};
             widgets::DrawParagraph(painter, {area.left, area.top + kFirstGap + 12.0f}, area.Width(), Tr(kNothing),
                                    {fonts::Text(), kTextSize, render::colors::kWhite.WithAlpha(190).Faded(opacity), 0.0f},
                                    kLineHeight);
@@ -181,8 +183,9 @@ namespace parallax::sa::brief_page
 
     std::span<const Prompt> Prompts()
     {
-        static constexpr Text kScroll{"SCROLL", "DÉFILER", "SCROLLEN", "SCORRI", "DESPLAZAR", "ГОРТАТИ", "ПРОКРУТИТЬ"};
-        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+        static constexpr Text kScroll{"SCROLL", "DÉFILER", "SCROLLEN", "SCORRI", "DESPLAZAR", "ГОРТАТИ", "ПРОКРУТИТЬ",
+                                      "ROLAR"};
+        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
         static constexpr std::array<Prompt, 2> kPrompts{{
             {kScroll, "WHEEL", Button::RightStick},
             {kBack, "BACKSPACE", Button::B},

@@ -150,6 +150,7 @@ Nothing of the stock menu is left: every page has the look of the mod, and all o
 | [#135][135] | The map before the 3D map is ready |
 | [#134][134] | A loading screen |
 | [#132][132] | The CJ tab |
+| [#139][139] | Brazilian Portuguese ✓ |
 | [#137][137] | Test with real gamepads |
 | [#138][138] | Release v0.2.4 |
 
@@ -241,3 +242,4 @@ Picked up in the version that first needs it:
 [136]: https://github.com/anc1eeent/parallax-hud-gta/issues/136
 [137]: https://github.com/anc1eeent/parallax-hud-gta/issues/137
 [138]: https://github.com/anc1eeent/parallax-hud-gta/issues/138
+[139]: https://github.com/anc1eeent/parallax-hud-gta/issues/139

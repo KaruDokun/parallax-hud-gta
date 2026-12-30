@@ -88,7 +88,7 @@ namespace parallax::sa::load_screen
         std::string_view TownName(City city)
         {
             static constexpr Text kCountryside{"Countryside", "Campagne", "Auf dem Land", "Campagna", "Campo",
-                                               "За містом", "За городом"};
+                                               "За містом", "За городом", "Interior"};
             static constexpr Text kLosSantos{localization::Same("Los Santos", "Лос-Сантос", "Лос-Сантос")};
             static constexpr Text kSanFierro{localization::Same("San Fierro", "Сан-Фієрро", "Сан-Фиерро")};
             static constexpr Text kLasVenturas{localization::Same("Las Venturas", "Лас-Вентурас", "Лас-Вентурас")};
@@ -143,7 +143,7 @@ namespace parallax::sa::load_screen
         std::string Title(const SaveSlot& save)
         {
             static constexpr Text kSave{"Save", "Sauvegarde", "Spielstand", "Salvataggio", "Partida", "Збереження",
-                                        "Сохранение"};
+                                        "Сохранение", "Jogo salvo"};
             if (!save.info || save.info->name.empty())
             {
                 return std::format("{} {}", Tr(kSave), save.slot);
@@ -163,12 +163,13 @@ namespace parallax::sa::load_screen
         void DrawHeader(Painter& painter, float opacity)
         {
             static constexpr Text kStory{"STORY /", "HISTOIRE /", "STORY /", "STORIA /", "HISTORIA /", "СЮЖЕТ /",
-                                         "СЮЖЕТ /"};
-            static constexpr Text kGame{"GAME /", "PARTIE /", "SPIEL /", "PARTITA /", "PARTIDA /", "ГРА /", "ИГРА /"};
+                                         "СЮЖЕТ /", "HISTÓRIA /"};
+            static constexpr Text kGame{"GAME /", "PARTIE /", "SPIEL /", "PARTITA /", "PARTIDA /", "ГРА /", "ИГРА /",
+                                        "JOGO /"};
             static constexpr Text kLoadGame{"LOAD GAME", "CHARGER UNE PARTIE", "SPIEL LADEN", "CARICA PARTITA",
-                                            "CARGAR PARTIDA", "ЗАВАНТАЖИТИ ГРУ", "ЗАГРУЗИТЬ ИГРУ"};
+                                            "CARGAR PARTIDA", "ЗАВАНТАЖИТИ ГРУ", "ЗАГРУЗИТЬ ИГРУ", "CARREGAR JOGO"};
             static constexpr Text kSaveGame{"SAVE GAME", "SAUVEGARDER", "SPIEL SPEICHERN", "SALVA PARTITA",
-                                            "GUARDAR PARTIDA", "ЗБЕРЕГТИ ГРУ", "СОХРАНИТЬ ИГРУ"};
+                                            "GUARDAR PARTIDA", "ЗБЕРЕГТИ ГРУ", "СОХРАНИТЬ ИГРУ", "SALVAR JOGO"};
             painter.DrawString({kMargin, 72.0f}, Tr(gHost == Host::StartScreen ? kStory : kGame),
                                {fonts::Heading(), 34.0f, kWhite.WithAlpha(170).Faded(opacity), 0.03f});
             painter.DrawString({kMargin, 112.0f}, Tr(gHost == Host::SavePoint ? kSaveGame : kLoadGame),
@@ -178,7 +179,7 @@ namespace parallax::sa::load_screen
         void DrawList(Painter& painter, float width, float opacity)
         {
             static constexpr Text kEmpty{"Empty Slot", "Emplacement vide", "Leerer Platz", "Slot vuoto", "Ranura vacía",
-                                         "Порожньо", "Пусто"};
+                                         "Порожньо", "Пусто", "Espaço vazio"};
             for (int i = 0; i < kSlotCount; ++i)
             {
                 const Rect row = Rect::FromSize(kMargin, kContentTop + i * kRowPitch, width, kRowHeight);
@@ -225,21 +226,24 @@ namespace parallax::sa::load_screen
                 "Il gioco non ha potuto caricare questo salvataggio. Il file potrebbe essere danneggiato.",
                 "El juego no ha podido cargar esta partida. Puede que el archivo esté dañado.",
                 "Гра не змогла завантажити це збереження. Можливо, файл пошкоджено.",
-                "Игра не смогла загрузить это сохранение. Возможно, файл повреждён."};
+                "Игра не смогла загрузить это сохранение. Возможно, файл повреждён.",
+                "O jogo não conseguiu carregar este jogo salvo. O arquivo pode estar danificado."};
             static constexpr Text kNotDeleted{"This save couldn't be deleted. Details are in the log.",
                                               "Impossible de supprimer cette sauvegarde. Détails dans le journal.",
                                               "Dieser Spielstand konnte nicht gelöscht werden. Details im Protokoll.",
                                               "Impossibile eliminare questo salvataggio. Dettagli nel registro.",
                                               "No se ha podido borrar esta partida. Detalles en el registro.",
                                               "Не вдалося видалити це збереження. Подробиці в журналі.",
-                                              "Не удалось удалить это сохранение. Подробности в журнале."};
+                                              "Не удалось удалить это сохранение. Подробности в журнале.",
+                                              "Não foi possível excluir este jogo salvo. Os detalhes estão no log."};
             static constexpr Text kNoDetails{"The details of this save can't be read.",
                                              "Les détails de cette sauvegarde sont illisibles.",
                                              "Die Details dieses Spielstands sind nicht lesbar.",
                                              "I dettagli di questo salvataggio non sono leggibili.",
                                              "No se pueden leer los detalles de esta partida.",
                                              "Не вдалося прочитати відомості про це збереження.",
-                                             "Не удалось прочитать сведения об этом сохранении."};
+                                             "Не удалось прочитать сведения об этом сохранении.",
+                                             "Não é possível ler os detalhes deste jogo salvo."};
 
             float y = widgets::DrawParagraph(painter, {left, kContentTop + 10.0f}, width,
                                              localization::Upper(Title(save)),
@@ -289,11 +293,12 @@ namespace parallax::sa::load_screen
         void DrawNewSave(Painter& painter, float left, float width, float opacity)
         {
             static constexpr Text kNewSave{"New Save", "Nouvelle sauvegarde", "Neuer Spielstand", "Nuovo salvataggio",
-                                           "Nueva partida guardada", "Нове збереження", "Новое сохранение"};
+                                           "Nueva partida guardada", "Нове збереження", "Новое сохранение",
+                                           "Novo jogo salvo"};
             static constexpr Text kHere{"Your game will be saved here.", "Votre partie sera sauvegardée ici.",
                                         "Hier wird dein Spiel gespeichert.", "La partita verrà salvata qui.",
                                         "Tu partida se guardará aquí.", "Тут буде збережено вашу гру.",
-                                        "Здесь будет сохранена ваша игра."};
+                                        "Здесь будет сохранена ваша игра.", "Seu jogo será salvo aqui."};
             float y = widgets::DrawParagraph(painter, {left, kContentTop + 10.0f}, width, localization::Upper(Tr(kNewSave)),
                                              {fonts::Heading(), 44.0f, kWhite.Faded(opacity), 0.03f}, 52.0f);
             painter.FillRect({left, y + 2.0f, left + width, y + 5.0f}, kWhite.WithAlpha(150).Faded(opacity));
@@ -315,7 +320,7 @@ namespace parallax::sa::load_screen
                 return;
             }
             static constexpr Text kSaved{"Game saved", "Partie sauvegardée", "Spiel gespeichert", "Partita salvata",
-                                         "Partida guardada", "Гру збережено", "Игра сохранена"};
+                                         "Partida guardada", "Гру збережено", "Игра сохранена", "Jogo salvo"};
             static constexpr Text kFailed{
                 "The game couldn't be saved. Is there room on the disk? Try another slot.",
                 "Impossible de sauvegarder. Reste-t-il de la place sur le disque\u00A0? Essayez un autre emplacement.",
@@ -323,7 +328,8 @@ namespace parallax::sa::load_screen
                 "Impossibile salvare la partita. C'è spazio sul disco? Prova un altro slot.",
                 "No se ha podido guardar la partida. ¿Queda espacio en el disco? Prueba con otra ranura.",
                 "Не вдалося зберегти гру. Чи є місце на диску? Спробуйте інший слот.",
-                "Не удалось сохранить игру. Есть ли место на диске? Попробуйте другой слот."};
+                "Не удалось сохранить игру. Есть ли место на диске? Попробуйте другой слот.",
+                "Não foi possível salvar o jogo. Há espaço no disco? Tente outro espaço."};
             constexpr float kTop = kContentTop + kSlotCount * kRowPitch + 74.0f;
             constexpr float kSize = 40.0f;
             const render::TextStyle style{fonts::TextMedium(), 29.0f,
@@ -355,28 +361,32 @@ namespace parallax::sa::load_screen
         {
             static constexpr Text kLoad{"Load this save?", "Charger cette sauvegarde\u00A0?", "Diesen Spielstand laden?",
                                         "Caricare questo salvataggio?", "¿Cargar esta partida?",
-                                        "Завантажити це збереження?", "Загрузить это сохранение?"};
+                                        "Завантажити це збереження?", "Загрузить это сохранение?",
+                                        "Carregar este jogo salvo?"};
             static constexpr Text kDelete{"Delete this save?", "Supprimer cette sauvegarde\u00A0?",
                                           "Diesen Spielstand löschen?", "Eliminare questo salvataggio?",
-                                          "¿Borrar esta partida?", "Видалити це збереження?", "Удалить это сохранение?"};
+                                          "¿Borrar esta partida?", "Видалити це збереження?", "Удалить это сохранение?",
+                                          "Excluir este jogo salvo?"};
             static constexpr Text kToRecycleBin{"“{}” will be moved to the Recycle Bin.", "« {} » ira dans la Corbeille.",
                                                 "„{}“ kommt in den Papierkorb.", "“{}” andrà nel Cestino.",
                                                 "«{}» irá a la Papelera de reciclaje.",
-                                                "«{}» потрапить до Кошика.", "«{}» попадёт в Корзину."};
+                                                "«{}» потрапить до Кошика.", "«{}» попадёт в Корзину.",
+                                                "“{}” irá para a Lixeira."};
             static constexpr Text kOverwrite{"Overwrite this save?", "Écraser cette sauvegarde\u00A0?",
                                              "Diesen Spielstand überschreiben?", "Sovrascrivere questo salvataggio?",
                                              "¿Sobrescribir esta partida?", "Перезаписати це збереження?",
-                                             "Перезаписать это сохранение?"};
+                                             "Перезаписать это сохранение?", "Substituir este jogo salvo?"};
             static constexpr Text kReplaced{"“{}” will be replaced. This can't be undone.",
                                             "« {} » sera remplacée. C'est irréversible.",
                                             "„{}“ wird ersetzt. Das lässt sich nicht rückgängig machen.",
                                             "“{}” verrà sostituito. Non si può annullare.",
                                             "«{}» se reemplazará. No se puede deshacer.",
                                             "«{}» буде замінено. Повернути його не вийде.",
-                                            "«{}» будет заменено. Вернуть его не получится."};
+                                            "«{}» будет заменено. Вернуть его не получится.",
+                                            "“{}” será substituído. Não dá para desfazer."};
             static constexpr Text kCheats{"Cheats were used", "Des codes ont été utilisés", "Es wurden Cheats benutzt",
                                           "Sono stati usati dei trucchi", "Se han usado trucos", "Використано чит-коди",
-                                          "Использованы чит-коды"};
+                                          "Использованы чит-коды", "Trapaças foram usadas"};
             static constexpr Text kCheatsHarm{
                 "They can damage this game for good. Better keep an older save and use an empty slot.",
                 "Ils peuvent abîmer cette partie pour de bon. Gardez plutôt une ancienne sauvegarde et prenez un emplacement vide.",
@@ -384,11 +394,13 @@ namespace parallax::sa::load_screen
                 "Possono rovinare questa partita per sempre. Meglio tenere un salvataggio più vecchio e usare uno slot vuoto.",
                 "Pueden dañar esta partida para siempre. Mejor conserva una anterior y usa una ranura vacía.",
                 "Вони можуть назавжди зіпсувати цю гру. Краще лишити старіше збереження й узяти порожній слот.",
-                "Они могут навсегда испортить эту игру. Лучше оставить старое сохранение и взять пустой слот."};
+                "Они могут навсегда испортить эту игру. Лучше оставить старое сохранение и взять пустой слот.",
+                "Elas podem danificar este jogo para sempre. Melhor manter um jogo salvo mais antigo e usar um "
+                "espaço vazio."};
             static constexpr Text kSaveAnyway{"SAVE ANYWAY", "SAUVEGARDER QUAND MÊME", "TROTZDEM SPEICHERN",
                                               "SALVA COMUNQUE", "GUARDAR IGUALMENTE", "ВСЕ ОДНО ЗБЕРЕГТИ",
-                                              "ВСЁ РАВНО СОХРАНИТЬ"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+                                              "ВСЁ РАВНО СОХРАНИТЬ", "SALVAR MESMO ASSIM"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
             static constexpr std::array<Prompt, 2> kOnCheats{{
                 {kSaveAnyway, "ENTER", Button::A},
                 {kBack, "BACKSPACE", Button::B},
@@ -425,15 +437,17 @@ namespace parallax::sa::load_screen
 
         std::span<const Prompt> CurrentPrompts()
         {
-            static constexpr Text kLoad{"LOAD", "CHARGER", "LADEN", "CARICA", "CARGAR", "ЗАВАНТАЖИТИ", "ЗАГРУЗИТЬ"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+            static constexpr Text kLoad{"LOAD", "CHARGER", "LADEN", "CARICA", "CARGAR", "ЗАВАНТАЖИТИ", "ЗАГРУЗИТЬ",
+                                        "CARREGAR"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
             static constexpr Text kDelete{"DELETE", "SUPPRIMER", "LÖSCHEN", "ELIMINA", "BORRAR", "ВИДАЛИТИ",
-                                          "УДАЛИТЬ"};
+                                          "УДАЛИТЬ", "EXCLUIR"};
             static constexpr Text kOverwrite{"OVERWRITE", "ÉCRASER", "ÜBERSCHREIBEN", "SOVRASCRIVI", "SOBRESCRIBIR",
-                                             "ПЕРЕЗАПИСАТИ", "ПЕРЕЗАПИСАТЬ"};
-            static constexpr Text kSave{"SAVE", "SAUVEGARDER", "SPEICHERN", "SALVA", "GUARDAR", "ЗБЕРЕГТИ", "СОХРАНИТЬ"};
+                                             "ПЕРЕЗАПИСАТИ", "ПЕРЕЗАПИСАТЬ", "SUBSTITUIR"};
+            static constexpr Text kSave{"SAVE", "SAUVEGARDER", "SPEICHERN", "SALVA", "GUARDAR", "ЗБЕРЕГТИ", "СОХРАНИТЬ",
+                                        "SALVAR"};
             static constexpr Text kContinue{"CONTINUE", "CONTINUER", "FORTSETZEN", "CONTINUA", "CONTINUAR", "ПРОДОВЖИТИ",
-                                            "ПРОДОЛЖИТЬ"};
+                                            "ПРОДОЛЖИТЬ", "CONTINUAR"};
             static constexpr std::array<Prompt, 3> kOnSave{{
                 {kLoad, "ENTER", Button::A},
                 {kDelete, "DEL", Button::X},

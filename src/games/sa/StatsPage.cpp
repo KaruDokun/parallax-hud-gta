@@ -55,15 +55,15 @@ namespace parallax::sa::stats_page
 
         // The first one is the mod's own, the others are in the order of stats::Section.
         constexpr std::array<Text, 9> kSections{{
-            {"Overview", "Aperçu", "Überblick", "Panoramica", "Resumen", "Огляд", "Обзор"},
-            {"Player", "Joueur", "Spieler", "Giocatore", "Jugador", "Гравець", "Игрок"},
-            {"Money", "Argent", "Geld", "Denaro", "Dinero", "Гроші", "Деньги"},
-            {"Weapons", "Armes", "Waffen", "Armi", "Armas", "Зброя", "Оружие"},
-            {"Crimes", "Crimes", "Verbrechen", "Crimini", "Crímenes", "Злочини", "Преступления"},
-            {"Gangs", "Gangs", "Gangs", "Gang", "Bandas", "Банди", "Банды"},
-            {"Achievements", "Exploits", "Erfolge", "Imprese", "Logros", "Досягнення", "Достижения"},
-            {"Missions", "Missions", "Missionen", "Missioni", "Misiones", "Місії", "Миссии"},
-            {"Misc", "Divers", "Verschiedenes", "Varie", "Otros", "Різне", "Разное"},
+            {"Overview", "Aperçu", "Überblick", "Panoramica", "Resumen", "Огляд", "Обзор", "Visão geral"},
+            {"Player", "Joueur", "Spieler", "Giocatore", "Jugador", "Гравець", "Игрок", "Jogador"},
+            {"Money", "Argent", "Geld", "Denaro", "Dinero", "Гроші", "Деньги", "Dinheiro"},
+            {"Weapons", "Armes", "Waffen", "Armi", "Armas", "Зброя", "Оружие", "Armas"},
+            {"Crimes", "Crimes", "Verbrechen", "Crimini", "Crímenes", "Злочини", "Преступления", "Crimes"},
+            {"Gangs", "Gangs", "Gangs", "Gang", "Bandas", "Банди", "Банды", "Gangues"},
+            {"Achievements", "Exploits", "Erfolge", "Imprese", "Logros", "Досягнення", "Достижения", "Conquistas"},
+            {"Missions", "Missions", "Missionen", "Missioni", "Misiones", "Місії", "Миссии", "Missões"},
+            {"Misc", "Divers", "Verschiedenes", "Varie", "Otros", "Різне", "Разное", "Diversos"},
         }};
 
         enum class Look
@@ -137,14 +137,14 @@ namespace parallax::sa::stats_page
             }
         }
 
-        constexpr Text kNoTitle{"", "", "", "", "", "", ""};
+        constexpr Text kNoTitle{"", "", "", "", "", "", "", ""};
 
         std::vector<Block> PlayerPage(std::vector<Line> lines)
         {
-            static constexpr Text kBody{"Body", "Corps", "Körper", "Fisico", "Cuerpo", "Тіло", "Тело"};
+            static constexpr Text kBody{"Body", "Corps", "Körper", "Fisico", "Cuerpo", "Тіло", "Тело", "Corpo"};
             static constexpr Text kSkills{"Skills", "Compétences", "Fähigkeiten", "Abilità", "Habilidades", "Навички",
-                                          "Навыки"};
-            static constexpr Text kLife{"Life", "Vie", "Leben", "Vita", "Vida", "Життя", "Жизнь"};
+                                          "Навыки", "Habilidades"};
+            static constexpr Text kLife{"Life", "Vie", "Leben", "Vita", "Vida", "Життя", "Жизнь", "Vida"};
             constexpr std::array kBodyIds{64, 22, 23, 21, 225, 25}; // respect, stamina, muscle, fat, lungs, sex appeal
             constexpr std::array kSkillIds{160, 223, 229, 230, 81}; // driving, flying, bikes, bicycles, gambling
             std::vector<Block> page;
@@ -157,8 +157,10 @@ namespace parallax::sa::stats_page
         std::vector<Block> WeaponsPage(std::vector<Line> lines)
         {
             static constexpr Text kSkills{"Weapon Skills", "Maîtrise des armes", "Waffenfertigkeit", "Abilità con le armi",
-                                          "Habilidad con armas", "Володіння зброєю", "Владение оружием"};
-            static constexpr Text kShooting{"Shooting", "Tir", "Schießen", "Tiro", "Disparos", "Стрільба", "Стрельба"};
+                                          "Habilidad con armas", "Володіння зброєю", "Владение оружием",
+                                          "Habilidade com armas"};
+            static constexpr Text kShooting{"Shooting", "Tir", "Schießen", "Tiro", "Disparos", "Стрільба", "Стрельба",
+                                            "Tiros"};
             std::vector<Block> page;
             std::erase_if(lines, [](const Line& line) { return line.value.empty(); }); // the game's own heading
             Add(page, kSkills, TakeRange(lines, stats::kFirstWeaponSkill, stats::kLastWeaponSkill), Look::Bars);
@@ -168,7 +170,8 @@ namespace parallax::sa::stats_page
 
         std::vector<Block> MissionsPage(std::vector<Line> lines)
         {
-            static constexpr Text kRaces{"Races", "Courses", "Rennen", "Gare", "Carreras", "Перегони", "Гонки"};
+            static constexpr Text kRaces{"Races", "Courses", "Rennen", "Gare", "Carreras", "Перегони", "Гонки",
+                                         "Corridas"};
             std::vector<Block> page;
             std::vector<Line> races = TakeRange(lines, stats::kFirstRace, stats::kLastRace);
             Add(page, kNoTitle, std::move(lines));
@@ -179,7 +182,7 @@ namespace parallax::sa::stats_page
         constexpr std::array kCollections{stats::kTags, stats::kSnapshots, stats::kHorseshoes, stats::kOysters,
                                           stats::kUniqueJumps};
         constexpr Text kCollectibles{"Collectibles", "Objets à collecter", "Sammelobjekte", "Oggetti da collezione",
-                                     "Coleccionables", "Колекції", "Коллекции"};
+                                     "Coleccionables", "Колекції", "Коллекции", "Colecionáveis"};
 
         std::vector<Block> AchievementsPage(std::vector<Line> lines)
         {
@@ -343,7 +346,7 @@ namespace parallax::sa::stats_page
         void DrawProgress(Flow& flow)
         {
             static constexpr Text kTitle{"TOTAL PROGRESS", "PROGRESSION TOTALE", "GESAMTFORTSCHRITT", "PROGRESSO TOTALE",
-                                         "PROGRESO TOTAL", "ЗАГАЛЬНИЙ ПРОГРЕС", "ОБЩИЙ ПРОГРЕСС"};
+                                         "PROGRESO TOTAL", "ЗАГАЛЬНИЙ ПРОГРЕС", "ОБЩИЙ ПРОГРЕСС", "PROGRESSO TOTAL"};
             DrawHeading(flow, Tr(kTitle));
             Rect box{};
             if (const float opacity = flow.Next(kProgressHeight, box); opacity > 0.0f)
@@ -455,8 +458,9 @@ namespace parallax::sa::stats_page
 
     std::span<const Prompt> Prompts()
     {
-        static constexpr Text kScroll{"SCROLL", "DÉFILER", "SCROLLEN", "SCORRI", "DESPLAZAR", "ГОРТАТИ", "ПРОКРУТИТЬ"};
-        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+        static constexpr Text kScroll{"SCROLL", "DÉFILER", "SCROLLEN", "SCORRI", "DESPLAZAR", "ГОРТАТИ", "ПРОКРУТИТЬ",
+                                      "ROLAR"};
+        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
         static constexpr std::array<Prompt, 2> kPrompts{{
             {kScroll, "WHEEL", Button::RightStick},
             {kBack, "BACKSPACE", Button::B},

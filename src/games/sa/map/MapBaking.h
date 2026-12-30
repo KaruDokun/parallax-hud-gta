@@ -24,5 +24,5 @@ namespace parallax::sa::map_baking
     // What the player reads beside the progress.
     inline constexpr localization::Text kLabel{"Preparing the map", "Préparation de la carte", "Karte wird vorbereitet",
                                                "Preparazione della mappa", "Preparando el mapa", "Карта готується",
-                                               "Карта готовится"};
+                                               "Карта готовится", "Preparando o mapa"};
 }

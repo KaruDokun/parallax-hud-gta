@@ -55,9 +55,9 @@ namespace parallax::sa::tabs
         constexpr float kNotch = 96.0f;
 
         constexpr std::array<Text, kTabCount> kTitles{{
-            {"MAP", "CARTE", "KARTE", "MAPPA", "MAPA", "КАРТА", "КАРТА"},
-            {"BRIEF", "BRIEFING", "BRIEFING", "BRIEFING", "INFORME", "БРИФІНГ", "БРИФИНГ"},
-            {"STATS", "STATS", "STATISTIK", "STATISTICHE", "ESTADÍSTICAS", "СТАТИСТИКА", "СТАТИСТИКА"},
+            {"MAP", "CARTE", "KARTE", "MAPPA", "MAPA", "КАРТА", "КАРТА", "MAPA"},
+            {"BRIEF", "BRIEFING", "BRIEFING", "BRIEFING", "INFORME", "БРИФІНГ", "БРИФИНГ", "RESUMO"},
+            {"STATS", "STATS", "STATISTIK", "STATISTICHE", "ESTADÍSTICAS", "СТАТИСТИКА", "СТАТИСТИКА", "ESTATÍSTICAS"},
         }};
 
         constexpr widgets::Prompt kPrevious{{}, "Q", gamepad::Button::LB};

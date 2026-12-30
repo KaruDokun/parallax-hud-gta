@@ -71,7 +71,7 @@ namespace parallax::sa::missions
             return mission != all.end() ? &*mission : nullptr;
         }
 
-        // Nothing if the current language isn't Ukrainian or Russian.
+        // Nothing if the mod has no translation into the current language.
         const translations::Mission* Translated(const Mission& mission)
         {
             const translations::Translation* translation = translations::For(localization::Current());

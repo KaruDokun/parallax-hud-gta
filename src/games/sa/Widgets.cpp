@@ -148,8 +148,8 @@ namespace parallax::sa::widgets
     std::span<const Prompt> YesOrNo()
     {
         using localization::Text;
-        static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
-        static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
+        static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА", "SIM"};
+        static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ", "NÃO"};
         static constexpr std::array<Prompt, 2> kAnswers{{
             {kYes, "ENTER", gamepad::Button::A},
             {kNo, "BACKSPACE", gamepad::Button::B},

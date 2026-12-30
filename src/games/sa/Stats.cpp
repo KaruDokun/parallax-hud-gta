@@ -78,7 +78,7 @@ namespace parallax::sa::stats
         }
 
         // The words that stand for a value, by their keys: the levels of the weapon skills, the gangs, the ranks of
-        // pilots and the stunts. The mod has them in Ukrainian and Russian.
+        // pilots and the stunts. The mod has them in Ukrainian, Russian and Portuguese.
         std::string Translated(std::string value)
         {
             constexpr std::array kKeys{"WS_POOR", "WS_STD",  "WS_PRO",  "ST_GNG0", "ST_GNG1", "ST_GNG2", "ST_GNG3", "ST_GNG4",

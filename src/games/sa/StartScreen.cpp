@@ -129,18 +129,19 @@ namespace parallax::sa::start_screen
         // The prompts of the current screen.
         std::span<const Prompt> CurrentPrompts()
         {
-            static constexpr Text kStory{"STORY", "HISTOIRE", "STORY", "STORIA", "HISTORIA", "СЮЖЕТ", "СЮЖЕТ"};
+            static constexpr Text kStory{"STORY", "HISTOIRE", "STORY", "STORIA", "HISTORIA", "СЮЖЕТ", "СЮЖЕТ",
+                                         "HISTÓRIA"};
             static constexpr Text kSettings{"SETTINGS", "PARAMÈTRES", "EINSTELLUNGEN", "IMPOSTAZIONI", "AJUSTES",
-                                            "НАЛАШТУВАННЯ", "НАСТРОЙКИ"};
+                                            "НАЛАШТУВАННЯ", "НАСТРОЙКИ", "CONFIGURAÇÕES"};
             static constexpr Text kQuitGame{"QUIT GAME", "QUITTER LE JEU", "SPIEL BEENDEN", "ESCI DAL GIOCO",
-                                            "SALIR DEL JUEGO", "ВИЙТИ З ГРИ", "ВЫЙТИ ИЗ ИГРЫ"};
+                                            "SALIR DEL JUEGO", "ВИЙТИ З ГРИ", "ВЫЙТИ ИЗ ИГРЫ", "SAIR DO JOGO"};
             static constexpr Text kContinue{"CONTINUE", "CONTINUER", "FORTSETZEN", "CONTINUA", "CONTINUAR",
-                                            "ПРОДОВЖИТИ", "ПРОДОЛЖИТЬ"};
+                                            "ПРОДОВЖИТИ", "ПРОДОЛЖИТЬ", "CONTINUAR"};
             static constexpr Text kLoadGame{"LOAD GAME", "CHARGER UNE PARTIE", "SPIEL LADEN", "CARICA PARTITA",
-                                            "CARGAR PARTIDA", "ЗАВАНТАЖИТИ ГРУ", "ЗАГРУЗИТЬ ИГРУ"};
+                                            "CARGAR PARTIDA", "ЗАВАНТАЖИТИ ГРУ", "ЗАГРУЗИТЬ ИГРУ", "CARREGAR JOGO"};
             static constexpr Text kNewGame{"NEW GAME", "NOUVELLE PARTIE", "NEUES SPIEL", "NUOVA PARTITA",
-                                           "NUEVA PARTIDA", "НОВА ГРА", "НОВАЯ ИГРА"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+                                           "NUEVA PARTIDA", "НОВА ГРА", "НОВАЯ ИГРА", "NOVO JOGO"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
 
             static constexpr std::array<Prompt, 3> kMain{{
                 {kSettings, "Z", Button::Y},
@@ -248,7 +249,8 @@ namespace parallax::sa::start_screen
             {
                 static constexpr Text kQuitQuestion{"Quit to Desktop?", "Quitter vers le bureau\u00A0?",
                                                     "Zum Desktop beenden?", "Uscire al desktop?",
-                                                    "¿Salir al escritorio?", "Вийти з гри?", "Выйти из игры?"};
+                                                    "¿Salir al escritorio?", "Вийти з гри?", "Выйти из игры?",
+                                                    "Sair para a área de trabalho?"};
                 widgets::DrawQuestion(painter, kQuitQuestion, {}, widgets::YesOrNo(), rowOpacity);
             }
             else

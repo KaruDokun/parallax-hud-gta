@@ -111,19 +111,20 @@ namespace parallax::sa::game_settings
 
         // --- Choices ----------------------------------------------------------------------------
 
-        constexpr Text kOff{"Off", "Désactivé", "Aus", "Disattivo", "Desactivado", "Вимк.", "Выкл."};
+        constexpr Text kOff{"Off", "Désactivé", "Aus", "Disattivo", "Desactivado", "Вимк.", "Выкл.", "Desativado"};
         constexpr std::array<Text, 3> kRadarModes{{
             {"Map & Blips", "Carte et icônes", "Karte und Symbole", "Mappa e icone", "Mapa e iconos",
-             "Карта й позначки", "Карта и метки"},
+             "Карта й позначки", "Карта и метки", "Mapa e ícones"},
             {"Blips Only", "Icônes seules", "Nur Symbole", "Solo icone", "Solo iconos", "Лише позначки",
-             "Только метки"},
+             "Только метки", "Só ícones"},
             kOff,
         }};
         constexpr std::array<Text, 4> kFxQualities{{
-            {"Low", "Faible", "Niedrig", "Bassa", "Baja", "Низькі", "Низкие"},
-            {"Medium", "Moyenne", "Mittel", "Media", "Media", "Середні", "Средние"},
-            {"High", "Élevée", "Hoch", "Alta", "Alta", "Високі", "Высокие"},
-            {"Very High", "Très élevée", "Sehr hoch", "Molto alta", "Muy alta", "Дуже високі", "Очень высокие"},
+            {"Low", "Faible", "Niedrig", "Bassa", "Baja", "Низькі", "Низкие", "Baixa"},
+            {"Medium", "Moyenne", "Mittel", "Media", "Media", "Середні", "Средние", "Média"},
+            {"High", "Élevée", "Hoch", "Alta", "Alta", "Високі", "Высокие", "Alta"},
+            {"Very High", "Très élevée", "Sehr hoch", "Molto alta", "Muy alta", "Дуже високі", "Очень высокие",
+             "Muito alta"},
         }};
         // In the order of the game's languages (eLanguage), each in its own language.
         constexpr std::array<Text, 5> kLanguages{
@@ -136,20 +137,22 @@ namespace parallax::sa::game_settings
             localization::Same("720p"),
             localization::Same("900p"),
             Text{"Same as Screen", "Comme l'écran", "Wie der Bildschirm", "Come lo schermo", "Como la pantalla",
-                 "Як в екрана", "Как у экрана"},
+                 "Як в екрана", "Как у экрана", "Igual à tela"},
         };
         // In the order of mod_settings::Menus.
-        constexpr std::array<Text, 4> kMenuLanguages{
+        constexpr std::array<Text, 5> kMenuLanguages{
             Text{"Same as the Game", "Comme le jeu", "Wie das Spiel", "Come il gioco", "Como el juego", "Як у грі",
-                 "Как в игре"},
+                 "Как в игре", "Igual ao jogo"},
             localization::Same("English"),
             localization::Same("Українська"),
             localization::Same("Русский"),
+            localization::Same("Português (Brasil)"),
         };
 
         // In the order of mod_settings::Buttons.
         constexpr std::array<Text, 3> kButtonIcons{
-            Text{"Automatic", "Automatique", "Automatisch", "Automatico", "Automático", "Автоматично", "Автоматически"},
+            Text{"Automatic", "Automatique", "Automatisch", "Automatico", "Automático", "Автоматично", "Автоматически",
+                 "Automático"},
             localization::Same("Xbox"),
             localization::Same("PlayStation"),
         };
@@ -162,6 +165,7 @@ namespace parallax::sa::game_settings
             "No disponible si Mando está activado en la pestaña Controles.",
             "Недоступно, поки на вкладці «Керування» увімкнено геймпад.",
             "Недоступно, пока на вкладке «Управление» включён геймпад.",
+            "Indisponível enquanto Controle estiver ativado na aba Controles.",
         };
 
         // --- Controls ---------------------------------------------------------------------------
@@ -169,7 +173,7 @@ namespace parallax::sa::game_settings
         constexpr std::array kControlsOptions{
             Option{
                 .label = {"Control Scheme", "Mode de contrôle", "Steuerung", "Schema di controllo",
-                          "Esquema de control", "Схема керування", "Схема управления"},
+                          "Esquema de control", "Схема керування", "Схема управления", "Esquema de controle"},
                 .kind = Kind::Choice,
                 .get = key_bindings::CurrentScheme,
                 .set = key_bindings::ApplyScheme,
@@ -179,7 +183,7 @@ namespace parallax::sa::game_settings
             },
             // With a gamepad the camera no longer follows the mouse; the keys keep working.
             Option{
-                .label = {"Gamepad", "Manette", "Gamepad", "Controller", "Mando", "Геймпад", "Геймпад"},
+                .label = {"Gamepad", "Manette", "Gamepad", "Controller", "Mando", "Геймпад", "Геймпад", "Controle"},
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_nController); },
                 .set = [](int value) { SetGamepad(value != 0); },
@@ -187,7 +191,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Button Icons", "Icônes des boutons", "Tastensymbole", "Icone dei pulsanti", "Iconos de botones",
-                          "Значки кнопок", "Значки кнопок"},
+                          "Значки кнопок", "Значки кнопок", "Ícones dos botões"},
                 .kind = Kind::Choice,
                 .choices = kButtonIcons,
                 .get = [] { return static_cast<int>(mod_settings::ButtonIcons()); },
@@ -198,7 +202,7 @@ namespace parallax::sa::game_settings
 
         constexpr std::array kControlsSections{
             Section{{"CONTROLS", "COMMANDES", "STEUERUNG", "COMANDI", "CONTROLES", "КЕРУВАННЯ",
-                     "УПРАВЛЕНИЕ"}, kControlsOptions},
+                     "УПРАВЛЕНИЕ", "CONTROLES"}, kControlsOptions},
         };
 
         // --- Mouse ------------------------------------------------------------------------------
@@ -206,7 +210,7 @@ namespace parallax::sa::game_settings
         constexpr std::array kMouseLookOptions{
             Option{
                 .label = {"Sensitivity", "Sensibilité", "Empfindlichkeit", "Sensibilità", "Sensibilidad",
-                          "Чутливість", "Чувствительность"},
+                          "Чутливість", "Чувствительность", "Sensibilidade"},
                 .description = {
                     "How fast the camera turns when you move the mouse.",
                     "Vitesse de rotation de la caméra quand vous bougez la souris.",
@@ -215,6 +219,7 @@ namespace parallax::sa::game_settings
                     "Lo rápido que gira la cámara al mover el ratón.",
                     "Як швидко обертається камера, коли ви рухаєте мишею.",
                     "Как быстро поворачивается камера, когда вы двигаете мышью.",
+                    "A velocidade com que a câmera gira quando você move o mouse.",
                 },
                 .kind = Kind::Slider,
                 .get = [] { return ToStep(CCamera::m_fMouseAccelHorzntal, kMouseSensitivityMin, kMouseSensitivityMax); },
@@ -226,7 +231,7 @@ namespace parallax::sa::game_settings
             Option{
                 .label = {"Invert Vertical Look", "Inverser l'axe vertical", "Vertikale Achse umkehren",
                           "Inverti asse verticale", "Invertir eje vertical", "Інверсія по вертикалі",
-                          "Инверсия по вертикали"},
+                          "Инверсия по вертикали", "Inverter eixo vertical"},
                 .description = {
                     "Moving the mouse forward looks down instead of up.",
                     "Pousser la souris vers l'avant fait regarder vers le bas au lieu du haut.",
@@ -235,6 +240,7 @@ namespace parallax::sa::game_settings
                     "Al mover el ratón hacia delante, la cámara mira hacia abajo en vez de hacia arriba.",
                     "Рух миші вперед опускає погляд, а не піднімає.",
                     "Движение мыши вперёд опускает взгляд, а не поднимает.",
+                    "Mover o mouse para a frente faz olhar para baixo em vez de para cima.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(CMenuManager::bInvertMouseY); },
@@ -246,7 +252,7 @@ namespace parallax::sa::game_settings
         constexpr std::array kMouseVehicleOptions{
             Option{
                 .label = {"Steer With Mouse", "Conduite à la souris", "Mit der Maus lenken", "Guida con il mouse",
-                          "Conducir con el ratón", "Кермувати мишею", "Руление мышью"},
+                          "Conducir con el ratón", "Кермувати мишею", "Руление мышью", "Dirigir com o mouse"},
                 .description = {
                     "Steer cars and bikes with the mouse instead of the keys.",
                     "Dirigez les voitures et les motos avec la souris plutôt qu'avec les touches.",
@@ -255,6 +261,7 @@ namespace parallax::sa::game_settings
                     "Dirige coches y motos con el ratón en lugar de las teclas.",
                     "Кермувати автомобілями й мотоциклами мишею, а не клавішами.",
                     "Управлять машинами и мотоциклами мышью, а не клавишами.",
+                    "Dirija carros e motos com o mouse em vez das teclas.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(CVehicle::m_bEnableMouseSteering); },
@@ -265,7 +272,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Fly With Mouse", "Pilotage à la souris", "Mit der Maus fliegen", "Volo con il mouse",
-                          "Volar con el ratón", "Літати мишею", "Полёт с мышью"},
+                          "Volar con el ratón", "Літати мишею", "Полёт с мышью", "Voar com o mouse"},
                 .description = {
                     "Fly planes and helicopters with the mouse.",
                     "Pilotez les avions et les hélicoptères avec la souris.",
@@ -274,6 +281,7 @@ namespace parallax::sa::game_settings
                     "Pilota aviones y helicópteros con el ratón.",
                     "Керувати літаками й вертольотами мишею.",
                     "Управлять самолётами и вертолётами мышью.",
+                    "Pilote aviões e helicópteros com o mouse.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(CVehicle::m_bEnableMouseFlying); },
@@ -285,9 +293,9 @@ namespace parallax::sa::game_settings
         };
 
         constexpr std::array kMouseSections{
-            Section{{"LOOK", "VUE", "KAMERA", "VISUALE", "CÁMARA", "КАМЕРА", "КАМЕРА"}, kMouseLookOptions},
+            Section{{"LOOK", "VUE", "KAMERA", "VISUALE", "CÁMARA", "КАМЕРА", "КАМЕРА", "CÂMERA"}, kMouseLookOptions},
             Section{{"VEHICLES", "VÉHICULES", "FAHRZEUGE", "VEICOLI", "VEHÍCULOS", "ТРАНСПОРТ",
-                     "ТРАНСПОРТ"}, kMouseVehicleOptions},
+                     "ТРАНСПОРТ", "VEÍCULOS"}, kMouseVehicleOptions},
         };
 
         // --- Display ----------------------------------------------------------------------------
@@ -301,12 +309,13 @@ namespace parallax::sa::game_settings
             "Pulsa Intro para aplicar. La pantalla se queda en negro un momento.",
             "Натисніть Enter, щоб застосувати. Екран на мить стане чорним.",
             "Нажмите Enter, чтобы применить. Экран на мгновение станет чёрным.",
+            "Pressione Enter para aplicar. A tela fica preta por um instante.",
         };
 
         constexpr std::array kScreenOptions{
             Option{
                 .label = {"Resolution", "Résolution", "Auflösung", "Risoluzione", "Resolución",
-                          "Роздільна здатність", "Разрешение"},
+                          "Роздільна здатність", "Разрешение", "Resolução"},
                 .description = {
                     "The size of the picture in pixels. Your screen's own resolution looks sharpest.",
                     "La taille de l'image en pixels. La résolution native de l'écran est la plus nette.",
@@ -315,6 +324,7 @@ namespace parallax::sa::game_settings
                     "El tamaño de la imagen en píxeles. La resolución nativa de la pantalla es la más nítida.",
                     "Розмір зображення в пікселях. Найчіткіша та, що збігається з роздільною здатністю екрана.",
                     "Размер изображения в пикселях. Чётче всего то, что совпадает с разрешением экрана.",
+                    "O tamanho da imagem em pixels. A resolução da sua própria tela fica mais nítida.",
                 },
                 .kind = Kind::Choice,
                 .get = video_settings::PickedResolution,
@@ -330,7 +340,8 @@ namespace parallax::sa::game_settings
                 .cancel = video_settings::CancelResolution,
             },
             Option{
-                .label = {"Brightness", "Luminosité", "Helligkeit", "Luminosità", "Brillo", "Яскравість", "Яркость"},
+                .label = {"Brightness", "Luminosité", "Helligkeit", "Luminosità", "Brillo", "Яскравість", "Яркость",
+                          "Brilho"},
                 .description = {
                     "How bright the picture is. 5 is the game's normal look.",
                     "La luminosité de l'image. 5 est l'aspect normal du jeu.",
@@ -339,6 +350,7 @@ namespace parallax::sa::game_settings
                     "Lo luminosa que es la imagen. 5 es el aspecto normal del juego.",
                     "Наскільки яскраве зображення. 5 – звичайний вигляд гри.",
                     "Насколько яркое изображение. 5 – обычный вид игры.",
+                    "O brilho da imagem. 5 é o visual normal do jogo.",
                 },
                 .kind = Kind::Slider,
                 .get = BrightnessStep,
@@ -347,7 +359,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Widescreen", "Écran large", "Breitbild", "Widescreen", "Panorámico", "Широкий екран",
-                          "Широкий экран"},
+                          "Широкий экран", "Tela larga"},
                 .description = {
                     "The game's own widescreen mode.",
                     "Le mode écran large du jeu.",
@@ -356,6 +368,7 @@ namespace parallax::sa::game_settings
                     "El modo panorámico del propio juego.",
                     "Власний широкоекранний режим гри.",
                     "Собственный широкоэкранный режим игры.",
+                    "O modo de tela larga do próprio jogo.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsUseWideScreen); },
@@ -366,13 +379,13 @@ namespace parallax::sa::game_settings
 
         constexpr std::array kStartMenus{
             Text{localization::Same("Panorama", "Панорама", "Панорама")},
-            Text{"Simple", "Simple", "Schlicht", "Semplice", "Sencillo", "Просте", "Простое"},
+            Text{"Simple", "Simple", "Schlicht", "Semplice", "Sencillo", "Просте", "Простое", "Simples"},
         };
 
         constexpr std::array kHudOptions{
             Option{
                 .label = {"Start Menu", "Menu de démarrage", "Startmenü", "Menu iniziale", "Menú de inicio",
-                          "Стартове меню", "Стартовое меню"},
+                          "Стартове меню", "Стартовое меню", "Menu inicial"},
                 .description = {
                     "What is behind the start menu: a living town, or a plain background. The plain one opens sooner "
                     "and runs at more frames per second.",
@@ -388,6 +401,8 @@ namespace parallax::sa::game_settings
                     "кадрів за секунду.",
                     "Что видно за стартовым меню: живой город или простой фон. Простое открывается быстрее и даёт "
                     "больше кадров в секунду.",
+                    "O que fica atrás do menu inicial: uma cidade viva ou um fundo simples. O simples abre mais "
+                    "rápido e roda com mais quadros por segundo.",
                 },
                 .kind = Kind::Choice,
                 .choices = kStartMenus,
@@ -405,6 +420,7 @@ namespace parallax::sa::game_settings
                     "Muestra la salud, el dinero, las armas y el radar durante el juego.",
                     "Показувати під час гри здоров'я, гроші, зброю та радар.",
                     "Показывать во время игры здоровье, деньги, оружие и радар.",
+                    "Mostra a vida, o dinheiro, as armas e o radar durante o jogo.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsShowHud); },
@@ -421,6 +437,7 @@ namespace parallax::sa::game_settings
                     "Lo que muestra el radar: el mapa con iconos, solo los iconos o nada.",
                     "Що показує радар: карту з позначками, лише позначки чи нічого.",
                     "Что показывает радар: карту с метками, только метки или ничего.",
+                    "O que o radar mostra: o mapa com ícones, só os ícones ou nada.",
                 },
                 .kind = Kind::Choice,
                 .choices = kRadarModes,
@@ -430,7 +447,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Subtitles", "Sous-titres", "Untertitel", "Sottotitoli", "Subtítulos", "Субтитри",
-                          "Субтитры"},
+                          "Субтитры", "Legendas"},
                 .description = {
                     "Show what characters say as text.",
                     "Affiche les dialogues des personnages sous forme de texte.",
@@ -439,6 +456,7 @@ namespace parallax::sa::game_settings
                     "Muestra como texto lo que dicen los personajes.",
                     "Показувати текстом те, що кажуть персонажі.",
                     "Показывать текстом то, что говорят персонажи.",
+                    "Mostra em texto o que os personagens dizem.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsShowSubtitles); },
@@ -447,7 +465,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Map Legend", "Légende de la carte", "Kartenlegende", "Legenda della mappa",
-                          "Leyenda del mapa", "Легенда карти", "Легенда карты"},
+                          "Leyenda del mapa", "Легенда карти", "Легенда карты", "Legenda do mapa"},
                 .description = {
                     "Show the list of map icons next to the map in the pause menu.",
                     "Affiche la liste des icônes à côté de la carte du menu pause.",
@@ -456,6 +474,7 @@ namespace parallax::sa::game_settings
                     "Muestra la lista de iconos junto al mapa del menú de pausa.",
                     "Показувати список значків поруч із картою в меню паузи.",
                     "Показывать список значков рядом с картой в меню паузы.",
+                    "Mostra a lista de ícones ao lado do mapa no menu de pausa.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsShowLegends); },
@@ -464,7 +483,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Map Fog", "Brouillard de la carte", "Nebel auf der Karte", "Nebbia sulla mappa",
-                          "Niebla en el mapa", "Туман на карті", "Туман на карте"},
+                          "Niebla en el mapa", "Туман на карті", "Туман на карте", "Névoa do mapa"},
                 .description = {
                     "Fog hides the places where you have never been. Turn it off to see the whole map.",
                     "Le brouillard cache les lieux où vous n'êtes jamais allé. Désactivez-le pour voir toute la carte.",
@@ -473,6 +492,7 @@ namespace parallax::sa::game_settings
                     "La niebla oculta los lugares en los que nunca has estado. Desactívala para ver todo el mapa.",
                     "Туман ховає місця, де ви ще не були. Вимкніть його, щоб бачити всю карту.",
                     "Туман скрывает места, где вы ещё не были. Выключите его, чтобы видеть всю карту.",
+                    "A névoa esconde os lugares onde você nunca esteve. Desative para ver o mapa inteiro.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(mod_settings::MapFog()); },
@@ -485,7 +505,7 @@ namespace parallax::sa::game_settings
             Option{
                 .label = {"Store Gallery Photos", "Enregistrer les photos", "Fotos speichern",
                           "Salva foto nella galleria", "Guardar fotos en la galería", "Зберігати фото в галерею",
-                          "Сохранять фото в галерею"},
+                          "Сохранять фото в галерею", "Guardar fotos da galeria"},
                 .description = {
                     "Keep the pictures taken with the in-game camera in the Gallery folder.",
                     "Conserve les photos prises avec l'appareil du jeu dans le dossier Gallery.",
@@ -494,6 +514,7 @@ namespace parallax::sa::game_settings
                     "Guarda las fotos hechas con la cámara del juego en la carpeta Gallery.",
                     "Зберігати знімки, зроблені камерою в грі, у папці Gallery.",
                     "Сохранять снимки, сделанные камерой в игре, в папке Gallery.",
+                    "Guarda na pasta Gallery as fotos tiradas com a câmera do jogo.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsSavePhotos); },
@@ -503,10 +524,11 @@ namespace parallax::sa::game_settings
         };
 
         constexpr std::array kDisplaySections{
-            Section{{"SCREEN", "ÉCRAN", "BILDSCHIRM", "SCHERMO", "PANTALLA", "ЕКРАН", "ЭКРАН"}, kScreenOptions},
+            Section{{"SCREEN", "ÉCRAN", "BILDSCHIRM", "SCHERMO", "PANTALLA", "ЕКРАН", "ЭКРАН", "TELA"}, kScreenOptions},
             Section{{"INTERFACE", "INTERFACE", "OBERFLÄCHE", "INTERFACCIA", "INTERFAZ", "ІНТЕРФЕЙС",
-                     "ИНТЕРФЕЙС"}, kHudOptions},
-            Section{{"GALLERY", "GALERIE", "GALERIE", "GALLERIA", "GALERÍA", "ГАЛЕРЕЯ", "ГАЛЕРЕЯ"}, kGalleryOptions},
+                     "ИНТЕРФЕЙС", "INTERFACE"}, kHudOptions},
+            Section{{"GALLERY", "GALERIE", "GALERIE", "GALLERIA", "GALERÍA", "ГАЛЕРЕЯ", "ГАЛЕРЕЯ",
+                     "GALERIA"}, kGalleryOptions},
         };
 
         // --- Graphics ---------------------------------------------------------------------------
@@ -514,7 +536,8 @@ namespace parallax::sa::game_settings
         constexpr std::array kQualityOptions{
             Option{
                 .label = {"Draw Distance", "Distance d'affichage", "Sichtweite", "Distanza visiva",
-                          "Distancia de dibujado", "Дальність промальовування", "Дальность прорисовки"},
+                          "Distancia de dibujado", "Дальність промальовування", "Дальность прорисовки",
+                          "Distância de visão"},
                 .description = {
                     "How far away buildings and objects stay detailed.",
                     "Jusqu'à quelle distance les bâtiments et les objets restent détaillés.",
@@ -523,6 +546,7 @@ namespace parallax::sa::game_settings
                     "Hasta qué distancia los edificios y objetos mantienen el detalle.",
                     "На якій відстані будівлі й об'єкти лишаються деталізованими.",
                     "На каком расстоянии здания и объекты остаются детальными.",
+                    "Até que distância os prédios e objetos mantêm os detalhes.",
                 },
                 .kind = Kind::Slider,
                 .get = [] { return ToStep(FrontEndMenuManager.m_fPrefsLOD, kDrawDistanceMin, kDrawDistanceMax); },
@@ -531,7 +555,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Visual Effects", "Effets visuels", "Visuelle Effekte", "Effetti visivi",
-                          "Efectos visuales", "Візуальні ефекти", "Визуальные эффекты"},
+                          "Efectos visuales", "Візуальні ефекти", "Визуальные эффекты", "Efeitos visuais"},
                 .description = {
                     "Detail of effects such as smoke, fire, sparks and water.",
                     "Détail des effets comme la fumée, le feu, les étincelles et l'eau.",
@@ -540,6 +564,7 @@ namespace parallax::sa::game_settings
                     "Detalle de efectos como el humo, el fuego, las chispas y el agua.",
                     "Деталізація ефектів: диму, вогню, іскор і води.",
                     "Детализация эффектов: дыма, огня, искр и воды.",
+                    "O detalhe de efeitos como fumaça, fogo, faíscas e água.",
                 },
                 .kind = Kind::Choice,
                 .choices = kFxQualities,
@@ -549,7 +574,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Anti-Aliasing", "Anticrénelage", "Kantenglättung", "Anti-aliasing", "Antialiasing",
-                          "Згладжування", "Сглаживание"},
+                          "Згладжування", "Сглаживание", "Anti-aliasing"},
                 .description = {
                     "Smooths jagged edges. Higher levels look better and need a faster graphics card.",
                     "Lisse les bords crénelés. Les niveaux élevés sont plus beaux mais demandent une carte "
@@ -562,6 +587,8 @@ namespace parallax::sa::game_settings
                     "gráfica más rápida.",
                     "Згладжує зубчасті краї. Вищі рівні виглядають краще, але потребують швидшої відеокарти.",
                     "Сглаживает зубчатые края. Высокие уровни выглядят лучше, но требуют более быстрой видеокарты.",
+                    "Suaviza as bordas serrilhadas. Níveis mais altos ficam melhores e exigem uma placa de vídeo "
+                    "mais rápida.",
                 },
                 .kind = Kind::Choice,
                 .get = video_settings::PickedAntiAliasing,
@@ -586,7 +613,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Mip Mapping", "Mip-mapping", "Mip-Mapping", "Mip mapping", "Mip mapping",
-                          "MIP-текстурування", "MIP-текстурирование"},
+                          "MIP-текстурування", "MIP-текстурирование", "Mip mapping"},
                 .description = {
                     "Smooths textures in the distance.",
                     "Adoucit les textures au loin.",
@@ -595,6 +622,7 @@ namespace parallax::sa::game_settings
                     "Suaviza las texturas a lo lejos.",
                     "Згладжує текстури вдалині.",
                     "Сглаживает текстуры вдали.",
+                    "Suaviza as texturas ao longe.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsMipMapping); },
@@ -608,6 +636,7 @@ namespace parallax::sa::game_settings
                     "Se aplica al reiniciar el juego.",
                     "Набуде чинності після перезапуску гри.",
                     "Вступит в силу после перезапуска игры.",
+                    "Vale depois de reiniciar o jogo.",
                 },
             },
         };
@@ -615,7 +644,7 @@ namespace parallax::sa::game_settings
         constexpr std::array kPerformanceOptions{
             Option{
                 .label = {"Frame Limiter", "Limiteur d'images", "Bildratenbegrenzung", "Limitatore di fotogrammi",
-                          "Limitador de fotogramas", "Обмеження кадрів", "Ограничение кадров"},
+                          "Limitador de fotogramas", "Обмеження кадрів", "Ограничение кадров", "Limitador de quadros"},
                 .description = {
                     "Caps the frame rate. Parts of the game were made for the cap and misbehave without it.",
                     "Plafonne la fréquence d'images. Certaines parties du jeu ont été conçues pour cette limite "
@@ -627,6 +656,7 @@ namespace parallax::sa::game_settings
                     "Limita la tasa de fotogramas. Partes del juego se hicieron para ese límite y fallan sin él.",
                     "Обмежує частоту кадрів. Частина гри розрахована на це обмеження й без нього працює неправильно.",
                     "Ограничивает частоту кадров. Часть игры рассчитана на это ограничение и без него работает неправильно.",
+                    "Limita os quadros por segundo. Partes do jogo foram feitas para esse limite e falham sem ele.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsVsync); },
@@ -635,7 +665,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Map Resolution", "Résolution de la carte", "Kartenauflösung", "Risoluzione della mappa",
-                          "Resolución del mapa", "Роздільність карти", "Разрешение карты"},
+                          "Resolución del mapa", "Роздільність карти", "Разрешение карты", "Resolução do mapa"},
                 .description = {
                     "Choose less if the 3D map is slow on your PC. The map gets softer, names and icons stay sharp.",
                     "Réduisez-la si la carte 3D est lente sur votre PC. La carte devient plus floue, les noms et les "
@@ -650,6 +680,8 @@ namespace parallax::sa::game_settings
                     "чіткими.",
                     "Выберите меньшее, если 3D-карта на вашем ПК тормозит. Карта станет мягче, названия и значки "
                     "останутся чёткими.",
+                    "Escolha menos se o mapa 3D estiver lento no seu PC. O mapa fica mais suave, mas nomes e ícones "
+                    "continuam nítidos.",
                 },
                 .kind = Kind::Choice,
                 .choices = kMapResolutions,
@@ -665,16 +697,17 @@ namespace parallax::sa::game_settings
         };
 
         constexpr std::array kGraphicsSections{
-            Section{{"QUALITY", "QUALITÉ", "QUALITÄT", "QUALITÀ", "CALIDAD", "ЯКІСТЬ", "КАЧЕСТВО"}, kQualityOptions},
+            Section{{"QUALITY", "QUALITÉ", "QUALITÄT", "QUALITÀ", "CALIDAD", "ЯКІСТЬ", "КАЧЕСТВО",
+                     "QUALIDADE"}, kQualityOptions},
             Section{{"PERFORMANCE", "PERFORMANCES", "LEISTUNG", "PRESTAZIONI", "RENDIMIENTO", "ШВИДКОДІЯ",
-                     "БЫСТРОДЕЙСТВИЕ"}, kPerformanceOptions},
+                     "БЫСТРОДЕЙСТВИЕ", "DESEMPENHO"}, kPerformanceOptions},
         };
 
         // --- Audio ------------------------------------------------------------------------------
 
         constexpr std::array kVolumeOptions{
             Option{
-                .label = localization::Same("Radio", "Радіо", "Радио"),
+                .label = localization::Same("Radio", "Радіо", "Радио", "Rádio"),
                 .description = {
                     "Volume of the radio.",
                     "Volume de la radio.",
@@ -683,6 +716,7 @@ namespace parallax::sa::game_settings
                     "Volumen de la radio.",
                     "Гучність радіо.",
                     "Громкость радио.",
+                    "Volume da rádio.",
                 },
                 .kind = Kind::Slider,
                 .get = [] { return ToStep(FrontEndMenuManager.m_nPrefsMusicVolume, 0.0f, kVolumeMax); },
@@ -691,7 +725,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Sound Effects", "Effets sonores", "Soundeffekte", "Effetti sonori", "Efectos de sonido",
-                          "Звукові ефекти", "Звуковые эффекты"},
+                          "Звукові ефекти", "Звуковые эффекты", "Efeitos sonoros"},
                 .description = {
                     "Volume of everything else: sound effects and speech.",
                     "Volume de tout le reste\u00A0: effets sonores et voix.",
@@ -700,6 +734,7 @@ namespace parallax::sa::game_settings
                     "Volumen de todo lo demás: efectos de sonido y voces.",
                     "Гучність усього іншого: звукових ефектів і мови.",
                     "Громкость всего остального: звуковых эффектов и речи.",
+                    "Volume de todo o resto: efeitos sonoros e falas.",
                 },
                 .kind = Kind::Slider,
                 .get = [] { return ToStep(FrontEndMenuManager.m_nPrefsSfxVolume, 0.0f, kVolumeMax); },
@@ -724,7 +759,7 @@ namespace parallax::sa::game_settings
             localization::Same("Master Sounds 98.3"),
             localization::Same("WCTR"),
             {"User Tracks", "Pistes perso", "Eigene Titel", "Brani personali", "Pistas propias", "Власна музика",
-             "Своя музыка"},
+             "Своя музыка", "Suas músicas"},
             kOff,
         }};
 
@@ -736,17 +771,19 @@ namespace parallax::sa::game_settings
             "Pon tu música en Documentos\\GTA San Andreas User Files\\User Tracks.",
             "Покладіть свою музику в Documents\\GTA San Andreas User Files\\User Tracks.",
             "Положите свою музыку в Documents\\GTA San Andreas User Files\\User Tracks.",
+            "Coloque suas músicas em Documents\\GTA San Andreas User Files\\User Tracks.",
         };
 
         constexpr std::array<Text, 3> kPlayModes{{
-            localization::Same("Radio", "Радіо", "Радио"),
-            {"Random", "Aléatoire", "Zufällig", "Casuale", "Aleatorio", "Випадково", "Случайно"},
-            {"Sequential", "Dans l'ordre", "Der Reihe nach", "In sequenza", "En orden", "По черзі", "По порядку"},
+            localization::Same("Radio", "Радіо", "Радио", "Rádio"),
+            {"Random", "Aléatoire", "Zufällig", "Casuale", "Aleatorio", "Випадково", "Случайно", "Aleatório"},
+            {"Sequential", "Dans l'ordre", "Der Reihe nach", "In sequenza", "En orden", "По черзі", "По порядку",
+             "Em sequência"},
         }};
 
         constexpr std::array kRadioOptions{
             Option{
-                .label = {"Station", "Station", "Sender", "Stazione", "Emisora", "Станція", "Станция"},
+                .label = {"Station", "Station", "Sender", "Stazione", "Emisora", "Станція", "Станция", "Estação"},
                 .description = {
                     "The station playing here. In the game every vehicle has a station of its own, which you "
                     "change while driving.",
@@ -760,6 +797,8 @@ namespace parallax::sa::game_settings
                     "al conducir.",
                     "Станція, що грає тут. У грі кожна машина має власну станцію, яку ви перемикаєте за кермом.",
                     "Станция, которая играет здесь. В игре у каждой машины своя станция, которую вы переключаете за рулём.",
+                    "A estação que toca aqui. No jogo, cada veículo tem a sua própria estação, que você muda "
+                    "enquanto dirige.",
                 },
                 .kind = Kind::Choice,
                 .choices = kStations,
@@ -775,7 +814,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Radio EQ", "Égaliseur radio", "Radio-EQ", "Equalizzatore radio", "Ecualizador de radio",
-                          "Еквалайзер радіо", "Эквалайзер радио"},
+                          "Еквалайзер радіо", "Эквалайзер радио", "Equalizador da rádio"},
                 .description = {
                     "Boosts the bass of the radio.",
                     "Renforce les basses de la radio.",
@@ -784,6 +823,7 @@ namespace parallax::sa::game_settings
                     "Refuerza los graves de la radio.",
                     "Підсилює баси радіо.",
                     "Усиливает басы радио.",
+                    "Reforça os graves da rádio.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsRadioEq); },
@@ -799,7 +839,7 @@ namespace parallax::sa::game_settings
             Option{
                 .label = {"Radio Auto-Tune", "Réglage auto de la radio", "Automatische Senderwahl",
                           "Sintonia automatica", "Sintonía automática", "Автоналаштування радіо",
-                          "Автонастройка радио"},
+                          "Автонастройка радио", "Sintonia automática"},
                 .description = {
                     "When you switch vehicles quickly, the new one keeps playing the station you were listening to.",
                     "Quand vous changez vite de véhicule, le nouveau garde la station que vous écoutiez.",
@@ -808,6 +848,7 @@ namespace parallax::sa::game_settings
                     "Si cambias rápido de vehículo, el nuevo mantiene la emisora que escuchabas.",
                     "Якщо швидко пересісти в іншу машину, там і далі гратиме станція, яку ви слухали.",
                     "Если быстро пересесть в другую машину, там продолжит играть станция, которую вы слушали.",
+                    "Quando você troca de veículo rapidamente, o novo continua na estação que você estava ouvindo.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsRadioAutoSelect); },
@@ -825,7 +866,7 @@ namespace parallax::sa::game_settings
         constexpr std::array kUserTrackOptions{
             Option{
                 .label = {"Play Mode", "Mode de lecture", "Wiedergabe", "Riproduzione", "Reproducción",
-                          "Режим відтворення", "Режим воспроизведения"},
+                          "Режим відтворення", "Режим воспроизведения", "Modo de reprodução"},
                 .description = {
                     "How your own music plays: in random order with adverts like a radio station, in random "
                     "order, or one after another.",
@@ -838,6 +879,8 @@ namespace parallax::sa::game_settings
                     "una tras otra.",
                     "Як грає ваша музика: випадково й з рекламою, як на радіо, просто випадково або по черзі.",
                     "Как играет ваша музыка: случайно и с рекламой, как на радио, просто случайно или по порядку.",
+                    "Como suas músicas tocam: em ordem aleatória com anúncios, como uma rádio, em ordem aleatória ou "
+                    "uma após a outra.",
                 },
                 .kind = Kind::Choice,
                 .choices = kPlayModes,
@@ -848,7 +891,7 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Automatic Scan", "Recherche auto", "Automatische Suche", "Ricerca automatica",
-                          "Búsqueda automática", "Автоматичний пошук", "Автоматический поиск"},
+                          "Búsqueda automática", "Автоматичний пошук", "Автоматический поиск", "Busca automática"},
                 .description = {
                     "Looks for new music every time the game starts.",
                     "Recherche de la nouvelle musique à chaque démarrage du jeu.",
@@ -857,6 +900,7 @@ namespace parallax::sa::game_settings
                     "Busca música nueva cada vez que se inicia el juego.",
                     "Шукати нову музику під час кожного запуску гри.",
                     "Искать новую музыку при каждом запуске игры.",
+                    "Procura músicas novas sempre que o jogo começa.",
                 },
                 .kind = Kind::Toggle,
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_bPrefsTracksAutoScan); },
@@ -867,10 +911,11 @@ namespace parallax::sa::game_settings
         };
 
         constexpr std::array kAudioSections{
-            Section{{"VOLUME", "VOLUME", "LAUTSTÄRKE", "VOLUME", "VOLUMEN", "ГУЧНІСТЬ", "ГРОМКОСТЬ"}, kVolumeOptions},
-            Section{localization::Same("RADIO", "РАДІО", "РАДИО"), kRadioOptions},
+            Section{{"VOLUME", "VOLUME", "LAUTSTÄRKE", "VOLUME", "VOLUMEN", "ГУЧНІСТЬ", "ГРОМКОСТЬ",
+                     "VOLUME"}, kVolumeOptions},
+            Section{localization::Same("RADIO", "РАДІО", "РАДИО", "RÁDIO"), kRadioOptions},
             Section{{"USER TRACKS", "PISTES PERSO", "EIGENE TITEL", "BRANI PERSONALI", "PISTAS PROPIAS",
-                     "ВЛАСНА МУЗИКА", "СВОЯ МУЗЫКА"},
+                     "ВЛАСНА МУЗИКА", "СВОЯ МУЗЫКА", "SUAS MÚSICAS"},
                     kUserTrackOptions},
         };
 
@@ -879,7 +924,7 @@ namespace parallax::sa::game_settings
         constexpr std::array kLanguageOptions{
             Option{
                 .label = {"Game Language", "Langue du jeu", "Sprache des Spiels", "Lingua del gioco",
-                          "Idioma del juego", "Мова гри", "Язык игры"},
+                          "Idioma del juego", "Мова гри", "Язык игры", "Idioma do jogo"},
                 .description = {
                     "Language of the game's own texts and subtitles.",
                     "Langue des textes et des sous-titres du jeu.",
@@ -888,6 +933,7 @@ namespace parallax::sa::game_settings
                     "Idioma de los textos y subtítulos del juego.",
                     "Мова текстів і субтитрів самої гри.",
                     "Язык текстов и субтитров самой игры.",
+                    "Idioma dos textos e legendas do próprio jogo.",
                 },
                 .kind = Kind::Choice,
                 .choices = kLanguages,
@@ -902,22 +948,24 @@ namespace parallax::sa::game_settings
             },
             Option{
                 .label = {"Menu Language", "Langue des menus", "Sprache der Menüs", "Lingua dei menu",
-                          "Idioma de los menús", "Мова меню", "Язык меню"},
+                          "Idioma de los menús", "Мова меню", "Язык меню", "Idioma do menu"},
                 .description = {
-                    "Language of these menus and of the map. The game itself has no Ukrainian and no Russian, so its "
-                    "subtitles stay in the language above.",
-                    "Langue de ces menus et de la carte. Le jeu n'existe ni en ukrainien ni en russe\u00A0: ses sous-titres "
-                    "restent dans la langue ci-dessus.",
-                    "Sprache dieser Menüs und der Karte. Das Spiel selbst gibt es nicht auf Ukrainisch oder Russisch, "
-                    "seine Untertitel bleiben in der Sprache darüber.",
-                    "Lingua di questi menu e della mappa. Il gioco non esiste in ucraino né in russo, quindi i suoi "
-                    "sottotitoli restano nella lingua qui sopra.",
-                    "Idioma de estos menús y del mapa. El juego no está en ucraniano ni en ruso, así que sus subtítulos "
-                    "siguen en el idioma de arriba.",
-                    "Мова цих меню й карти. У самій грі немає української та російської, тому субтитри лишаються мовою, "
-                    "вибраною вище.",
-                    "Язык этих меню и карты. В самой игре нет украинского и русского, поэтому субтитры остаются на "
-                    "языке, выбранном выше.",
+                    "Language of these menus and of the map. The game itself has no Ukrainian, Russian or Portuguese, so "
+                    "its subtitles stay in the language above.",
+                    "Langue de ces menus et de la carte. Le jeu n'existe ni en ukrainien, ni en russe, ni en portugais\u00A0: "
+                    "ses sous-titres restent dans la langue ci-dessus.",
+                    "Sprache dieser Menüs und der Karte. Das Spiel selbst gibt es nicht auf Ukrainisch, Russisch "
+                    "oder Portugiesisch, seine Untertitel bleiben in der Sprache darüber.",
+                    "Lingua di questi menu e della mappa. Il gioco non esiste in ucraino, in russo o in portoghese, "
+                    "quindi i suoi sottotitoli restano nella lingua qui sopra.",
+                    "Idioma de estos menús y del mapa. El juego no está en ucraniano, ruso ni portugués, así que sus "
+                    "subtítulos siguen en el idioma de arriba.",
+                    "Мова цих меню й карти. У самій грі немає української, російської та португальської, тому "
+                    "субтитри лишаються мовою, вибраною вище.",
+                    "Язык этих меню и карты. В самой игре нет украинского, русского и португальского, поэтому "
+                    "субтитры остаются на языке, выбранном выше.",
+                    "Idioma destes menus e do mapa. O jogo em si não tem ucraniano, russo nem português, então as "
+                    "legendas continuam no idioma acima.",
                 },
                 .kind = Kind::Choice,
                 .choices = kMenuLanguages,
@@ -928,19 +976,21 @@ namespace parallax::sa::game_settings
         };
 
         constexpr std::array kLanguageSections{
-            Section{{"LANGUAGE", "LANGUE", "SPRACHE", "LINGUA", "IDIOMA", "МОВА", "ЯЗЫК"}, kLanguageOptions},
+            Section{{"LANGUAGE", "LANGUE", "SPRACHE", "LINGUA", "IDIOMA", "МОВА", "ЯЗЫК", "IDIOMA"}, kLanguageOptions},
         };
 
         constexpr std::array kTabs{
-            Tab{.title = {"CONTROLS", "COMMANDES", "STEUERUNG", "COMANDI", "CONTROLES", "КЕРУВАННЯ", "УПРАВЛЕНИЕ"},
+            Tab{.title = {"CONTROLS", "COMMANDES", "STEUERUNG", "COMANDI", "CONTROLES", "КЕРУВАННЯ", "УПРАВЛЕНИЕ",
+                          "CONTROLES"},
                 .sections = kControlsSections,
                 .page = Page::Keys},
-            Tab{{"MOUSE", "SOURIS", "MAUS", "MOUSE", "RATÓN", "МИША", "МЫШЬ"}, kMouseSections},
-            Tab{{"DISPLAY", "AFFICHAGE", "ANZEIGE", "SCHERMO", "PANTALLA", "ЕКРАН", "ЭКРАН"}, kDisplaySections},
-            Tab{{"GRAPHICS", "GRAPHISMES", "GRAFIK", "GRAFICA", "GRÁFICOS", "ГРАФІКА", "ГРАФИКА"}, kGraphicsSections},
-            Tab{.title = localization::Same("AUDIO", "ЗВУК", "ЗВУК"), .sections = kAudioSections, .playsRadio = true},
-            Tab{{"LANGUAGE", "LANGUE", "SPRACHE", "LINGUA", "IDIOMA", "МОВА", "ЯЗЫК"}, kLanguageSections},
-            Tab{.title = {"MODS", "MODS", "MODS", "MOD", "MODS", "МОДИ", "МОДЫ"}, .page = Page::Mods},
+            Tab{{"MOUSE", "SOURIS", "MAUS", "MOUSE", "RATÓN", "МИША", "МЫШЬ", "MOUSE"}, kMouseSections},
+            Tab{{"DISPLAY", "AFFICHAGE", "ANZEIGE", "SCHERMO", "PANTALLA", "ЕКРАН", "ЭКРАН", "TELA"}, kDisplaySections},
+            Tab{{"GRAPHICS", "GRAPHISMES", "GRAFIK", "GRAFICA", "GRÁFICOS", "ГРАФІКА", "ГРАФИКА",
+                 "GRÁFICOS"}, kGraphicsSections},
+            Tab{.title = localization::Same("AUDIO", "ЗВУК", "ЗВУК", "ÁUDIO"), .sections = kAudioSections, .playsRadio = true},
+            Tab{{"LANGUAGE", "LANGUE", "SPRACHE", "LINGUA", "IDIOMA", "МОВА", "ЯЗЫК", "IDIOMA"}, kLanguageSections},
+            Tab{.title = {"MODS", "MODS", "MODS", "MOD", "MODS", "МОДИ", "МОДЫ", "MODS"}, .page = Page::Mods},
         };
 
         // --- Saving -----------------------------------------------------------------------------
@@ -1009,8 +1059,8 @@ namespace parallax::sa::game_settings
 
     std::string ValueName(const Option& option, int value)
     {
-        static constexpr Text kOnValue{"On", "Activé", "An", "Attivo", "Sí", "Увімк.", "Вкл."};
-        static constexpr Text kOffValue{"Off", "Désactivé", "Aus", "Disattivo", "No", "Вимк.", "Выкл."};
+        static constexpr Text kOnValue{"On", "Activé", "An", "Attivo", "Sí", "Увімк.", "Вкл.", "Ativado"};
+        static constexpr Text kOffValue{"Off", "Désactivé", "Aus", "Disattivo", "No", "Вимк.", "Выкл.", "Desativado"};
         if (option.kind == Kind::Choice)
         {
             return ChoiceName(option, value);

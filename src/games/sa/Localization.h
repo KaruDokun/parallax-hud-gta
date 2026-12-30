@@ -1,12 +1,12 @@
-// The mod's texts: its own ones in seven languages, and those of the game.
+// The mod's texts: its own ones in eight languages, and those of the game.
 //
 // Every piece of the mod's text is written next to where it is used, in all languages at once:
 //
-//     constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+//     constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
 //     painter.DrawString(position, Tr(kBack), style);
 //
-// The language follows the game's setting. The game has no Ukrainian and no Russian, so these two come from Menu
-// Language in the settings, or from the game itself if a translation has made it Russian.
+// The language follows the game's setting. The game has no Ukrainian, no Russian and no Portuguese, so these three come
+// from Menu Language in the settings, or from the game itself if a translation has made it Russian or Portuguese.
 //
 // Key names on key caps (ENTER, BACKSPACE) stay in English in every language: they name the keys
 // printed on the keyboard.
@@ -32,6 +32,7 @@ namespace parallax::sa::localization
         // Only in the mod.
         Ukrainian,
         Russian,
+        Portuguese, // of Brazil
     };
 
     struct Text
@@ -43,14 +44,15 @@ namespace parallax::sa::localization
         std::string_view spanish;
         std::string_view ukrainian;
         std::string_view russian;
+        std::string_view portuguese;
 
         // For options without such a text.
         constexpr Text() = default;
 
-        // All seven or none: the compiler finds a language that was forgotten.
+        // All eight or none: the compiler finds a language that was forgotten.
         constexpr Text(std::string_view en, std::string_view fr, std::string_view de, std::string_view it,
-                       std::string_view es, std::string_view uk, std::string_view ru)
-            : english(en), french(fr), german(de), italian(it), spanish(es), ukrainian(uk), russian(ru)
+                       std::string_view es, std::string_view uk, std::string_view ru, std::string_view pt)
+            : english(en), french(fr), german(de), italian(it), spanish(es), ukrainian(uk), russian(ru), portuguese(pt)
         {
         }
     };
@@ -58,13 +60,18 @@ namespace parallax::sa::localization
     // The same text in every language, for names such as "HUD" or a language's own name.
     constexpr Text Same(std::string_view text)
     {
-        return {text, text, text, text, text, text, text};
+        return {text, text, text, text, text, text, text, text};
     }
 
-    // The same text in all languages with Latin letters.
+    // The same text in all languages with Latin letters. Portuguese often writes an accent where the others don't.
+    constexpr Text Same(std::string_view latin, std::string_view ukrainian, std::string_view russian,
+                        std::string_view portuguese)
+    {
+        return {latin, latin, latin, latin, latin, ukrainian, russian, portuguese};
+    }
     constexpr Text Same(std::string_view latin, std::string_view ukrainian, std::string_view russian)
     {
-        return {latin, latin, latin, latin, latin, ukrainian, russian};
+        return Same(latin, ukrainian, russian, latin);
     }
 
     // The language of the mod.
@@ -80,7 +87,7 @@ namespace parallax::sa::localization
     std::string FromGame(std::string_view text);
 
     // A name that the game has under this key, such as that of a district, in the current language: the mod has the
-    // names in Ukrainian and Russian itself. See assets/translations.
+    // names in Ukrainian, Russian and Portuguese itself. See assets/translations.
     std::string GameName(const std::string& key);
 
     // The same, but only if the mod has it: nothing while the game's own text is the right one.

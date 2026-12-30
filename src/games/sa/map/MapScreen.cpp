@@ -119,26 +119,28 @@ namespace parallax::sa::map_screen
         std::vector<Prompt> Prompts(const State& state)
         {
             static constexpr Text kCenter{"CENTER", "CENTRER", "ZENTRIEREN", "CENTRA", "CENTRAR", "ДО ГРАВЦЯ",
-                                          "К ИГРОКУ"};
+                                          "К ИГРОКУ", "CENTRALIZAR"};
             static constexpr Text kFlatView{"2D VIEW", "VUE 2D", "2D-ANSICHT", "VISTA 2D", "VISTA 2D", "2D-ВИГЛЯД",
-                                            "2D-ВИД"};
+                                            "2D-ВИД", "VISTA 2D"};
             static constexpr Text kSpaceView{"3D VIEW", "VUE 3D", "3D-ANSICHT", "VISTA 3D", "VISTA 3D", "3D-ВИГЛЯД",
-                                             "3D-ВИД"};
-            static constexpr Text kTurn{"ROTATE", "PIVOTER", "DREHEN", "RUOTA", "GIRAR", "ОБЕРТАТИ", "ПОВОРАЧИВАТЬ"};
+                                             "3D-ВИД", "VISTA 3D"};
+            static constexpr Text kTurn{"ROTATE", "PIVOTER", "DREHEN", "RUOTA", "GIRAR", "ОБЕРТАТИ", "ПОВОРАЧИВАТЬ",
+                                        "GIRAR"};
             static constexpr Text kHideTerritories{"HIDE TERRITORIES", "MASQUER TERRITOIRES", "REVIERE AUSBLENDEN",
                                                    "NASCONDI TERRITORI", "OCULTAR TERRITORIOS", "СХОВАТИ ТЕРИТОРІЇ",
-                                                   "СКРЫТЬ ТЕРРИТОРИИ"};
+                                                   "СКРЫТЬ ТЕРРИТОРИИ", "OCULTAR TERRITÓRIOS"};
             static constexpr Text kShowTerritories{"SHOW TERRITORIES", "AFFICHER TERRITOIRES", "REVIERE EINBLENDEN",
                                                    "MOSTRA TERRITORI", "MOSTRAR TERRITORIOS", "ПОКАЗАТИ ТЕРИТОРІЇ",
-                                                   "ПОКАЗАТЬ ТЕРРИТОРИИ"};
+                                                   "ПОКАЗАТЬ ТЕРРИТОРИИ", "MOSTRAR TERRITÓRIOS"};
             static constexpr Text kSet{"SET WAYPOINT", "PLACER UN REPÈRE", "WEGPUNKT SETZEN", "IMPOSTA TAPPA", "FIJAR DESTINO",
-                                       "ПОСТАВИТИ МІТКУ", "ПОСТАВИТЬ МЕТКУ"};
+                                       "ПОСТАВИТИ МІТКУ", "ПОСТАВИТЬ МЕТКУ", "MARCAR DESTINO"};
             static constexpr Text kRemove{"REMOVE WAYPOINT", "RETIRER LE REPÈRE", "WEGPUNKT ENTFERNEN", "RIMUOVI TAPPA",
-                                          "QUITAR DESTINO", "ПРИБРАТИ МІТКУ", "УБРАТЬ МЕТКУ"};
-            static constexpr Text kIndex{"INDEX", "INDEX", "INDEX", "INDICE", "ÍNDICE", "ПОКАЖЧИК", "УКАЗАТЕЛЬ"};
+                                          "QUITAR DESTINO", "ПРИБРАТИ МІТКУ", "УБРАТЬ МЕТКУ", "REMOVER DESTINO"};
+            static constexpr Text kIndex{"INDEX", "INDEX", "INDEX", "INDICE", "ÍNDICE", "ПОКАЖЧИК", "УКАЗАТЕЛЬ",
+                                         "ÍNDICE"};
             static constexpr Text kSelect{"SELECT", "CHOISIR", "AUSWÄHLEN", "SELEZIONA", "SELECCIONAR", "ВИБРАТИ",
-                                          "ВЫБРАТЬ"};
-            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+                                          "ВЫБРАТЬ", "SELECIONAR"};
+            static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
 
             const bool flat = state.motion.IsFlat();
             std::vector<Prompt> prompts;

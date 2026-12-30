@@ -129,7 +129,8 @@ namespace parallax::sa::mods_tab
         void DrawHeading(Painter& painter, float opacity)
         {
             static constexpr Text kCount{"{} of {} on", "{} sur {} activés", "{} von {} an", "{} di {} attive",
-                                         "{} de {} activados", "Увімкнено {} із {}", "Включено {} из {}"};
+                                         "{} de {} activados", "Увімкнено {} із {}", "Включено {} из {}",
+                                         "{} de {} ativados"};
             painter.DrawString({kMargin, kTop + 10.0f}, "MOD LOADER",
                                {fonts::Heading(), 40.0f, kWhite.Faded(opacity), 0.03f});
             const int on = installed_mods::CountOn();
@@ -141,8 +142,8 @@ namespace parallax::sa::mods_tab
 
         void DrawRow(Painter& painter, const Mod& mod, const Rect& row, bool selected, float opacity)
         {
-            static constexpr Text kOn{"On", "Activé", "An", "Attivo", "Sí", "Увімк.", "Вкл."};
-            static constexpr Text kOff{"Off", "Désactivé", "Aus", "Disattivo", "No", "Вимк.", "Выкл."};
+            static constexpr Text kOn{"On", "Activé", "An", "Attivo", "Sí", "Увімк.", "Вкл.", "Ativado"};
+            static constexpr Text kOff{"Off", "Désactivé", "Aus", "Disattivo", "No", "Вимк.", "Выкл.", "Desativado"};
             if (selected)
             {
                 widgets::DrawHighlight(painter, row, kSolidPart, opacity);
@@ -194,7 +195,8 @@ namespace parallax::sa::mods_tab
                 "È ParallaxHUD stesso. Disattivandolo sparirebbe questo menu.",
                 "Es el propio ParallaxHUD. Desactivarlo haría desaparecer este menú.",
                 "Це сам ParallaxHUD. Якщо його вимкнути, зникне й це меню.",
-                "Это сам ParallaxHUD. Если его выключить, пропадёт и это меню."};
+                "Это сам ParallaxHUD. Если его выключить, пропадёт и это меню.",
+                "Este é o próprio ParallaxHUD. Desativá-lo faria este menu sumir."};
             static constexpr Text kAllAreOff{
                 "All mods are off: IgnoreAllMods is on in modloader.ini.",
                 "Tous les mods sont désactivés\u00A0: IgnoreAllMods est activé dans modloader.ini.",
@@ -202,7 +204,8 @@ namespace parallax::sa::mods_tab
                 "Tutte le mod sono disattivate: IgnoreAllMods è attivo in modloader.ini.",
                 "Todos los mods están desactivados: IgnoreAllMods está activo en modloader.ini.",
                 "Усі моди вимкнені: у modloader.ini увімкнено IgnoreAllMods.",
-                "Все моды выключены: в modloader.ini включён IgnoreAllMods."};
+                "Все моды выключены: в modloader.ini включён IgnoreAllMods.",
+                "Todos os mods estão desativados: IgnoreAllMods está ligado no modloader.ini."};
             static constexpr Text kName{
                 "Mod Loader can't store the name of this folder. Rename the folder to turn the mod on or off here.",
                 "Mod Loader ne peut pas enregistrer le nom de ce dossier. Renommez-le pour gérer ce mod ici.",
@@ -210,7 +213,9 @@ namespace parallax::sa::mods_tab
                 "Mod Loader non può salvare il nome di questa cartella. Rinominala per gestire qui la mod.",
                 "Mod Loader no puede guardar el nombre de esta carpeta. Cámbialo para gestionar aquí el mod.",
                 "Mod Loader не може зберегти назву цієї теки. Перейменуйте її, щоб керувати модом звідси.",
-                "Mod Loader не может сохранить название этой папки. Переименуйте её, чтобы управлять модом отсюда."};
+                "Mod Loader не может сохранить название этой папки. Переименуйте её, чтобы управлять модом отсюда.",
+                "O Mod Loader não consegue guardar o nome desta pasta. Renomeie a pasta para ativar ou desativar o "
+                "mod aqui."};
             static constexpr Text kRule{
                 "A rule in modloader.ini decides about this mod. It can only be changed there.",
                 "Une règle de modloader.ini décide pour ce mod. Elle ne se change que dans ce fichier.",
@@ -218,7 +223,8 @@ namespace parallax::sa::mods_tab
                 "Per questa mod decide una regola in modloader.ini. Si può cambiare solo lì.",
                 "Una regla de modloader.ini decide sobre este mod. Solo se puede cambiar allí.",
                 "Про цей мод вирішує правило в modloader.ini. Змінити його можна лише там.",
-                "Об этом моде решает правило в modloader.ini. Изменить его можно только там."};
+                "Об этом моде решает правило в modloader.ini. Изменить его можно только там.",
+                "Uma regra do modloader.ini decide sobre este mod. Só dá para mudar isso lá."};
             static constexpr Text kAfterRestart{
                 "Has plugins or scripts: turning it on or off takes effect after restarting the game.",
                 "Contient des plugins ou des scripts\u00A0: le changement s'applique après le redémarrage du jeu.",
@@ -226,7 +232,8 @@ namespace parallax::sa::mods_tab
                 "Contiene plugin o script: la modifica si applica dopo il riavvio del gioco.",
                 "Tiene plugins o scripts: el cambio se aplica al reiniciar el juego.",
                 "Має плагіни або скрипти: зміна набуде чинності після перезапуску гри.",
-                "Содержит плагины или скрипты: изменение вступит в силу после перезапуска игры."};
+                "Содержит плагины или скрипты: изменение вступит в силу после перезапуска игры.",
+                "Tem plugins ou scripts: ativar ou desativar só vale depois de reiniciar o jogo."};
             static constexpr Text kAllAfterRestart{
                 "Changes take effect after restarting the game: Auto Refresh is off in Mod Loader.",
                 "Les changements s'appliquent après le redémarrage du jeu\u00A0: l'actualisation automatique de Mod Loader "
@@ -236,7 +243,8 @@ namespace parallax::sa::mods_tab
                 "disattivato.",
                 "Los cambios se aplican al reiniciar el juego: la actualización automática de Mod Loader está desactivada.",
                 "Зміни набудуть чинності після перезапуску гри: у Mod Loader вимкнено автоматичне оновлення.",
-                "Изменения вступят в силу после перезапуска игры: в Mod Loader выключено автоматическое обновление."};
+                "Изменения вступят в силу после перезапуска игры: в Mod Loader выключено автоматическое обновление.",
+                "As mudanças valem depois de reiniciar o jogo: Auto Refresh está desligado no Mod Loader."};
             static constexpr Text kSoon{
                 "Takes effect a moment after you leave this tab. Some files need a restart of the game.",
                 "S'applique peu après avoir quitté cet onglet. Certains fichiers exigent un redémarrage du jeu.",
@@ -244,7 +252,8 @@ namespace parallax::sa::mods_tab
                 "Si applica poco dopo aver lasciato questa scheda. Alcuni file richiedono il riavvio del gioco.",
                 "Se aplica poco después de salir de esta pestaña. Algunos archivos requieren reiniciar el juego.",
                 "Набуде чинності за мить після виходу з цієї вкладки. Деякі файли потребують перезапуску гри.",
-                "Вступит в силу вскоре после выхода с этой вкладки. Некоторым файлам нужен перезапуск игры."};
+                "Вступит в силу вскоре после выхода с этой вкладки. Некоторым файлам нужен перезапуск игры.",
+                "Vale um instante depois de você sair desta aba. Alguns arquivos exigem reiniciar o jogo."};
             switch (Current().lock)
             {
             case Lock::Itself:
@@ -268,7 +277,7 @@ namespace parallax::sa::mods_tab
         void DrawPanel(Painter& painter, const Mod& mod, float opacity)
         {
             static constexpr Text kPriority{"Priority: {}", "Priorité\u00A0: {}", "Priorität: {}", "Priorità: {}",
-                                            "Prioridad: {}", "Пріоритет: {}", "Приоритет: {}"};
+                                            "Prioridad: {}", "Пріоритет: {}", "Приоритет: {}", "Prioridade: {}"};
             static constexpr Text kAboutPriority{
                 "If two mods replace the same file, the one with the higher priority wins. The usual one is 50.",
                 "Si deux mods remplacent le même fichier, celui de plus haute priorité l'emporte. La valeur habituelle est "
@@ -277,9 +286,10 @@ namespace parallax::sa::mods_tab
                 "Se due mod sostituiscono lo stesso file, vince quella con priorità più alta. Il valore normale è 50.",
                 "Si dos mods reemplazan el mismo archivo, gana el de mayor prioridad. El valor habitual es 50.",
                 "Якщо два моди замінюють один файл, діє той, у якого пріоритет вищий. Звичайний — 50.",
-                "Если два мода заменяют один файл, действует тот, у которого приоритет выше. Обычный — 50."};
+                "Если два мода заменяют один файл, действует тот, у которого приоритет выше. Обычный — 50.",
+                "Se dois mods substituem o mesmo arquivo, ganha o de maior prioridade. O normal é 50."};
             static constexpr Text kFiles{"Files: {}", "Fichiers\u00A0: {}", "Dateien: {}", "File: {}", "Archivos: {}",
-                                         "Файлів: {}", "Файлов: {}"};
+                                         "Файлів: {}", "Файлов: {}", "Arquivos: {}"};
 
             const float width = painter.GetCanvas().Width() - kMargin - kPanelLeft;
             const TextStyle title{fonts::Heading(), 44.0f, kWhite.Faded(opacity), 0.02f};
@@ -403,7 +413,7 @@ namespace parallax::sa::mods_tab
                                       "Nella cartella modloader non ci sono mod.",
                                       "No hay mods en la carpeta modloader.",
                                       "У папці modloader немає модів.",
-                                      "В папке modloader нет модов."};
+                                      "В папке modloader нет модов.", "Não há mods na pasta modloader."};
         State& state = Current();
         const std::span<const Mod> mods = installed_mods::Mods();
         DrawHeading(painter, opacity);
@@ -436,12 +446,13 @@ namespace parallax::sa::mods_tab
 
     std::span<const Prompt> Prompts()
     {
-        static constexpr Text kTurnOn{"TURN ON", "ACTIVER", "EINSCHALTEN", "ATTIVA", "ACTIVAR", "УВІМКНУТИ", "ВКЛЮЧИТЬ"};
+        static constexpr Text kTurnOn{"TURN ON", "ACTIVER", "EINSCHALTEN", "ATTIVA", "ACTIVAR", "УВІМКНУТИ", "ВКЛЮЧИТЬ",
+                                      "ATIVAR"};
         static constexpr Text kTurnOff{"TURN OFF", "DÉSACTIVER", "AUSSCHALTEN", "DISATTIVA", "DESACTIVAR", "ВИМКНУТИ",
-                                       "ВЫКЛЮЧИТЬ"};
+                                       "ВЫКЛЮЧИТЬ", "DESATIVAR"};
         static constexpr Text kPriority{"PRIORITY", "PRIORITÉ", "PRIORITÄT", "PRIORITÀ", "PRIORIDAD", "ПРІОРИТЕТ",
-                                        "ПРИОРИТЕТ"};
-        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
+                                        "ПРИОРИТЕТ", "PRIORIDADE"};
+        static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД", "VOLTAR"};
         static constexpr std::array<Prompt, 3> kOnActive{{
             {kTurnOff, "ENTER", Button::A},
             {kPriority, "- +", Button::LT, Button::RT},

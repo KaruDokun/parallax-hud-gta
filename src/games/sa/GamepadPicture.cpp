@@ -68,8 +68,9 @@ namespace parallax::sa::gamepad_picture
         // What a button does in a situation. Empty if it does nothing.
         std::string LabelOf(const Situation& situation, Button button)
         {
-            static constexpr Text kLook{"Look Around", "Regarder", "Umsehen", "Guarda intorno", "Mirar", "Огляд", "Обзор"};
-            static constexpr Text kPause{"Pause", "Pause", "Pause", "Pausa", "Pausa", "Пауза", "Пауза"};
+            static constexpr Text kLook{"Look Around", "Regarder", "Umsehen", "Guarda intorno", "Mirar", "Огляд", "Обзор",
+                                        "Olhar em volta"};
+            static constexpr Text kPause{"Pause", "Pause", "Pause", "Pausa", "Pausa", "Пауза", "Пауза", "Pausa"};
             if (button == Button::Start)
             {
                 return std::string(Tr(kPause));

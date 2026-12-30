@@ -7,13 +7,14 @@
 
 namespace parallax::sa::mod_settings
 {
-    // The language of the mod's own texts. The game's own setting doesn't know Ukrainian and Russian.
+    // The language of the mod's own texts. The game's own setting doesn't know the last three.
     enum class Menus
     {
         LikeGame,
         English,
         Ukrainian,
         Russian,
+        Portuguese,
     };
     Menus MenuLanguage();
     void SetMenuLanguage(Menus language);
