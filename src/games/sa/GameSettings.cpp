@@ -147,6 +147,13 @@ namespace parallax::sa::game_settings
             localization::Same("Русский"),
         };
 
+        // In the order of mod_settings::Buttons.
+        constexpr std::array<Text, 3> kButtonIcons{
+            Text{"Automatic", "Automatique", "Automatisch", "Automatico", "Automático", "Автоматично", "Автоматически"},
+            localization::Same("Xbox"),
+            localization::Same("PlayStation"),
+        };
+
         constexpr Text kNeedsMouseAndKeyboard{
             "Not available while Gamepad is on, on the Controls tab.",
             "Indisponible quand Manette est activé dans l'onglet Commandes.",
@@ -177,6 +184,15 @@ namespace parallax::sa::game_settings
                 .get = [] { return static_cast<int>(FrontEndMenuManager.m_nController); },
                 .set = [](int value) { SetGamepad(value != 0); },
                 .restore = [] { SetGamepad(false); },
+            },
+            Option{
+                .label = {"Button Icons", "Icônes des boutons", "Tastensymbole", "Icone dei pulsanti", "Iconos de botones",
+                          "Значки кнопок", "Значки кнопок"},
+                .kind = Kind::Choice,
+                .choices = kButtonIcons,
+                .get = [] { return static_cast<int>(mod_settings::ButtonIcons()); },
+                .set = [](int value) { mod_settings::SetButtonIcons(static_cast<mod_settings::Buttons>(value)); },
+                .restore = [] { mod_settings::SetButtonIcons(mod_settings::Buttons::Automatic); },
             },
         };
 

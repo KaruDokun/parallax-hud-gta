@@ -1,6 +1,6 @@
 // The Controls tab of the settings screen, after the Control Scheme tab of GTA 6: on the left the scheme and
 // the situations, on the right the keyboard and the mouse with the keys of the chosen situation. Below them are
-// the actions, where every key can be changed.
+// the actions, where every key can be changed. For a player with a gamepad, the gamepad is there instead.
 //
 // The settings screen draws the header and the tabs around it, and passes the keys on (see SettingsScreen.cpp).
 

@@ -197,6 +197,8 @@
     <ClCompile Include="Fonts.cpp" />
     <ClCompile Include="FrameCapture.cpp" />
     <ClCompile Include="GameLoop.cpp" />
+    <ClCompile Include="GamepadActions.cpp" />
+    <ClCompile Include="GamepadPicture.cpp" />
     <ClCompile Include="GameStart.cpp" />
     <ClCompile Include="InstalledMods.cpp" />
     <ClCompile Include="Letters.cpp" />
@@ -281,6 +283,8 @@
     <ClInclude Include="Fonts.h" />
     <ClInclude Include="FrameCapture.h" />
     <ClInclude Include="GameLoop.h" />
+    <ClInclude Include="GamepadActions.h" />
+    <ClInclude Include="GamepadPicture.h" />
     <ClInclude Include="GameStart.h" />
     <ClInclude Include="InstalledMods.h" />
     <ClInclude Include="Letters.h" />

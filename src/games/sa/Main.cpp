@@ -9,6 +9,7 @@
 #include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/GameLoop.h"
+#include "games/sa/GamepadPicture.h"
 #include "games/sa/Icons.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
@@ -68,6 +69,7 @@ namespace
             parallax::sa::radio_preview::Install();
             parallax::sa::key_bindings::Install();
             parallax::sa::keyboard_picture::Install();
+            parallax::sa::gamepad_picture::Install();
             parallax::sa::settings_screen::Install();
             parallax::sa::map_baking::Install();
             parallax::sa::map_screen::Install();
