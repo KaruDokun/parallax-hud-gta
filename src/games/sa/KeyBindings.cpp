@@ -15,6 +15,7 @@
 
 #include "core/Log.h"
 #include "core/Module.h"
+#include "core/SafeFile.h"
 
 namespace parallax::sa::key_bindings
 {
@@ -739,9 +740,7 @@ namespace parallax::sa::key_bindings
             {
                 list.push_back({keys.first, keys.second, keys.mouse});
             }
-            std::ofstream file(OwnKeysFile(), std::ios::trunc);
-            file << json{{"keys", list}}.dump() << '\n';
-            if (!file)
+            if (!SaveFile(OwnKeysFile(), json{{"keys", list}}.dump() + '\n'))
             {
                 log::Warning("Couldn't save the player's own keys to {}", log::ToUtf8(OwnKeysFile()));
             }

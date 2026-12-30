@@ -12,6 +12,7 @@
 
 #include "core/Log.h"
 #include "core/Module.h"
+#include "core/SafeFile.h"
 
 namespace parallax::sa::scenes
 {
@@ -160,8 +161,7 @@ namespace parallax::sa::scenes
 
         void RememberScene(const std::string& id)
         {
-            std::ofstream file(StateFile(), std::ios::trunc);
-            file << json{{"lastScene", id}}.dump(2) << '\n';
+            SaveFile(StateFile(), json{{"lastScene", id}}.dump(2) + '\n'); // without it the same scene can come twice
         }
 
         // --- Reading the file -------------------------------------------------------------------

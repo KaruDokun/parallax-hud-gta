@@ -19,6 +19,7 @@
 #include "core/Log.h"
 #include "core/ModLoaderSettings.h"
 #include "core/Module.h"
+#include "core/SafeFile.h"
 
 namespace parallax::sa::installed_mods
 {
@@ -289,10 +290,7 @@ namespace parallax::sa::installed_mods
         state.isChanged = false;
 
         const fs::path& path = state.files[state.settings.File()];
-        std::ofstream file(path, std::ios::binary | std::ios::trunc);
-        file << state.settings.Text();
-        file.close();
-        if (!file)
+        if (!SaveFile(path, state.settings.Text()))
         {
             log::Error("Mod Loader: the changes are lost, because {} can't be written", log::ToUtf8(path));
             return;

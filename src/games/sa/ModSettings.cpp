@@ -7,13 +7,13 @@
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
-#include <ios>
 #include <string>
 #include <string_view>
 #include <type_traits>
 
 #include "core/Log.h"
 #include "core/Module.h"
+#include "core/SafeFile.h"
 
 namespace parallax::sa::mod_settings
 {
@@ -88,7 +88,7 @@ namespace parallax::sa::mod_settings
             return settings;
         }
 
-        void Save(const Settings& settings)
+        json ToJson(const Settings& settings)
         {
             json root{{"panorama", settings.panorama},
                       {"mapFog", settings.mapFog},
@@ -105,9 +105,12 @@ namespace parallax::sa::mod_settings
             {
                 root["mapResolution"] = settings.mapHeight;
             }
-            std::ofstream file(File(), std::ios::trunc);
-            file << root.dump(4) << '\n';
-            if (!file)
+            return root;
+        }
+
+        void Save(const Settings& settings)
+        {
+            if (!SaveFile(File(), ToJson(settings).dump(4) + '\n'))
             {
                 log::Warning("Couldn't save the mod's settings to {}", log::ToUtf8(File()));
             }
