@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 #include "core/Log.h"
 
@@ -28,6 +29,11 @@ namespace parallax::sa::player_model
     namespace
     {
         constexpr int kPlayerIndex = 0; // the model of CJ; a mod may give the player another one
+
+        // void CPed::ShoulderBoneRotation(RpClump*): CJ's body has two bones that no animation moves. They hold his
+        // shoulders between the chest and the arms, and the game puts them there in every frame. (In plugin-sdk it is a
+        // function of a pedestrian, but it takes nothing except the model.)
+        constexpr std::uintptr_t kPlaceShoulders = 0x5DF560;
 
         // How far a standing character reaches from the middle of its model, in meters.
         constexpr float kAbove = 0.95f;
@@ -39,6 +45,7 @@ namespace parallax::sa::player_model
         struct State
         {
             RpClump* clump = nullptr;
+            bool isCj = false;
             float angle = kFirstAngle;
         };
 
@@ -111,13 +118,38 @@ namespace parallax::sa::player_model
             RwFrameUpdateObjects(frame);
         }
 
-        void Move(float seconds)
+        // The game may show more or less from left to right than fits the shape of the screen, for example the picture of a
+        // 4:3 screen on a wide one. In the world nobody minds, but here CJ would look squeezed or fat, and stand in another
+        // place. So the bones, which are in the world, move apart or together as seen from the camera.
+        void Widen(RpHAnimHierarchy* skeleton, const Eye& eye, float factor)
+        {
+            const auto widen = [&eye, factor](RwV3d& vector, const CVector& from)
+            {
+                const float toRight = (vector.x - from.x) * eye.right.x + (vector.y - from.y) * eye.right.y +
+                                      (vector.z - from.z) * eye.right.z;
+                vector = ToRenderWare(Sum({vector.x, vector.y, vector.z}, Scaled(eye.right, toRight * (factor - 1.0f)), {}));
+            };
+            RwMatrix* bones = RpHAnimHierarchyGetMatrixArray(skeleton);
+            for (int i = 0; i < skeleton->numNodes; ++i)
+            {
+                widen(bones[i].right, {});
+                widen(bones[i].up, {});
+                widen(bones[i].at, {});
+                widen(bones[i].pos, eye.place);
+                RwMatrixUpdate(&bones[i]);
+            }
+        }
+
+        void Move(const Eye& eye, RwCamera* camera, const render::Canvas& canvas, float seconds)
         {
             RpAnimBlendClumpUpdateAnimations(gState.clump, seconds);
-            if (RpHAnimHierarchy* skeleton = GetAnimHierarchyFromSkinClump(gState.clump))
+            RpHAnimHierarchy* skeleton = GetAnimHierarchyFromSkinClump(gState.clump);
+            RpHAnimHierarchyUpdateMatrices(skeleton);
+            if (gState.isCj)
             {
-                RpHAnimHierarchyUpdateMatrices(skeleton);
+                plugin::Call<kPlaceShoulders, RpClump*>(gState.clump);
             }
+            Widen(skeleton, eye, camera->viewWindow.x / camera->viewWindow.y * canvas.Height() / canvas.Width());
         }
 
         // Lights of its own, because it may be night in the world: a warm one from the front, and a green one from behind,
@@ -197,11 +229,10 @@ namespace parallax::sa::player_model
         }
         // What CPed::SetModelIndex does with a new pedestrian. CJ stands in another way when he is fat or strong.
         RpAnimBlendClumpInit(clump);
-        const int group = player->m_nModelIndex == kPlayerIndex ? CClothes::GetDefaultPlayerMotionGroup()
-                                                                : static_cast<int>(player->m_nAnimGroup);
+        const bool isCj = player->m_nModelIndex == kPlayerIndex;
+        const int group = isCj ? CClothes::GetDefaultPlayerMotionGroup() : static_cast<int>(player->m_nAnimGroup);
         CAnimManager::AddAnimation(clump, group, PED_ANIM_IDLE_STANCE);
-        gState.clump = clump;
-        gState.angle = kFirstAngle;
+        gState = {.clump = clump, .isCj = isCj};
         return true;
     }
 
@@ -233,7 +264,7 @@ namespace parallax::sa::player_model
         }
         const Eye eye = LookFrom(camera);
         Place(eye, camera, canvas, area);
-        Move(std::clamp(seconds, 0.0f, 0.1f));
+        Move(eye, camera, canvas, std::clamp(seconds, 0.0f, 0.1f));
         SetStates();
         SetLights(eye);
         RpClumpRender(gState.clump);

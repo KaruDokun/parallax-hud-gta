@@ -44,9 +44,10 @@ The tab draws a second CJ, made the way the game makes a pedestrian (`CPed::SetM
 1. The model info of the player's model holds the body and the clothes that `CClothes::ConstructPedModel` has put together. `CreateInstance` (`0x4C5140`) copies it. The same works for the model of another character if a mod has changed the player's.
 2. `RpAnimBlendClumpInit` (`0x4D6720`) prepares the copy for animations, and `CAnimManager::AddAnimation` (`0x4D3AA0`) gives it number 3 of its group: standing. `CClothes::GetDefaultPlayerMotionGroup` (`0x5A81B0`) knows the group for a fat or a strong CJ.
 3. In every frame `RpAnimBlendClumpUpdateAnimations` (`0x4D34F0`) and `RpHAnimHierarchyUpdateMatrices` move the skeleton.
-4. The camera of the game stays where it is, and the model is put in front of it, turned upright to the screen. The size of the view window (`RwCamera::viewWindow`) tells how far away.
-5. The light is one of its own: `SetAmbientColours` and `AddAnExtraDirectionalLight` (`0x735840`). The game sets its own lights again in every frame.
-6. When the tab closes, the copy is destroyed as in `CEntity::DeleteRwObject`.
+4. CJ's body has two bones that no animation moves, `301` and `302`. They hold his shoulders between the chest and the arms. `CPed::PreRenderAfterTest` puts them there with `CPed::ShoulderBoneRotation` (`0x5DF560`) after the skeleton has moved. Without it the shoulders sit wrong and look crumpled. Other characters don't have these bones.
+5. The camera of the game stays where it is, and the model is put in front of it, turned upright to the screen. The size of the view window (`RwCamera::viewWindow`) tells how far away. The window can have another shape than the screen, so the bones, whose matrices are in the world, move apart or together by the difference. This comes last, because the function for the shoulders only understands bones of the right shape.
+6. The light is one of its own: `SetAmbientColours` and `AddAnExtraDirectionalLight` (`0x735840`). The game sets its own lights again in every frame.
+7. When the tab closes, the copy is destroyed as in `CEntity::DeleteRwObject`.
 
 The names of the weapons aren't in the texts of the game, so the mod has its own (`WeaponNames.cpp`).
 
