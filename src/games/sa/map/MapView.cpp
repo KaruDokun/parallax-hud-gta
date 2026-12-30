@@ -10,12 +10,12 @@
 #include "core/render/Color.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/Localization.h"
+#include "games/sa/Tabs.h"
 
 namespace parallax::sa::map_screen
 {
     namespace
     {
-        using localization::Text;
         using localization::Tr;
         using render::Color;
         using render::Painter;
@@ -27,17 +27,11 @@ namespace parallax::sa::map_screen
 
         constexpr Color kWhite = render::colors::kWhite;
         constexpr Color kDark = widgets::kInk;
-        constexpr Color kGold = Color::FromHex(0xF2C744);
         constexpr Color kPlaceFill = Color::FromHex(0x2C6636);
         constexpr Color kWaypoint = Color::FromHex(0x2FE3C6); // as the route: see MapOverlay.cpp
 
         // Layout in virtual units (1920x1080 reference), after GTA 6's proportions.
         constexpr float kSideMargin = 52.0f;
-        constexpr float kTimeSize = 28.0f;
-        constexpr float kTitleSize = 42.0f;
-        constexpr float kTitleLineTop = 84.0f;
-        constexpr float kMoneyTop = 146.0f;
-        constexpr float kMoneySize = 42.0f;
 
         constexpr float kPlaceHeight = 42.0f;
         constexpr float kPlaceBottom = 44.0f; // from the bottom of the screen
@@ -69,36 +63,9 @@ namespace parallax::sa::map_screen
         // Text right on the map, which is light in some places and dark in others.
         constexpr TextOutline kOutline{kDark.WithAlpha(235), 2.2f};
 
-        TextStyle MoneyStyle()
-        {
-            return {fonts::HeadingBold(), kMoneySize, kWhite, 0.03f};
-        }
-
         TextStyle PromptStyle()
         {
             return {fonts::Heading(), kPromptSize, kWhite, 0.04f};
-        }
-
-        void DrawBar(Painter& painter, const View& view)
-        {
-            static constexpr Text kTitle{"MAP", "CARTE", "KARTE", "MAPPA", "MAPA", "КАРТА", "КАРТА"};
-
-            const float opacity = 1.0f - view.indexOpened;
-            const float width = painter.GetCanvas().Width();
-            painter.FillRect({0.0f, 0.0f, width, kBarHeight}, kDark.WithAlpha(228).Faded(opacity));
-            painter.FillRect({0.0f, kBarHeight - 2.0f, width, kBarHeight}, kWhite.WithAlpha(26).Faded(opacity));
-
-            const Rect row{kSideMargin, 22.0f, width - kSideMargin, 78.0f};
-            painter.DrawStringInRect(row, view.time, {fonts::Text(), kTimeSize, kWhite.Faded(opacity), 0.0f}, TextAlign::Left);
-
-            const TextStyle title{fonts::Heading(), kTitleSize, kGold.Faded(opacity), 0.03f};
-            painter.DrawStringInRect(row, Tr(kTitle), title);
-            const float half = painter.MeasureString(Tr(kTitle), title) * 0.5f;
-            painter.FillRect({width * 0.5f - half, kTitleLineTop, width * 0.5f + half, kTitleLineTop + 3.0f},
-                             kGold.Faded(opacity));
-
-            painter.DrawOutlinedString({width - kPromptRight, kMoneyTop}, view.money,
-                                       MoneyStyle(), kOutline, TextAlign::Right);
         }
 
         void DrawPlace(Painter& painter, const View& view)
@@ -130,7 +97,7 @@ namespace parallax::sa::map_screen
             const float capHeight = style.font ? style.font->CapHeight(style.size) : 0.0f;
             for (auto prompt = prompts.rbegin(); prompt != prompts.rend(); ++prompt)
             {
-                const float keyWidth = prompt->key ? widgets::DrawKey(painter, right, centerY, prompt->key, 1.0f) : 0.0f;
+                const float keyWidth = widgets::DrawPromptKey(painter, right, centerY, *prompt, 1.0f);
                 painter.DrawOutlinedString({right - keyWidth - kPromptGap, centerY - capHeight * 0.5f},
                                            Tr(prompt->label), style, kOutline, TextAlign::Right);
                 centerY -= kPromptPitch;
@@ -279,15 +246,10 @@ namespace parallax::sa::map_screen
     void AddTexts(const Painter& painter, const View& view, std::vector<Rect>& areas)
     {
         const float right = painter.GetCanvas().Width() - kPromptRight;
-        if (!view.money.empty())
-        {
-            areas.push_back({right - painter.MeasureString(view.money, MoneyStyle()), kMoneyTop, right,
-                             kMoneyTop + kMoneySize});
-        }
         float centerY = LowestPrompt(painter);
         for (auto prompt = view.prompts.rbegin(); prompt != view.prompts.rend(); ++prompt)
         {
-            const float keyWidth = prompt->key ? widgets::KeyWidth(painter, prompt->key) : 0.0f;
+            const float keyWidth = widgets::PromptKeyWidth(painter, *prompt);
             const float width = keyWidth + kPromptGap + painter.MeasureString(Tr(prompt->label), PromptStyle());
             areas.push_back({right - width, centerY - widgets::kKeyHeight * 0.5f, right, centerY + widgets::kKeyHeight * 0.5f});
             centerY -= kPromptPitch;
@@ -300,8 +262,7 @@ namespace parallax::sa::map_screen
         const float width = canvas.Width();
         const float height = canvas.Height();
         const float prompts = static_cast<float>(view.prompts.size()) * kPromptPitch;
-        areas.push_back({0.0f, 0.0f, width, kBarHeight});
-        areas.push_back({width - kPromptRight - 190.0f, kBarHeight, width, kMoneyTop + kMoneySize});
+        areas.push_back({0.0f, 0.0f, width, tabs::kBarHeight});
         areas.push_back({width - kPromptRight - 300.0f, height - kPromptBottom - prompts, width, height});
         areas.push_back({0.0f, height - kPlaceBottom - kPlaceHeight, kSideMargin + 260.0f, height});
         if (view.player)
@@ -343,7 +304,7 @@ namespace parallax::sa::map_screen
 
     void DrawFrame(Painter& painter, const View& view)
     {
-        DrawBar(painter, view);
+        tabs::DrawBar(painter, tabs::Tab::Map, view.time, view.money, 1.0f - view.indexOpened);
         DrawPlace(painter, view);
         DrawPromptColumn(painter, view.prompts);
     }

@@ -5,7 +5,7 @@
 //             Open, close    Up and down in a list    Into a list, out of it    Choose a place
 //   Keyboard  Tab            arrows                   arrows, Enter, Backspace  Enter
 //   Mouse     click          wheel                    click                     click, once more for the waypoint
-//   Gamepad   D-pad          D-pad                    D-pad, Triangle           Cross
+//   Gamepad   D-pad          D-pad                    D-pad, B                  A
 
 #pragma once
 

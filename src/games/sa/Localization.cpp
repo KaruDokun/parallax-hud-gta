@@ -104,19 +104,29 @@ namespace parallax::sa::localization
         return Decode(text, LoadedLetters());
     }
 
-    std::string GameName(const std::string& key)
+    std::optional<std::string> OwnName(const std::string& key)
     {
         const Language language = Current();
         // A translated game knows better what it calls its places.
-        if (!(language == Language::Russian && GameIsRussian()))
+        if (language == Language::Russian && GameIsRussian())
         {
-            if (const translations::Translation* translation = translations::For(language))
+            return std::nullopt;
+        }
+        if (const translations::Translation* translation = translations::For(language))
+        {
+            if (const auto name = translation->names.find(key); name != translation->names.end())
             {
-                if (const auto name = translation->names.find(key); name != translation->names.end())
-                {
-                    return name->second;
-                }
+                return name->second;
             }
+        }
+        return std::nullopt;
+    }
+
+    std::string GameName(const std::string& key)
+    {
+        if (std::optional<std::string> name = OwnName(key))
+        {
+            return *std::move(name);
         }
         return FromGame(TheText.Get(key.c_str()));
     }

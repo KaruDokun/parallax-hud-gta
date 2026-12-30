@@ -5,6 +5,7 @@
 
 #include "core/Log.h"
 #include "core/Version.h"
+#include "games/sa/Brief.h"
 #include "games/sa/Brightness.h"
 #include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
@@ -74,6 +75,7 @@ namespace
             parallax::sa::map_baking::Install();
             parallax::sa::map_screen::Install();
             parallax::sa::server_zones::Install();
+            parallax::sa::brief::Install();
             parallax::sa::pause_menu::Install();
 #if defined(DEBUG)
             parallax::sa::render_test::Install();

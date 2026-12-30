@@ -45,6 +45,7 @@ namespace parallax::sa::map_screen
     namespace
     {
         using localization::Text;
+        using gamepad::Button;
         using widgets::Prompt;
 
         constexpr float kFadeInSeconds = 0.18f;
@@ -143,30 +144,30 @@ namespace parallax::sa::map_screen
             std::vector<Prompt> prompts;
             if (!state.marks.All().empty())
             {
-                prompts.push_back({kIndex, "TAB"});
+                prompts.push_back({kIndex, "TAB", Button::Right});
             }
             if (!game_info::MarksHidden())
             {
-                prompts.push_back({kCenter, "C"});
+                prompts.push_back({kCenter, "C", Button::LS});
             }
-            prompts.push_back({flat ? kSpaceView : kFlatView, "T"});
+            prompts.push_back({flat ? kSpaceView : kFlatView, "T", Button::RS});
             if (!flat)
             {
-                prompts.push_back({kTurn, "Q / E"});
+                prompts.push_back({kTurn, "Z / X", Button::RightStick});
             }
             if (state.overlay.HasTerritories())
             {
-                prompts.push_back({mod_settings::MapTerritories() ? kHideTerritories : kShowTerritories, "G"});
+                prompts.push_back({mod_settings::MapTerritories() ? kHideTerritories : kShowTerritories, "G", Button::Y});
             }
             if (state.index.IsOpen() && !state.index.Place())
             {
-                prompts.push_back({kSelect, "ENTER"});
+                prompts.push_back({kSelect, "ENTER", Button::A});
             }
             else if (!game_info::MarksHidden())
             {
-                prompts.push_back({state.onWaypoint ? kRemove : kSet, "ENTER"});
+                prompts.push_back({state.onWaypoint ? kRemove : kSet, "ENTER", Button::X});
             }
-            prompts.push_back({kBack, "BACKSPACE"});
+            prompts.push_back({kBack, "BACKSPACE", Button::B});
             return prompts;
         }
 
@@ -550,7 +551,7 @@ namespace parallax::sa::map_screen
             .waypoint = waypoint,
             .waypointRing = waypointRing,
             .cursor = cursor,
-            .pointer = MouseOnIndex(state) ? std::optional(MouseOnCanvas(state)) : std::nullopt,
+            .pointer = MouseOnIndex(state) || MouseOnBar(state) ? std::optional(MouseOnCanvas(state)) : std::nullopt,
             .prompts = prompts,
             .indexOpened = state.index.Opened(),
             .indexWidth = MapIndex::kPanelWidth,

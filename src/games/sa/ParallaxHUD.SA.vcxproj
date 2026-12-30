@@ -190,6 +190,8 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
+    <ClCompile Include="Brief.cpp" />
+    <ClCompile Include="BriefPage.cpp" />
     <ClCompile Include="Brightness.cpp" />
     <ClCompile Include="ButtonPicture.cpp" />
     <ClCompile Include="ControlsTab.cpp" />
@@ -200,6 +202,7 @@
     <ClCompile Include="GamepadActions.cpp" />
     <ClCompile Include="GamepadPicture.cpp" />
     <ClCompile Include="GameStart.cpp" />
+    <ClCompile Include="GameText.cpp" />
     <ClCompile Include="InstalledMods.cpp" />
     <ClCompile Include="Letters.cpp" />
     <ClCompile Include="Localization.cpp" />
@@ -249,6 +252,9 @@
     <ClCompile Include="SettingsScreen.cpp" />
     <ClCompile Include="StartScreen.cpp" />
     <ClCompile Include="StartupLoad.cpp" />
+    <ClCompile Include="Stats.cpp" />
+    <ClCompile Include="StatsPage.cpp" />
+    <ClCompile Include="Tabs.cpp" />
     <ClCompile Include="Translations.cpp" />
     <ClCompile Include="VideoSettings.cpp" />
     <ClCompile Include="Widgets.cpp" />
@@ -276,6 +282,8 @@
     <ClInclude Include="..\..\core\render\Pixels.h" />
     <ClInclude Include="..\..\core\render\PngFile.h" />
     <ClInclude Include="..\..\core\Version.h" />
+    <ClInclude Include="Brief.h" />
+    <ClInclude Include="BriefPage.h" />
     <ClInclude Include="Brightness.h" />
     <ClInclude Include="ButtonPicture.h" />
     <ClInclude Include="ControlsTab.h" />
@@ -286,6 +294,7 @@
     <ClInclude Include="GamepadActions.h" />
     <ClInclude Include="GamepadPicture.h" />
     <ClInclude Include="GameStart.h" />
+    <ClInclude Include="GameText.h" />
     <ClInclude Include="InstalledMods.h" />
     <ClInclude Include="Letters.h" />
     <ClInclude Include="Localization.h" />
@@ -335,6 +344,9 @@
     <ClInclude Include="SettingsScreen.h" />
     <ClInclude Include="StartScreen.h" />
     <ClInclude Include="StartupLoad.h" />
+    <ClInclude Include="Stats.h" />
+    <ClInclude Include="StatsPage.h" />
+    <ClInclude Include="Tabs.h" />
     <ClInclude Include="Translations.h" />
     <ClInclude Include="VideoSettings.h" />
     <ClInclude Include="Widgets.h" />

@@ -25,16 +25,21 @@
 #include "core/Log.h"
 #include "core/render/Canvas.h"
 #include "core/render/Painter.h"
+#include "games/sa/BriefPage.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Localization.h"
+#include "games/sa/MenuKeys.h"
 #include "games/sa/Multiplayer.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseBackdrop.h"
 #include "games/sa/PauseMenuView.h"
 #include "games/sa/SettingsScreen.h"
 #include "games/sa/StartScreen.h"
+#include "games/sa/StatsPage.h"
+#include "games/sa/Tabs.h"
 #include "games/sa/Widgets.h"
+#include "games/sa/map/GameInfo.h"
 #include "games/sa/map/MapScreen.h"
 
 namespace parallax::sa::pause_menu
@@ -43,7 +48,9 @@ namespace parallax::sa::pause_menu
     {
         using Clock = std::chrono::steady_clock;
         using icons::Icon;
+        using gamepad::Button;
         using localization::Text;
+        using localization::Tr;
         using widgets::Prompt;
 
         // CMenuManager::CheckForMenuClosing runs every frame, in the game and in the menu: it opens and closes
@@ -62,6 +69,7 @@ namespace parallax::sa::pause_menu
 
         constexpr float kOpenMs = 180.0f;
         constexpr float kLoadScreenFadeMs = 150.0f;
+        constexpr float kTabFadeMs = 120.0f;
         constexpr float kCloseMs = 140.0f;
         // How fast the white bar catches up with the selected item: it covers most of the way in this time.
         constexpr float kHighlightMs = 45.0f;
@@ -139,6 +147,7 @@ namespace parallax::sa::pause_menu
         {
             Main,
             Game,
+            Save, // at a save point; the Load Game screen covers it
         };
 
         // A question that has to be answered before the game is restarted or closed.
@@ -164,6 +173,8 @@ namespace parallax::sa::pause_menu
             float highlight = 0.0f;
             Question question = Question::None;
             std::optional<Clock::time_point> loadScreenSince; // the Load Game screen covers the menu
+            std::optional<tabs::Tab> tab; // covers the menu too
+            Clock::time_point tabSince;
             Clock::time_point openedAt;
             std::optional<Clock::time_point> closingAt; // the menu is sliding out; then the game goes on
             Clock::time_point drawnAt;
@@ -221,6 +232,9 @@ namespace parallax::sa::pause_menu
                 return Page::Main;
             case MENUPAGE_NEW_GAME: // New Game, Load Game, Delete Game
                 return Page::Game;
+            case MENUPAGE_CHOOSE_SAVE_SLOT:
+            case MENUPAGE_GAME_WARNING_DONT_SAVE: // the stock warning about cheats; the mod's comes with the question
+                return Page::Save;
             default:
                 return std::nullopt;
             }
@@ -244,14 +258,6 @@ namespace parallax::sa::pause_menu
             const std::span<const Item> items = Items(page);
             const auto found = std::ranges::find_if(items, matches);
             return found == items.end() ? 0 : static_cast<int>(found - items.begin());
-        }
-
-        // The place of an item of the main page on the stock pause page.
-        int StockEntryOf(Action action)
-        {
-            return Items(Page::Main)[static_cast<std::size_t>(
-                                  FindRow(Page::Main, [action](const Item& item) { return item.action == action; }))]
-                .stockEntry;
         }
 
         void ShowPage(Page page, int row)
@@ -312,29 +318,71 @@ namespace parallax::sa::pause_menu
             ShowPage(Page::Main, FindRow(Page::Main, [](const Item& item) { return item.action == Action::OpenGame; }));
         }
 
+        // Takes the mouse as it is. Another screen covered the menu, and what the mouse did there shouldn't
+        // change the selection here.
+        void RememberMouse(const CMenuManager& menu)
+        {
+            gState.mouseX = std::clamp(menu.m_nMouseTempPosX, 0, static_cast<int>(SCREEN_WIDTH));
+            gState.mouseY = std::clamp(menu.m_nMouseTempPosY, 0, static_cast<int>(SCREEN_HEIGHT));
+        }
+
+        void CloseTab()
+        {
+            map_screen::Close();
+            gState.tab.reset();
+        }
+
+        void OpenTab(CMenuManager& menu, tabs::Tab tab)
+        {
+            CloseTab();
+            switch (tab)
+            {
+            case tabs::Tab::Map:
+                // Without a scene to show there is still the stock map, so the player is never left without one.
+                if (!map_screen::Open())
+                {
+                    menu.SwitchToNewScreen(MENUPAGE_MAP);
+                    return;
+                }
+                break;
+            case tabs::Tab::Brief:
+                brief_page::Open();
+                break;
+            case tabs::Tab::Stats:
+                stats_page::Open();
+                break;
+            }
+            gState.tab = tab;
+            gState.tabSince = Clock::now();
+        }
+
+        // Leaves the tabs for the menu, with the item of the tab selected.
+        void BackFromTab(const CMenuManager& menu)
+        {
+            const Action action = gState.tab == tabs::Tab::Brief   ? Action::OpenBrief
+                                  : gState.tab == tabs::Tab::Stats ? Action::OpenStats
+                                                                   : Action::OpenMap;
+            CloseTab();
+            ShowPage(Page::Main, FindRow(Page::Main, [action](const Item& item) { return item.action == action; }));
+            RememberMouse(menu);
+        }
+
         void Activate(CMenuManager& menu, Action action)
         {
             PlaySound(AE_FRONTEND_SELECT);
             switch (action)
             {
             case Action::OpenMap:
-                // Without a scene to show there is still the stock map, so the player is never left without one.
-                if (!map_screen::Open())
-                {
-                    menu.SwitchToNewScreen(MENUPAGE_MAP);
-                }
+                OpenTab(menu, tabs::Tab::Map);
                 break;
             case Action::OpenGame:
                 OpenGamePage(menu);
                 break;
             case Action::OpenBrief:
-                menu.SwitchToNewScreen(MENUPAGE_BRIEFS);
+                OpenTab(menu, tabs::Tab::Brief);
                 break;
             case Action::OpenStats:
-                // The number of this page is 0, which the game takes for "where the selected item of the stock page
-                // leads". That is still Brief or Map if one of them was open before, so Stats has to be selected.
-                menu.m_nCurrentMenuEntry = StockEntryOf(Action::OpenStats);
-                menu.SwitchToNewScreen(MENUPAGE_STATS);
+                OpenTab(menu, tabs::Tab::Stats);
                 break;
             case Action::OpenSettings:
                 settings_screen::Open(settings_screen::Host::PauseMenu);
@@ -378,28 +426,14 @@ namespace parallax::sa::pause_menu
             return Clock::now() - gState.openedAt < kIgnoreMouseTime;
         }
 
-        bool Pressed(short now, short before)
+        struct Mouse
         {
-            return now != 0 && before == 0;
-        }
+            render::Vec2 point; // on the canvas
+            bool moved = false;
+        };
 
-        bool BackPressed()
-        {
-            const CPad* pad = CPad::GetPad(0);
-            return input::Pressed(VK_ESCAPE) || input::Pressed(VK_BACK) ||
-                   Pressed(pad->NewState.ButtonTriangle, pad->OldState.ButtonTriangle);
-        }
-
-        // Takes the mouse as it is. Another screen covered the menu, and what the mouse did there shouldn't
-        // change the selection here.
-        void RememberMouse(const CMenuManager& menu)
-        {
-            gState.mouseX = std::clamp(menu.m_nMouseTempPosX, 0, static_cast<int>(SCREEN_WIDTH));
-            gState.mouseY = std::clamp(menu.m_nMouseTempPosY, 0, static_cast<int>(SCREEN_HEIGHT));
-        }
-
-        // Reads the mouse, moves the selection to the row it points at, and returns true if it was clicked.
-        bool HandleMouse(CMenuManager& menu)
+        // Nothing while the mouse is hidden: until it moves for the first time, and after every key.
+        std::optional<Mouse> ReadMouse(CMenuManager& menu)
         {
             // The game window reports the mouse here, in pixels; the stock menu reads the same two fields.
             const int x = std::clamp(menu.m_nMouseTempPosX, 0, static_cast<int>(SCREEN_WIDTH));
@@ -413,25 +447,30 @@ namespace parallax::sa::pause_menu
             if (moved && !JustOpened())
             {
                 menu.m_bShowMouse = true;
+                menu_keys::UseKeyboard();
             }
-            if (!menu.m_bShowMouse || gState.question != Question::None)
+            if (!menu.m_bShowMouse)
             {
-                return false;
+                return std::nullopt;
             }
-
             const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
-            const float canvasX = canvas.FromScreen(static_cast<float>(x));
-            const float canvasY = canvas.FromScreen(static_cast<float>(y));
+            return Mouse{{canvas.FromScreen(static_cast<float>(x)), canvas.FromScreen(static_cast<float>(y))}, moved};
+        }
+
+        // Moves the selection to the row that the mouse points at, and returns true if it was clicked.
+        bool HandleMouse(const Mouse& mouse)
+        {
             const int count = static_cast<int>(Items(gState.page).size());
             for (int row = 0; row < count; ++row)
             {
                 const render::Rect area = RowArea(gState.page != Page::Main, static_cast<float>(row));
-                if (canvasX < area.left || canvasX >= area.right || canvasY < area.top || canvasY >= area.bottom)
+                if (mouse.point.x < area.left || mouse.point.x >= area.right || mouse.point.y < area.top ||
+                    mouse.point.y >= area.bottom)
                 {
                     continue;
                 }
                 // Only a moving mouse changes the selection, so one that lies still doesn't fight the keyboard.
-                if (moved && row != gState.row)
+                if (mouse.moved && row != gState.row)
                 {
                     gState.row = row;
                     PlaySound(AE_FRONTEND_HIGHLIGHT);
@@ -441,8 +480,13 @@ namespace parallax::sa::pause_menu
             return false;
         }
 
-        void HandleLoadScreen(const CMenuManager& menu, const load_screen::Keys& keys)
+        void HandleLoadScreen(CMenuManager& menu)
         {
+            const load_screen::Keys keys{.up = menu_keys::Up(),
+                                         .down = menu_keys::Down(),
+                                         .accept = menu_keys::Accept(),
+                                         .remove = menu_keys::Remove(),
+                                         .back = menu_keys::Back()};
             if (keys.up != keys.down)
             {
                 PlaySound(AE_FRONTEND_HIGHLIGHT);
@@ -456,31 +500,87 @@ namespace parallax::sa::pause_menu
             {
                 return;
             }
-            if (action->kind == load_screen::Action::Kind::Back)
+            switch (action->kind)
             {
+            case load_screen::Action::Kind::Back:
+                if (gState.page == Page::Save)
+                {
+                    menu.m_bShutDownFrontEndRequested = true; // back to the game, whether it was saved or not
+                    break;
+                }
                 gState.loadScreenSince.reset();
                 RememberMouse(menu);
-            }
-            else if (!game_start::LoadSave(action->slot))
-            {
-                load_screen::MarkDamaged(action->slot); // the save is gone or damaged: say so and stay
+                break;
+            case load_screen::Action::Kind::Load:
+                if (!game_start::LoadSave(action->slot))
+                {
+                    load_screen::MarkDamaged(action->slot); // the save is gone or damaged: say so and stay
+                }
+                break;
+            case load_screen::Action::Kind::Save:
+                load_screen::ShowSaved(game_start::SaveGame(action->slot));
+                break;
             }
         }
 
-        void HandleMap(const CMenuManager& menu)
+        // The keys and the mouse on the open tab. The bar with the tabs works on all of them.
+        void HandleTab(CMenuManager& menu)
         {
-            if (map_screen::TakesAllKeys() || !BackPressed())
+            const bool isMap = gState.tab == tabs::Tab::Map;
+            if (isMap && map_screen::TakesAllKeys())
             {
                 map_screen::HandleInput();
                 return;
             }
-            PlaySound(AE_FRONTEND_BACK);
-            if (map_screen::GoBack())
+
+            const std::optional<Mouse> mouse = ReadMouse(menu);
+            const std::optional<tabs::Tab> clicked =
+                mouse && input::Pressed(VK_LBUTTON) ? tabs::At(mouse->point) : std::nullopt;
+            const bool previous = menu_keys::PreviousTab();
+            const bool next = menu_keys::NextTab();
+            if (!multiplayer::IsActive() && (previous != next || clicked))
             {
+                const tabs::Tab tab = clicked.value_or(tabs::Neighbor(*gState.tab, next ? 1 : -1));
+                if (tab != gState.tab)
+                {
+                    PlaySound(AE_FRONTEND_HIGHLIGHT);
+                    OpenTab(menu, tab);
+                }
                 return;
             }
-            map_screen::Close();
-            RememberMouse(menu);
+            if (menu_keys::Pause())
+            {
+                PlaySound(AE_FRONTEND_BACK);
+                BackFromTab(menu);
+                Resume();
+                return;
+            }
+            if (menu_keys::Back())
+            {
+                PlaySound(AE_FRONTEND_BACK);
+                if (!isMap || !map_screen::GoBack()) // the map leaves the lists of its index first
+                {
+                    BackFromTab(menu);
+                }
+                return;
+            }
+
+            if (isMap)
+            {
+                map_screen::HandleInput();
+                return;
+            }
+            const std::optional<render::Vec2> pointed = mouse && mouse->moved ? std::optional(mouse->point) : std::nullopt;
+            const bool changed = gState.tab == tabs::Tab::Brief ? brief_page::HandleInput(pointed)
+                                                                : stats_page::HandleInput(pointed);
+            if (changed)
+            {
+                PlaySound(AE_FRONTEND_HIGHLIGHT);
+            }
+            if (menu_keys::Up() || menu_keys::Down())
+            {
+                menu.m_bShowMouse = false;
+            }
         }
 
         void HandleInput(CMenuManager& menu)
@@ -498,31 +598,26 @@ namespace parallax::sa::pause_menu
                 }
                 return;
             }
-            if (map_screen::IsOpen())
+            if (gState.loadScreenSince)
             {
-                HandleMap(menu);
+                HandleLoadScreen(menu);
+                return;
+            }
+            if (gState.tab)
+            {
+                HandleTab(menu);
                 return;
             }
 
-            const bool clicked = !gState.loadScreenSince && HandleMouse(menu);
-            const CPad* pad = CPad::GetPad(0);
-            // The game's own checks add the gamepad: the D-pad and the left stick.
-            const bool up = input::PressedOrRepeated(VK_UP) || menu.CheckFrontEndUpInput();
-            const bool down = input::PressedOrRepeated(VK_DOWN) || menu.CheckFrontEndDownInput();
-            const bool accept =
-                input::Pressed(VK_RETURN) || Pressed(pad->NewState.ButtonCross, pad->OldState.ButtonCross);
-            const bool back = BackPressed();
+            const std::optional<Mouse> mouse = ReadMouse(menu);
+            const bool clicked = mouse && gState.question == Question::None && HandleMouse(*mouse);
+            const bool up = menu_keys::Up();
+            const bool down = menu_keys::Down();
+            const bool accept = menu_keys::Accept();
+            const bool back = menu_keys::Back();
             if (up || down || accept || back)
             {
                 menu.m_bShowMouse = false;
-            }
-
-            if (gState.loadScreenSince)
-            {
-                const bool remove =
-                    input::Pressed(VK_DELETE) || Pressed(pad->NewState.ButtonSquare, pad->OldState.ButtonSquare);
-                HandleLoadScreen(menu, {.up = up, .down = down, .accept = accept, .remove = remove, .back = back});
-                return;
             }
 
             if (gState.question != Question::None)
@@ -542,7 +637,11 @@ namespace parallax::sa::pause_menu
                 PlaySound(AE_FRONTEND_HIGHLIGHT);
             }
 
-            if (accept || clicked)
+            if (menu_keys::Pause())
+            {
+                Resume();
+            }
+            else if (accept || clicked)
             {
                 Activate(menu, items[gState.row].action);
             }
@@ -569,58 +668,41 @@ namespace parallax::sa::pause_menu
             static constexpr Text kResume{"RESUME", "REPRENDRE", "FORTSETZEN", "RIPRENDI", "REANUDAR", "ПРОДОВЖИТИ",
                                           "ПРОДОЛЖИТЬ"};
             static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
-            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
-            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
-            static constexpr Text kNewGameQuestion{
-                "START A NEW GAME? UNSAVED PROGRESS WILL BE LOST.",
-                "NOUVELLE PARTIE\u00A0? LA PROGRESSION NON SAUVEGARDÉE SERA PERDUE.",
-                "NEUES SPIEL STARTEN? NICHT GESPEICHERTER FORTSCHRITT GEHT VERLOREN.",
-                "NUOVA PARTITA? I PROGRESSI NON SALVATI ANDRANNO PERSI.",
-                "¿NUEVA PARTIDA? SE PERDERÁ EL PROGRESO NO GUARDADO.",
-                "ПОЧАТИ НОВУ ГРУ? НЕЗБЕРЕЖЕНИЙ ПРОГРЕС БУДЕ ВТРАЧЕНО.",
-                "НАЧАТЬ НОВУЮ ИГРУ? НЕСОХРАНЁННЫЙ ПРОГРЕСС БУДЕТ ПОТЕРЯН."};
-            static constexpr Text kQuitQuestion{
-                "QUIT TO DESKTOP? UNSAVED PROGRESS WILL BE LOST.",
-                "QUITTER VERS LE BUREAU\u00A0? LA PROGRESSION NON SAUVEGARDÉE SERA PERDUE.",
-                "ZUM DESKTOP BEENDEN? NICHT GESPEICHERTER FORTSCHRITT GEHT VERLOREN.",
-                "USCIRE AL DESKTOP? I PROGRESSI NON SALVATI ANDRANNO PERSI.",
-                "¿SALIR AL ESCRITORIO? SE PERDERÁ EL PROGRESO NO GUARDADO.",
-                "ВИЙТИ З ГРИ? НЕЗБЕРЕЖЕНИЙ ПРОГРЕС БУДЕ ВТРАЧЕНО.",
-                "ВЫЙТИ ИЗ ИГРЫ? НЕСОХРАНЁННЫЙ ПРОГРЕСС БУДЕТ ПОТЕРЯН."};
-
-            static constexpr Text kLeaveQuestion{
-                "LEAVE THE SERVER AND QUIT TO DESKTOP?",
-                "QUITTER LE SERVEUR ET REVENIR AU BUREAU\u00A0?",
-                "DEN SERVER VERLASSEN UND ZUM DESKTOP BEENDEN?",
-                "LASCIARE IL SERVER E USCIRE AL DESKTOP?",
-                "¿ABANDONAR EL SERVIDOR Y SALIR AL ESCRITORIO?",
-                "ПОКИНУТИ СЕРВЕР І ВИЙТИ З ГРИ?",
-                "ПОКИНУТЬ СЕРВЕР И ВЫЙТИ ИЗ ИГРЫ?"};
-
-            static constexpr std::array<Prompt, 2> kMain{{{kSelect, "ENTER"}, {kResume, "ESC"}}};
-            static constexpr std::array<Prompt, 2> kPage{{{kSelect, "ENTER"}, {kBack, "BACKSPACE"}}};
-            static constexpr std::array<Prompt, 3> kNewGame{{{kNewGameQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
-            static constexpr std::array<Prompt, 3> kQuit{{{kQuitQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
-            static constexpr std::array<Prompt, 3> kLeave{{{kLeaveQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
-
-            switch (gState.question)
+            static constexpr std::array<Prompt, 2> kMain{{{kSelect, "ENTER", Button::A}, {kResume, "ESC", Button::B}}};
+            static constexpr std::array<Prompt, 2> kPage{{{kSelect, "ENTER", Button::A}, {kBack, "BACKSPACE", Button::B}}};
+            if (gState.question != Question::None)
             {
-            case Question::NewGame:
-                return kNewGame;
-            case Question::QuitGame:
-                if (multiplayer::IsActive())
-                {
-                    return kLeave;
-                }
-                return kQuit;
-            case Question::None:
-                break;
+                return {}; // the question has its own
             }
             if (gState.page == Page::Main)
             {
                 return kMain;
             }
             return kPage;
+        }
+
+        void DrawQuestion(render::Painter& painter)
+        {
+            static constexpr Text kNewGame{"Start a new game?", "Commencer une nouvelle partie\u00A0?", "Neues Spiel starten?",
+                                           "Iniziare una nuova partita?", "¿Empezar una partida nueva?", "Почати нову гру?",
+                                           "Начать новую игру?"};
+            static constexpr Text kQuit{"Quit to Desktop?", "Quitter vers le bureau\u00A0?", "Zum Desktop beenden?",
+                                        "Uscire al desktop?", "¿Salir al escritorio?", "Вийти з гри?", "Выйти из игры?"};
+            static constexpr Text kLeavesServer{"You will leave the server.", "Vous quitterez le serveur.",
+                                                "Du verlässt damit den Server.", "Lascerai il server.",
+                                                "Abandonarás el servidor.", "Ви покинете сервер.", "Вы покинете сервер."};
+            switch (gState.question)
+            {
+            case Question::NewGame:
+                widgets::DrawQuestion(painter, kNewGame, Tr(widgets::kProgressLost), widgets::YesOrNo(), 1.0f);
+                break;
+            case Question::QuitGame:
+                widgets::DrawQuestion(painter, kQuit, Tr(multiplayer::IsActive() ? kLeavesServer : widgets::kProgressLost),
+                                      widgets::YesOrNo(), 1.0f);
+                break;
+            case Question::None:
+                break;
+            }
         }
 
         // The game's own cursor picture, at the size of the stock menu's.
@@ -630,6 +712,37 @@ namespace parallax::sa::pause_menu
             const float x = static_cast<float>(gState.mouseX);
             const float y = static_cast<float>(gState.mouseY);
             menu.FrontEndSprites[MENUSPRITE_MOUSE].Draw(CRect(x, y, x + size, y + size), CRGBA(255, 255, 255, 255));
+        }
+
+        void DrawTab(CMenuManager& menu)
+        {
+            if (gState.tab == tabs::Tab::Map)
+            {
+                map_screen::Draw();
+                return;
+            }
+            {
+                const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
+                render::Painter painter(canvas);
+                pause_backdrop::Draw(painter, 1.0f);
+                const float opacity = std::min(1.0f, MillisecondsSince(gState.tabSince) / kTabFadeMs);
+                tabs::DrawBackground(painter, opacity);
+                const bool isBrief = gState.tab == tabs::Tab::Brief;
+                if (isBrief)
+                {
+                    brief_page::Draw(painter, opacity);
+                }
+                else
+                {
+                    stats_page::Draw(painter, opacity);
+                }
+                tabs::DrawBar(painter, *gState.tab, game_info::Time(), game_info::Money(), 1.0f);
+                widgets::DrawPrompts(painter, isBrief ? brief_page::Prompts() : stats_page::Prompts(), opacity);
+            }
+            if (menu.m_bShowMouse)
+            {
+                DrawMouse(menu);
+            }
         }
 
         void DrawMenu(CMenuManager& menu)
@@ -646,9 +759,9 @@ namespace parallax::sa::pause_menu
                 return;
             }
 
-            if (map_screen::IsOpen())
+            if (gState.tab)
             {
-                map_screen::Draw();
+                DrawTab(menu);
                 return;
             }
 
@@ -688,6 +801,7 @@ namespace parallax::sa::pause_menu
                 const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
                 render::Painter painter(canvas);
                 Draw(painter, view);
+                DrawQuestion(painter);
             }
             if (menu.m_bShowMouse && !gState.closingAt)
             {
@@ -697,15 +811,17 @@ namespace parallax::sa::pause_menu
 
         // --- Opening and closing --------------------------------------------------------------------
 
-        bool EscJustPressed()
+        // Start on the gamepad does the same. The game itself doesn't know it: there GInput adds it.
+        bool OpeningKeyPressed()
         {
-            return CPad::NewKeyState.esc && !CPad::OldKeyState.esc;
+            return (CPad::NewKeyState.esc && !CPad::OldKeyState.esc) || menu_keys::Pause();
         }
 
         void OnOpened(const CMenuManager& menu)
         {
             ShowPage(Page::Main, 0);
             gState.loadScreenSince.reset();
+            gState.tab.reset();
             gState.openedAt = gState.drawnAt = Clock::now();
             gState.closingAt.reset();
             gState.mouseX = menu.m_nMouseTempPosX;
@@ -751,12 +867,22 @@ namespace parallax::sa::pause_menu
             }
         }
 
+        void OnOpenedForSaving(CMenuManager& menu)
+        {
+            menu.m_nCurrentMenuPage = MENUPAGE_CHOOSE_SAVE_SLOT; // without the stock page that warns about cheats
+            OnOpened(menu);
+            ShowPage(Page::Save, 0);
+            load_screen::Open(load_screen::Host::SavePoint);
+            gState.loadScreenSince = Clock::now();
+            input::Consume();
+        }
+
         // Replaces CMenuManager::CheckForMenuClosing.
         void __fastcall CheckForMenuClosing(CMenuManager* menu, void*)
         {
             const bool wasActive = menu->m_bMenuActive;
 
-            // The game asks to leave the menu, or opens the save menu at a save point: nothing for us to do.
+            // The game asks to leave the menu, or opens it at a save point.
             if (!menu->m_bShutDownFrontEndRequested && !menu->m_bSaveMenuActive)
             {
                 // No pause menu over the start screen: neither by Esc, which means Back there, nor by the
@@ -783,7 +909,7 @@ namespace parallax::sa::pause_menu
                     return;
                 }
 
-                if (!wasActive && !menu->m_bGameNotLoaded && (menu->m_bStartUpFrontEndRequested || EscJustPressed()))
+                if (!wasActive && !menu->m_bGameNotLoaded && (menu->m_bStartUpFrontEndRequested || OpeningKeyPressed()))
                 {
                     gState.opening = menu->m_bStartUpFrontEndRequested ? Opening::ByRequest : Opening::ByEsc;
                     gState.framesWaited = 0;
@@ -793,8 +919,16 @@ namespace parallax::sa::pause_menu
                 }
             }
 
-            map_screen::Close(); // closing the menu saves the settings, and the map has changed one of them
+            CloseTab(); // closing the menu saves the settings, and the map has changed one of them
+            const bool opensForSaving = menu->m_bSaveMenuActive;
+            gState.hideFrames = opensForSaving;
             MenuClosingHook().thiscall<void>(menu);
+            gState.hideFrames = false;
+            if (opensForSaving && menu->m_bMenuActive && ReplacedPage(*menu) == Page::Save)
+            {
+                OnOpenedForSaving(*menu);
+                return;
+            }
             if (wasActive && !menu->m_bMenuActive && !menu->m_bGameNotLoaded)
             {
                 pause_backdrop::Release();

@@ -6,11 +6,12 @@
 // A ring points at a place: at the mouse, or in the middle of the screen while keys or a gamepad move the map.
 //
 //              Move               Zoom       Turn          2D / 3D              Go to the player    Waypoint
-//   Keyboard   W A S D, arrows    + and -    Q and E       T                    C                   Enter
+//   Keyboard   W A S D, arrows    + and -    Z and X       T                    C                   Enter
 //   Mouse      drag, left button  wheel      drag, right                                            click
-//   Gamepad    left stick         triggers   right stick   press right stick    press left stick    Square
+//   Gamepad    left stick         triggers   right stick   press right stick    press left stick    X (Square)
 //
-// At the left is an index of everything on the map; see MapIndex.h for its keys.
+// At the left is an index of everything on the map; see MapIndex.h for its keys. The bar at the top has the tabs of the
+// pause menu, which changes them (see Tabs.h).
 
 #pragma once
 

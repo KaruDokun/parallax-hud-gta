@@ -1,12 +1,12 @@
-// The pause menu, in the style of GTA 6's: a panel on the left over the blurred game.
+// The pause menu, in the style of GTA 6's: a panel on the left over the blurred game, and the tabs Map, Brief and Stats
+// that open from it. Also the Save Game screen at a save point.
 //
-// The game keeps running its own menu: opening and closing it, pausing the world and sound, and the pages
-// the mod hasn't replaced: Brief, Stats, and the map when there is no scene for the mod's own. The mod draws
-// the main page and the Game page and handles the input there. Which page is open is always the game's own
-// state, so leaving a stock page leads back here by itself. See docs/research/menu-manager.md.
+// The game keeps running its own menu: opening and closing it, pausing the world and sound. The mod draws its pages in
+// place of the stock ones and handles the input there. Which page is open is always the game's own state; the tabs, the
+// settings and Load Game lie over the main page. Only without a scene for the 3D map the stock map still opens, and
+// leaving it leads back here by itself. See docs/research/menu-manager.md.
 //
-// Keyboard: Up / Down pick an item, Enter opens it, Esc or Backspace goes back. The mouse and a gamepad's
-// D-pad, Cross and Triangle work too.
+// What the keys do is in MenuKeys.h. The mouse works too. A gamepad's Start opens and closes the menu.
 
 #pragma once
 

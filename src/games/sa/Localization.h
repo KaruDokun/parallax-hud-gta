@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -81,6 +82,9 @@ namespace parallax::sa::localization
     // A name that the game has under this key, such as that of a district, in the current language: the mod has the
     // names in Ukrainian and Russian itself. See assets/translations.
     std::string GameName(const std::string& key);
+
+    // The same, but only if the mod has it: nothing while the game's own text is the right one.
+    std::optional<std::string> OwnName(const std::string& key);
 
     // The game's texts are Russian already.
     bool GameIsRussian();
