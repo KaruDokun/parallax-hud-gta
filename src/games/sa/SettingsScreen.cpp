@@ -23,6 +23,7 @@
 #include "games/sa/GameLoop.h"
 #include "games/sa/GameSettings.h"
 #include "games/sa/Localization.h"
+#include "games/sa/MenuKeys.h"
 #include "games/sa/ModsTab.h"
 #include "games/sa/RadioPreview.h"
 #include "games/sa/ScreenBackground.h"
@@ -49,6 +50,7 @@ namespace parallax::sa::settings_screen
         using render::TextStyle;
         using widgets::kKeyHeight;
         using widgets::kMargin;
+        using gamepad::Button;
         using widgets::Prompt;
 
         // --- Look ---------------------------------------------------------------------------------
@@ -229,14 +231,16 @@ namespace parallax::sa::settings_screen
                                {fonts::Heading(), kHeaderSize, kWhite.Faded(opacity), 0.02f});
         }
 
-        // [Q] TAB TAB TAB [E]: slanted chips, the active one white.
+        // [Q] TAB TAB TAB [E], or the buttons of the gamepad for them: slanted chips, the active one white.
         void DrawTabs(Painter& painter, float opacity)
         {
             const float centerY = kTabTop + kTabHeight * 0.5f;
             float x = kMargin;
-            const float qWidth = widgets::KeyWidth(painter, "Q");
-            widgets::DrawKey(painter, x + qWidth, centerY, "Q", opacity);
-            x += qWidth + 16.0f;
+            static constexpr Prompt kPrevious{{}, "Q", Button::LB};
+            static constexpr Prompt kNext{{}, "E", Button::RB};
+            const float previousWidth = widgets::PromptKeyWidth(painter, kPrevious);
+            widgets::DrawPromptKey(painter, x + previousWidth, centerY, kPrevious, opacity);
+            x += previousWidth + 16.0f;
 
             const auto tabs = game_settings::Tabs();
             for (int i = 0; i < static_cast<int>(tabs.size()); ++i)
@@ -254,7 +258,7 @@ namespace parallax::sa::settings_screen
             }
 
             x += 8.0f;
-            widgets::DrawKey(painter, x + widgets::KeyWidth(painter, "E"), centerY, "E", opacity);
+            widgets::DrawPromptKey(painter, x + widgets::PromptKeyWidth(painter, kNext), centerY, kNext, opacity);
         }
 
         void DrawValue(Painter& painter, const Option& option, const Rect& row, Color ink, float opacity)
@@ -400,50 +404,18 @@ namespace parallax::sa::settings_screen
             static constexpr Text kApply{"APPLY", "APPLIQUER", "ÜBERNEHMEN", "APPLICA", "APLICAR", "ЗАСТОСУВАТИ",
                                          "ПРИМЕНИТЬ"};
             static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
-            static constexpr Text kRestoreTabQuestion{
-                "RESTORE THIS TAB'S DEFAULTS?", "RÉINITIALISER CET ONGLET\u00A0?", "DIESEN TAB ZURÜCKSETZEN?",
-                "RIPRISTINARE QUESTA SCHEDA?", "¿RESTABLECER ESTA PESTAÑA?",
-                "СКИНУТИ НАЛАШТУВАННЯ ЦІЄЇ ВКЛАДКИ?",
-                "СБРОСИТЬ НАСТРОЙКИ ЭТОЙ ВКЛАДКИ?"};
-            static constexpr Text kRestoreAllQuestion{
-                "RESTORE ALL SETTINGS?", "RÉINITIALISER TOUS LES PARAMÈTRES\u00A0?", "ALLE EINSTELLUNGEN ZURÜCKSETZEN?",
-                "RIPRISTINARE TUTTE LE IMPOSTAZIONI?", "¿RESTABLECER TODOS LOS AJUSTES?",
-                "СКИНУТИ ВСІ НАЛАШТУВАННЯ?",
-                "СБРОСИТЬ ВСЕ НАСТРОЙКИ?"};
-            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
-            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
-
             static constexpr std::array<Prompt, 3> kNormal{{
-                {kRestoreAll, "R"},
-                {kRestoreDefaults, "DEL"},
-                {kBack, "BACKSPACE"},
+                {kRestoreAll, "R", Button::Y},
+                {kRestoreDefaults, "DEL", Button::X},
+                {kBack, "BACKSPACE", Button::B},
             }};
             // While a value is picked that still has to be applied.
             static constexpr std::array<Prompt, 4> kPending{{
-                {kApply, "ENTER"},
-                {kRestoreAll, "R"},
-                {kRestoreDefaults, "DEL"},
-                {kBack, "BACKSPACE"},
+                {kApply, "ENTER", Button::A},
+                {kRestoreAll, "R", Button::Y},
+                {kRestoreDefaults, "DEL", Button::X},
+                {kBack, "BACKSPACE", Button::B},
             }};
-            static constexpr std::array<Prompt, 3> kConfirmTab{{
-                {kRestoreTabQuestion},
-                {kYes, "ENTER"},
-                {kNo, "BACKSPACE"},
-            }};
-            static constexpr std::array<Prompt, 3> kConfirmAll{{
-                {kRestoreAllQuestion},
-                {kYes, "ENTER"},
-                {kNo, "BACKSPACE"},
-            }};
-            switch (Current().confirm)
-            {
-            case Confirm::RestoreTab:
-                return kConfirmTab;
-            case Confirm::RestoreAll:
-                return kConfirmAll;
-            case Confirm::None:
-                break;
-            }
             if (CurrentTab().page == Page::Keys)
             {
                 return controls_tab::Prompts();
@@ -458,6 +430,34 @@ namespace parallax::sa::settings_screen
                 return kPending;
             }
             return kNormal;
+        }
+
+        void DrawQuestion(Painter& painter, float opacity)
+        {
+            static constexpr Text kTab{"Restore this tab's defaults?", "Réinitialiser cet onglet\u00A0?",
+                                       "Diesen Tab zurücksetzen?", "Ripristinare questa scheda?",
+                                       "¿Restablecer esta pestaña?", "Скинути налаштування цієї вкладки?",
+                                       "Сбросить настройки этой вкладки?"};
+            static constexpr Text kAll{"Restore all settings?", "Réinitialiser tous les paramètres\u00A0?",
+                                       "Alle Einstellungen zurücksetzen?", "Ripristinare tutte le impostazioni?",
+                                       "¿Restablecer todos los ajustes?", "Скинути всі налаштування?",
+                                       "Сбросить все настройки?"};
+            static constexpr Text kTabText{"Only the settings on this tab will change.",
+                                           "Seuls les paramètres de cet onglet changeront.",
+                                           "Nur die Einstellungen in diesem Tab ändern sich.",
+                                           "Cambieranno solo le impostazioni di questa scheda.",
+                                           "Solo cambiarán los ajustes de esta pestaña.",
+                                           "Зміняться лише налаштування на цій вкладці.",
+                                           "Изменятся только настройки на этой вкладке."};
+            static constexpr Text kAllText{"Your keys, picture, sound and the rest go back to how they were at first.",
+                                           "Touches, image, son et le reste reviendront à leur état d'origine.",
+                                           "Tasten, Bild, Ton und alles andere sind dann wieder wie am Anfang.",
+                                           "Tasti, immagine, suono e tutto il resto torneranno com'erano all'inizio.",
+                                           "Las teclas, la imagen, el sonido y lo demás volverán a su estado inicial.",
+                                           "Клавіші, зображення, звук і решта стануть такими, як були спочатку.",
+                                           "Клавиши, изображение, звук и остальное станут такими, как были сначала."};
+            const bool all = Current().confirm == Confirm::RestoreAll;
+            widgets::DrawQuestion(painter, all ? kAll : kTab, Tr(all ? kAllText : kTabText), widgets::YesOrNo(), opacity);
         }
 
         // --- Input --------------------------------------------------------------------------------
@@ -538,12 +538,12 @@ namespace parallax::sa::settings_screen
                 radio_preview::Stop();
             }
 
-            const bool back = input::Pressed(VK_BACK) || input::Pressed(VK_ESCAPE);
+            const bool back = menu_keys::Back();
             const Tab& tab = CurrentTab();
 
             if (state.confirm != Confirm::None)
             {
-                if (input::Pressed(VK_RETURN))
+                if (menu_keys::Accept())
                 {
                     if (state.confirm == Confirm::RestoreAll)
                     {
@@ -577,23 +577,23 @@ namespace parallax::sa::settings_screen
                 Close();
                 return;
             }
-            if (input::Pressed('Q'))
+            if (menu_keys::PreviousTab())
             {
                 SwitchTab(-1);
                 return;
             }
-            if (input::Pressed('E'))
+            if (menu_keys::NextTab())
             {
                 SwitchTab(1);
                 return;
             }
-            if (input::Pressed('R'))
+            if (menu_keys::Extra())
             {
                 CancelPending();
                 state.confirm = Confirm::RestoreAll;
                 return;
             }
-            if (input::Pressed(VK_DELETE))
+            if (menu_keys::Remove())
             {
                 CancelPending();
                 state.confirm = Confirm::RestoreTab;
@@ -608,12 +608,12 @@ namespace parallax::sa::settings_screen
             const int rows = RowCount(tab);
             if (rows > 0)
             {
-                if (input::PressedOrRepeated(VK_UP))
+                if (menu_keys::Up())
                 {
                     CancelPending();
                     state.row = (state.row - 1 + rows) % rows;
                 }
-                if (input::PressedOrRepeated(VK_DOWN))
+                if (menu_keys::Down())
                 {
                     CancelPending();
                     state.row = (state.row + 1) % rows;
@@ -625,19 +625,19 @@ namespace parallax::sa::settings_screen
             {
                 return;
             }
-            if (input::PressedOrRepeated(VK_LEFT))
+            if (menu_keys::Left())
             {
                 game_settings::Change(*option, option->get() - 1);
             }
-            else if (input::PressedOrRepeated(VK_RIGHT))
+            else if (menu_keys::Right())
             {
                 game_settings::Change(*option, option->get() + 1);
             }
-            else if (input::Pressed(VK_RETURN) && option->apply)
+            else if (menu_keys::Accept() && option->apply)
             {
                 game_settings::Apply(*option);
             }
-            else if (input::Pressed(VK_RETURN) && option->kind != Kind::Slider)
+            else if (menu_keys::Accept() && option->kind != Kind::Slider)
             {
                 game_settings::Change(*option, option->get() + 1);
             }
@@ -711,6 +711,13 @@ namespace parallax::sa::settings_screen
                 DrawPanel(painter, *option, opacity);
             }
         }
-        widgets::DrawPrompts(painter, CurrentPrompts(), opacity);
+        if (state.confirm != Confirm::None)
+        {
+            DrawQuestion(painter, opacity);
+        }
+        else
+        {
+            widgets::DrawPrompts(painter, CurrentPrompts(), opacity);
+        }
     }
 }

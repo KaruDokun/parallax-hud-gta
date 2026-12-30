@@ -18,6 +18,16 @@ namespace parallax::sa::mod_settings
     Menus MenuLanguage();
     void SetMenuLanguage(Menus language);
 
+    // Which gamepad the prompts show. Automatic goes by what is known about the connected one.
+    enum class Buttons
+    {
+        Automatic,
+        Xbox,
+        PlayStation,
+    };
+    Buttons ButtonIcons();
+    void SetButtonIcons(Buttons buttons);
+
     // Behind the start menu is a living town. Otherwise it has a plain background, and the game doesn't load a town for it.
     bool Panorama();
     void SetPanorama(bool on);

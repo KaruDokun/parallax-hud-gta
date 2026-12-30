@@ -23,6 +23,7 @@
 #include "games/sa/Fonts.h"
 #include "games/sa/InstalledMods.h"
 #include "games/sa/Localization.h"
+#include "games/sa/MenuKeys.h"
 
 namespace parallax::sa::mods_tab
 {
@@ -40,6 +41,7 @@ namespace parallax::sa::mods_tab
         using render::TextStyle;
         using widgets::kInk;
         using widgets::kMargin;
+        using gamepad::Button;
         using widgets::Prompt;
 
         constexpr Color kWhite = render::colors::kWhite;
@@ -344,11 +346,11 @@ namespace parallax::sa::mods_tab
 
         installed_mods::LookInside(static_cast<std::size_t>(Current().row));
 
-        if (input::PressedOrRepeated(VK_UP))
+        if (menu_keys::Up())
         {
             Move(-1);
         }
-        else if (input::PressedOrRepeated(VK_DOWN))
+        else if (menu_keys::Down())
         {
             Move(1);
         }
@@ -372,9 +374,12 @@ namespace parallax::sa::mods_tab
         const Mod* mod = Selected();
         if (mod && Current().lock == Lock::None)
         {
-            const bool less = input::PressedOrRepeated(VK_OEM_MINUS) || input::PressedOrRepeated(VK_SUBTRACT);
-            const bool more = input::PressedOrRepeated(VK_OEM_PLUS) || input::PressedOrRepeated(VK_ADD);
-            if (input::Pressed(VK_RETURN) || input::Pressed(VK_LEFT) || input::Pressed(VK_RIGHT))
+            const bool less = input::PressedOrRepeated(VK_OEM_MINUS) || input::PressedOrRepeated(VK_SUBTRACT) ||
+                              gamepad::PressedOrRepeated(Button::LT);
+            const bool more = input::PressedOrRepeated(VK_OEM_PLUS) || input::PressedOrRepeated(VK_ADD) ||
+                              gamepad::PressedOrRepeated(Button::RT);
+            if (menu_keys::Accept() || input::Pressed(VK_LEFT) || input::Pressed(VK_RIGHT) ||
+                gamepad::Pressed(Button::Left) || gamepad::Pressed(Button::Right))
             {
                 installed_mods::Turn(*mod, !installed_mods::IsOn(*mod));
                 Refresh();
@@ -387,7 +392,7 @@ namespace parallax::sa::mods_tab
         }
 
         // On the other tabs these put the settings of the game back, which has nothing to do with the mods.
-        return input::Pressed('R') || input::Pressed(VK_DELETE);
+        return menu_keys::Extra() || menu_keys::Remove();
     }
 
     void Draw(Painter& painter, float opacity)
@@ -437,9 +442,17 @@ namespace parallax::sa::mods_tab
         static constexpr Text kPriority{"PRIORITY", "PRIORITÉ", "PRIORITÄT", "PRIORITÀ", "PRIORIDAD", "ПРІОРИТЕТ",
                                         "ПРИОРИТЕТ"};
         static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
-        static constexpr std::array<Prompt, 3> kOnActive{{{kTurnOff, "ENTER"}, {kPriority, "- +"}, {kBack, "BACKSPACE"}}};
-        static constexpr std::array<Prompt, 3> kOnInactive{{{kTurnOn, "ENTER"}, {kPriority, "- +"}, {kBack, "BACKSPACE"}}};
-        static constexpr std::array<Prompt, 1> kOnLocked{{{kBack, "BACKSPACE"}}};
+        static constexpr std::array<Prompt, 3> kOnActive{{
+            {kTurnOff, "ENTER", Button::A},
+            {kPriority, "- +", Button::LT, Button::RT},
+            {kBack, "BACKSPACE", Button::B},
+        }};
+        static constexpr std::array<Prompt, 3> kOnInactive{{
+            {kTurnOn, "ENTER", Button::A},
+            {kPriority, "- +", Button::LT, Button::RT},
+            {kBack, "BACKSPACE", Button::B},
+        }};
+        static constexpr std::array<Prompt, 1> kOnLocked{{{kBack, "BACKSPACE", Button::B}}};
 
         const Mod* mod = Selected();
         if (!mod || Current().lock != Lock::None)

@@ -24,6 +24,7 @@
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/MenuKeys.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/ScreenBackground.h"
 #include "games/sa/SettingsScreen.h"
@@ -42,6 +43,7 @@ namespace parallax::sa::start_screen
         using widgets::kMargin;
         using localization::Text;
         using localization::Tr;
+        using gamepad::Button;
         using widgets::Prompt;
 
         constexpr float kFlightMs = 2500.0f;
@@ -139,32 +141,22 @@ namespace parallax::sa::start_screen
             static constexpr Text kNewGame{"NEW GAME", "NOUVELLE PARTIE", "NEUES SPIEL", "NUOVA PARTITA",
                                            "NUEVA PARTIDA", "НОВА ГРА", "НОВАЯ ИГРА"};
             static constexpr Text kBack{"BACK", "RETOUR", "ZURÜCK", "INDIETRO", "ATRÁS", "НАЗАД", "НАЗАД"};
-            static constexpr Text kQuitQuestion{"QUIT TO DESKTOP?", "QUITTER VERS LE BUREAU\u00A0?",
-                                                "ZUM DESKTOP BEENDEN?", "USCIRE AL DESKTOP?",
-                                                "¿SALIR AL ESCRITORIO?", "ВИЙТИ З ГРИ?", "ВЫЙТИ ИЗ ИГРЫ?"};
-            static constexpr Text kYes{"YES", "OUI", "JA", "SÌ", "SÍ", "ТАК", "ДА"};
-            static constexpr Text kNo{"NO", "NON", "NEIN", "NO", "NO", "НІ", "НЕТ"};
 
             static constexpr std::array<Prompt, 3> kMain{{
-                {kSettings, "Z"},
-                {kStory, "ENTER"},
-                {kQuitGame, "BACKSPACE"},
+                {kSettings, "Z", Button::Y},
+                {kStory, "ENTER", Button::A},
+                {kQuitGame, "BACKSPACE", Button::B},
             }};
             static constexpr std::array<Prompt, 4> kStoryScreen{{
-                {kContinue, "ENTER"},
-                {kLoadGame, "L"},
-                {kNewGame, "N"},
-                {kBack, "BACKSPACE"},
+                {kContinue, "ENTER", Button::A},
+                {kLoadGame, "L", Button::X},
+                {kNewGame, "N", Button::Y},
+                {kBack, "BACKSPACE", Button::B},
             }};
             // Without a save there is nothing to continue or load, so Enter starts a new game.
             static constexpr std::array<Prompt, 2> kStoryWithoutSave{{
-                {kNewGame, "ENTER"},
-                {kBack, "BACKSPACE"},
-            }};
-            static constexpr std::array<Prompt, 3> kQuitConfirm{{
-                {kQuitQuestion},
-                {kYes, "ENTER"},
-                {kNo, "BACKSPACE"},
+                {kNewGame, "ENTER", Button::A},
+                {kBack, "BACKSPACE", Button::B},
             }};
 
             switch (gScreen)
@@ -178,9 +170,8 @@ namespace parallax::sa::start_screen
                 }
                 return kStoryWithoutSave;
             case Screen::Load: // draws its own
-                return {};
             case Screen::QuitConfirm:
-                return kQuitConfirm;
+                return {};
             }
             return kMain;
         }
@@ -253,7 +244,17 @@ namespace parallax::sa::start_screen
                 DrawShade(painter, opacity);
             }
             DrawLogo(painter, opacity);
-            widgets::DrawPrompts(painter, CurrentPrompts(), rowOpacity);
+            if (gScreen == Screen::QuitConfirm)
+            {
+                static constexpr Text kQuitQuestion{"Quit to Desktop?", "Quitter vers le bureau\u00A0?",
+                                                    "Zum Desktop beenden?", "Uscire al desktop?",
+                                                    "¿Salir al escritorio?", "Вийти з гри?", "Выйти из игры?"};
+                widgets::DrawQuestion(painter, kQuitQuestion, {}, widgets::YesOrNo(), rowOpacity);
+            }
+            else
+            {
+                widgets::DrawPrompts(painter, CurrentPrompts(), rowOpacity);
+            }
             if (const std::optional<float> share = map_baking::Progress())
             {
                 constexpr float kWidth = 380.0f;
@@ -365,13 +366,13 @@ namespace parallax::sa::start_screen
 
         void HandleKeys()
         {
-            // The keyboard is read directly (core/Input); the game's own input is off for the hidden player.
-            const bool enter = input::Pressed(VK_RETURN);
-            // Esc works as Back too; over the panorama it never opens the pause menu (see PauseMenu.cpp).
-            const bool back = input::Pressed(VK_BACK) || input::Pressed(VK_ESCAPE);
-            const bool settings = input::Pressed('Z');
-            const bool load = input::Pressed('L');
-            const bool newGame = input::Pressed('N');
+            // The keys are read directly (MenuKeys.h); the game's own input is off for the hidden player. Esc means Back
+            // here too: over the panorama it never opens the pause menu (see PauseMenu.cpp).
+            const bool enter = menu_keys::Accept();
+            const bool back = menu_keys::Back();
+            const bool settings = input::Pressed('Z') || gamepad::Pressed(Button::Y);
+            const bool load = input::Pressed('L') || gamepad::Pressed(Button::X);
+            const bool newGame = input::Pressed('N') || gamepad::Pressed(Button::Y);
 
             if (gExit != Exit::None)
             {
@@ -435,10 +436,10 @@ namespace parallax::sa::start_screen
 
             case Screen::Load:
                 if (const std::optional<load_screen::Action> action =
-                        load_screen::HandleInput({.up = input::PressedOrRepeated(VK_UP),
-                                                  .down = input::PressedOrRepeated(VK_DOWN),
+                        load_screen::HandleInput({.up = menu_keys::Up(),
+                                                  .down = menu_keys::Down(),
                                                   .accept = enter,
-                                                  .remove = input::Pressed(VK_DELETE),
+                                                  .remove = menu_keys::Remove(),
                                                   .back = back}))
                 {
                     if (action->kind == load_screen::Action::Kind::Load)
@@ -528,8 +529,8 @@ namespace parallax::sa::start_screen
 
     void HandleInput()
     {
-        // The rest of the mod reads the keyboard at the start of every frame of a running game. Here none runs.
-        input::Update();
+        // The rest of the mod reads the keys at the start of every frame of a running game. Here none runs.
+        menu_keys::Update();
         if (settings_screen::IsOpen())
         {
             settings_screen::HandleInput();

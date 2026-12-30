@@ -10,6 +10,7 @@
 #include <ios>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 #include "core/Log.h"
 #include "core/Module.h"
@@ -27,10 +28,13 @@ namespace parallax::sa::mod_settings
             bool mapTerritories = true;
             int mapHeight = 0;
             Menus menuLanguage = Menus::LikeGame;
+            Buttons buttonIcons = Buttons::Automatic;
         };
 
         // How the file names the languages, in the order of Menus. The first one isn't written.
         constexpr std::array<std::string_view, 4> kLanguages{"", "en", "uk", "ru"};
+        // The same for the gamepads, in the order of Buttons.
+        constexpr std::array<std::string_view, 3> kButtons{"", "xbox", "playstation"};
 
         std::filesystem::path File()
         {
@@ -61,14 +65,18 @@ namespace parallax::sa::mod_settings
             read("panorama", settings.panorama);
             read("mapFog", settings.mapFog);
             read("mapTerritories", settings.mapTerritories);
-            if (const auto found = root.find("menuLanguage"); found != root.end() && found->is_string())
+            const auto readName = [&root](const char* name, const auto& names, auto& value)
             {
-                const auto known = std::ranges::find(kLanguages, found->get<std::string>());
-                if (known != kLanguages.end())
+                if (const auto found = root.find(name); found != root.end() && found->is_string())
                 {
-                    settings.menuLanguage = static_cast<Menus>(known - kLanguages.begin());
+                    if (const auto known = std::ranges::find(names, found->get<std::string>()); known != names.end())
+                    {
+                        value = static_cast<std::remove_reference_t<decltype(value)>>(known - names.begin());
+                    }
                 }
-            }
+            };
+            readName("menuLanguage", kLanguages, settings.menuLanguage);
+            readName("buttonIcons", kButtons, settings.buttonIcons);
             if (const auto found = root.find("mapResolution"); found != root.end() && found->is_number_integer())
             {
                 const auto known = std::ranges::find(kMapHeights, found->get<int>());
@@ -88,6 +96,10 @@ namespace parallax::sa::mod_settings
             if (settings.menuLanguage != Menus::LikeGame)
             {
                 root["menuLanguage"] = kLanguages[static_cast<std::size_t>(settings.menuLanguage)];
+            }
+            if (settings.buttonIcons != Buttons::Automatic)
+            {
+                root["buttonIcons"] = kButtons[static_cast<std::size_t>(settings.buttonIcons)];
             }
             if (settings.mapHeight > 0)
             {
@@ -127,6 +139,16 @@ namespace parallax::sa::mod_settings
     void SetMenuLanguage(Menus language)
     {
         Change(&Settings::menuLanguage, language);
+    }
+
+    Buttons ButtonIcons()
+    {
+        return Current().buttonIcons;
+    }
+
+    void SetButtonIcons(Buttons buttons)
+    {
+        Change(&Settings::buttonIcons, buttons);
     }
 
     bool Panorama()

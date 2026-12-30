@@ -3,7 +3,6 @@
 #include <plugin.h>
 #include <GameVersion.h>
 
-#include "core/Input.h"
 #include "core/Log.h"
 #include "core/Version.h"
 #include "games/sa/Brightness.h"
@@ -14,6 +13,7 @@
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
 #include "games/sa/LoadScreen.h"
+#include "games/sa/MenuKeys.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseMenu.h"
 #include "games/sa/RadioPreview.h"
@@ -51,10 +51,10 @@ namespace
             }
 
             // Hooks and event handlers are installed from here on, only on a supported executable.
-            // The keyboard is read at the start of every frame, before the game reads its own, so the game's
-            // menus and all the mod's screens see the same key presses in the same frame.
+            // The keyboard and the gamepad are read at the start of every frame, before the game reads its own keys, so
+            // the game's menus and all the mod's screens see the same presses in the same frame.
             parallax::sa::game_loop::Install();
-            parallax::sa::game_loop::BeforeFrame(&parallax::input::Update);
+            parallax::sa::game_loop::BeforeFrame(&parallax::sa::menu_keys::Update);
             parallax::sa::brightness::Install();
             parallax::sa::effects_fix::Install();
             parallax::sa::fonts::Install();

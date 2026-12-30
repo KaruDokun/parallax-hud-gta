@@ -191,6 +191,7 @@
       <ForcedIncludeFiles />
     </ClCompile>
     <ClCompile Include="Brightness.cpp" />
+    <ClCompile Include="ButtonPicture.cpp" />
     <ClCompile Include="ControlsTab.cpp" />
     <ClCompile Include="EffectsFix.cpp" />
     <ClCompile Include="Fonts.cpp" />
@@ -202,6 +203,7 @@
     <ClCompile Include="Localization.cpp" />
     <ClCompile Include="KeyBindings.cpp" />
     <ClCompile Include="KeyboardPicture.cpp" />
+    <ClCompile Include="MenuKeys.cpp" />
     <ClCompile Include="Missions.cpp" />
     <ClCompile Include="ModSettings.cpp" />
     <ClCompile Include="ModsTab.cpp" />
@@ -273,6 +275,7 @@
     <ClInclude Include="..\..\core\render\PngFile.h" />
     <ClInclude Include="..\..\core\Version.h" />
     <ClInclude Include="Brightness.h" />
+    <ClInclude Include="ButtonPicture.h" />
     <ClInclude Include="ControlsTab.h" />
     <ClInclude Include="EffectsFix.h" />
     <ClInclude Include="Fonts.h" />
@@ -284,6 +287,7 @@
     <ClInclude Include="Localization.h" />
     <ClInclude Include="KeyBindings.h" />
     <ClInclude Include="KeyboardPicture.h" />
+    <ClInclude Include="MenuKeys.h" />
     <ClInclude Include="Missions.h" />
     <ClInclude Include="ModSettings.h" />
     <ClInclude Include="ModsTab.h" />
