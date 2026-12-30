@@ -25,7 +25,7 @@ namespace parallax::sa::page_fade
     void Install()
     {
         plugin::Events::d3dLostEvent += [] { Release(); };
-        game_loop::BeforeExit([] { Release(); });
+        game_loop::BeforeExit("freeing the fading of the pages", [] { Release(); });
     }
 
     void Finish(int page)

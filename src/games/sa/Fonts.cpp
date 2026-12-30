@@ -77,7 +77,7 @@ namespace parallax::sa::fonts
 
         // Atlas textures belong to RenderWare and must be freed before it shuts down; the fonts
         // themselves live until the mod is unloaded.
-        game_loop::BeforeExit([] { ReleaseAtlases(); });
+        game_loop::BeforeExit("freeing the fonts", [] { ReleaseAtlases(); });
     }
 
     void ReleaseAtlases()

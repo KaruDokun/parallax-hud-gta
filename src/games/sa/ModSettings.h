@@ -4,9 +4,13 @@
 #pragma once
 
 #include <array>
+#include <string>
 
 namespace parallax::sa::mod_settings
 {
+    // All of them in one line, for the log.
+    std::string Describe();
+
     // The language of the mod's own texts. The game's own setting doesn't know the last three.
     enum class Menus
     {

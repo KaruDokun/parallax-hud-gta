@@ -64,8 +64,13 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Log file
-      description: Attach `ParallaxHUD.log` from the game folder by dragging the file into this field.
+      label: Log files
+      description: |
+        Drag the files into this field. They are beside `ParallaxHUD.SA.asi`, usually in `modloader\ParallaxHUD`.
+        - After a crash: `ParallaxHUD.crash.log`, if it is there, and `ParallaxHUD.log`. If you use Mod Loader, add `modloader\modloader.log`.
+        - Otherwise: `ParallaxHUD.log`.
+
+        They say which mods are in the game, where it was, and where it crashed.
 
   - type: textarea
     id: media

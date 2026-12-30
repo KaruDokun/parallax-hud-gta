@@ -6,7 +6,10 @@
 #include <cstdint>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Log.h"
+#include "core/Watch.h"
+#include "games/sa/Hooks.h"
 
 namespace parallax::sa::game_loop
 {
@@ -14,17 +17,23 @@ namespace parallax::sa::game_loop
     {
         constexpr std::uintptr_t kProcess = 0x53BEE0; // CGame::Process
 
-        // Function-local statics, constructed on first use (see Log.cpp for why).
-        std::vector<Handler>& HandlersBefore()
+        struct Task
         {
-            static std::vector<Handler> handlers;
-            return handlers;
+            const char* name;
+            Handler run;
+        };
+
+        // Function-local statics, constructed on first use (see Panorama.cpp for why).
+        std::vector<Task>& TasksBefore()
+        {
+            static std::vector<Task> tasks;
+            return tasks;
         }
 
-        std::vector<Handler>& HandlersAfter()
+        std::vector<Task>& TasksAfter()
         {
-            static std::vector<Handler> handlers;
-            return handlers;
+            static std::vector<Task> tasks;
+            return tasks;
         }
 
         SafetyHookInline& ProcessHook()
@@ -33,18 +42,18 @@ namespace parallax::sa::game_loop
             return hook;
         }
 
-        void RunAll(const std::vector<Handler>& handlers)
+        void RunAll(const std::vector<Task>& tasks)
         {
-            for (const Handler handler : handlers)
+            for (const Task& task : tasks)
             {
-                handler();
+                Guarded(task.name, task.run);
             }
         }
 
-        std::vector<Handler>& HandlersBeforeExit()
+        std::vector<Task>& TasksBeforeExit()
         {
-            static std::vector<Handler> handlers;
-            return handlers;
+            static std::vector<Task> tasks;
+            return tasks;
         }
 
         // The only call of CGame::Shutdown, right after the last frame. SA-MP puts its own code into that function, which
@@ -58,50 +67,65 @@ namespace parallax::sa::game_loop
             return event;
         }
 
+        bool gHasClosed = false;
+
         void Exit()
         {
-            static bool done = false;
-            if (!done)
+            if (!gHasClosed)
             {
-                done = true;
-                RunAll(HandlersBeforeExit());
-                log::Info("The game closes, and the mod has freed its video memory");
+                watch::Stop();
+                RunAll(TasksBeforeExit());
+                gHasClosed = true;
+                log::Info("{}, and the mod has freed its video memory", log::kClosedMark);
             }
+        }
+
+        void Begin()
+        {
+            watch::Beat();
+            RunAll(TasksBefore());
         }
 
         void __cdecl Process()
         {
-            RunAll(HandlersBefore());
-            ProcessHook().ccall<void>();
-            RunAll(HandlersAfter());
+            Begin();
+            {
+                const watch::Phase phase("moving the world on");
+                ProcessHook().ccall<void>();
+            }
+            RunAll(TasksAfter());
+            watch::SetPhase("drawing"); // or waiting for the next frame
         }
     }
 
     void Install()
     {
-        ProcessHook() = safetyhook::create_inline(reinterpret_cast<void*>(kProcess), reinterpret_cast<void*>(&Process));
-        if (!ProcessHook())
+        if (!hooks::Create(ProcessHook(), kProcess, reinterpret_cast<void*>(&Process), "CGame::Process"))
         {
             log::Warning("Couldn't hook CGame::Process: with SA-MP the menus won't get any keys");
-            plugin::Events::gameProcessEvent.before += [] { RunAll(HandlersBefore()); };
-            plugin::Events::gameProcessEvent += [] { RunAll(HandlersAfter()); };
+            plugin::Events::gameProcessEvent.before += [] { Begin(); };
+            plugin::Events::gameProcessEvent += [] { RunAll(TasksAfter()); };
         }
         ShutdownEvent() += [] { Exit(); };
         plugin::Events::shutdownRwEvent += [] { Exit(); }; // if another mod has changed that call
     }
 
-    void BeforeFrame(Handler handler)
+    void BeforeFrame(const char* name, Handler handler)
     {
-        HandlersBefore().push_back(handler);
+        TasksBefore().push_back({name, handler});
     }
 
-    void AfterFrame(Handler handler)
+    void AfterFrame(const char* name, Handler handler)
     {
-        HandlersAfter().push_back(handler);
+        TasksAfter().push_back({name, handler});
     }
 
-    void BeforeExit(Handler handler)
+    void BeforeExit(const char* name, Handler handler)
     {
-        HandlersBeforeExit().push_back(handler);
+        TasksBeforeExit().push_back({name, handler});
+    }
+    bool HasClosed()
+    {
+        return gHasClosed;
     }
 }

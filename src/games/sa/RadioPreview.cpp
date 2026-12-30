@@ -14,6 +14,7 @@
 #include <optional>
 
 #include "core/Log.h"
+#include "games/sa/Hooks.h"
 
 namespace parallax::sa::radio_preview
 {
@@ -91,9 +92,8 @@ namespace parallax::sa::radio_preview
 
     void Install()
     {
-        CheckForPauseHook() = safetyhook::create_inline(reinterpret_cast<void*>(kCheckForPause),
-                                                        reinterpret_cast<void*>(&CheckForPause));
-        if (!CheckForPauseHook())
+        if (!hooks::Create(CheckForPauseHook(), kCheckForPause, reinterpret_cast<void*>(&CheckForPause),
+                           "CAERadioTrackManager::CheckForPause"))
         {
             log::Warning("Couldn't hook CAERadioTrackManager::CheckForPause: no radio on the settings screen");
         }

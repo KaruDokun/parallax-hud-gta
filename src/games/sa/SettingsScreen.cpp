@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Input.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
@@ -657,8 +658,8 @@ namespace parallax::sa::settings_screen
 
     void Install()
     {
-        plugin::Events::drawingEvent += [] { Draw(); };
-        game_loop::AfterFrame([] { HandleInput(); });
+        plugin::Events::drawingEvent += [] { Guarded("drawing the settings", &Draw); };
+        game_loop::AfterFrame("reading the keys of the settings", [] { HandleInput(); });
     }
 
     void Open(Host host)

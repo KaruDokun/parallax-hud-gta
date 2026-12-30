@@ -115,7 +115,7 @@ third_party/              code of others, each with its license
 
 ## Tests
 
-Everything that makes the 3D map has unit tests: `src/core/files`, `src/core/bake` and `src/games/sa/bake`. They need no game, because they make their own small files. Build the solution and run `bin\Debug\ParallaxHUD.Tests.exe`; to run a single test, add `-tc="part of its name*"`. CI runs all of them for every pull request.
+Everything that makes the 3D map has unit tests: `src/core/files`, `src/core/bake` and `src/games/sa/bake`. They need no game, because they make their own small files. The report of a crash has tests too: the program starts itself, crashes, and reads the log. Build the solution and run `bin\Debug\ParallaxHUD.Tests.exe`; to run a single test, add `-tc="part of its name*"`. CI runs all of them for every pull request.
 
 ## Working on the 3D map
 
@@ -129,6 +129,25 @@ Everything that makes the 3D map has unit tests: `src/core/files`, `src/core/bak
 
   The Release build of it is several times faster than the Debug one, and a Debug build of the mod uses the finished file. This saves waiting for the first start of a Debug build.
 - A Debug build has a form for writing down flaws. Point the ring at the flaw and press **M**, choose the kind and the priority with the arrow keys, type what is wrong, and press **Enter**. Every report is a picture with the text above it, `ParallaxHUD\bugs\bug-001.png` next to the ASI, and a line in `bugs.jsonl` with the exact view of the camera. **F11** shows the speed and the place that the camera looks at.
+
+## Reading the log
+
+Next to the ASI are up to three logs: `ParallaxHUD.log` of the last run, `ParallaxHUD.previous.log` of the one before it, and `ParallaxHUD.crash.log` of the last run that broke off. A run that ended well has the lines "The game closes" and "The program ends".
+
+- **CRASH:** the kind of the error, the place, what the game and the mod were doing, and the way there. Read the way from the top: the first line that belongs to a mod is usually the interesting one. Some lines are remains of calls that were over already.
+- **Error in the game:** an error that some mod may have repaired. If a crash follows, this is where it began.
+- **No frame for ... seconds:** the game stood still, with the place where it was. The same place two times means that it hangs.
+- **Hooks:** another mod changes the same function as ParallaxHUD.
+
+A log that just ends has no report: Windows, the player or a mod ended the program at once.
+
+`gta_sa.exe 0x0053BEE0` is an address in the game's program. For any other file the log has the distance from its beginning, `ParallaxHUD.SA.asi+0x1a2b3`. The `.pdb` file of the same build turns that into a line of the code. For a release it is in `ParallaxHUD-<tag>-debug-symbols.zip`, for a pull request among the artifacts of the build. The first line of the log says which build it was. With [LLVM](https://github.com/llvm/llvm-project/releases), and with the ASI and the `.pdb` in one folder:
+
+```
+llvm-symbolizer --relative-address --obj=ParallaxHUD.SA.asi 0x1a2b3
+```
+
+In your own code, `Guarded("drawing the map", ...)` from `src/core/Guard.h` goes around everything that the game calls, and `hooks::Create()` puts the mod into a function of the game. Then both show up in the log by themselves.
 
 ## Trying a gamepad without one
 

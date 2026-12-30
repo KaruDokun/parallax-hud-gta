@@ -8,6 +8,7 @@
 #include <format>
 #include <string>
 
+#include "core/Guard.h"
 #include "core/Input.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
@@ -180,7 +181,7 @@ namespace parallax::sa::render_test
 
     void Install()
     {
-        plugin::Events::drawingEvent += [] { Draw(); };
-        game_loop::AfterFrame([] { HandleInput(); });
+        plugin::Events::drawingEvent += [] { Guarded("drawing the render test", &Draw); };
+        game_loop::AfterFrame("reading the keys of the render test", [] { HandleInput(); });
     }
 }

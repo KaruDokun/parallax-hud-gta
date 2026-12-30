@@ -21,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
 #include "core/render/Color.h"
@@ -28,6 +29,7 @@
 #include "core/render/Pixels.h"
 #include "games/sa/FrameCapture.h"
 #include "games/sa/GameLoop.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/LoadingView.h"
 #include "games/sa/Localization.h"
@@ -397,16 +399,21 @@ namespace parallax::sa::loading
             return hook;
         }
 
+        constexpr const char* kDrawing = "drawing the loading screen";
+
         bool __cdecl ProcessLoadingChannel(int channel)
         {
             const bool result = LoadingChannelHook().ccall<bool>(channel);
             if (Current() && Current()->phase == Phase::World)
             {
-                if (!Current()->isFirstWorld)
+                Guarded(kDrawing, []
                 {
-                    CountModels();
-                }
-                Step();
+                    if (!Current()->isFirstWorld)
+                    {
+                        CountModels();
+                    }
+                    Step();
+                });
             }
             return result;
         }
@@ -417,20 +424,15 @@ namespace parallax::sa::loading
             {
                 ++Current()->chunks;
                 Reach(static_cast<float>(Current()->chunks) / static_cast<float>(Current()->allChunks));
-                Step();
+                Guarded(kDrawing, &Step);
             }
             NewChunkHook().ccall<void>(); // the game's own loading screen; it has ended when ours is up
         }
 
-        void __fastcall MessageScreen(CMenuManager* menu, void*, const char* key, bool black, bool isDrawing)
+        // "Loading the save" at first. Any other message says that the save can't be used, and the game then starts a new
+        // one.
+        void ShowMessage(const char* key)
         {
-            if (!Current() || Current()->phase != Phase::World)
-            {
-                MessageHook().thiscall<void>(menu, key, black, isDrawing);
-                return;
-            }
-            // "Loading the save" at first. Any other message says that the save can't be used, and the game then starts a new
-            // one.
             if (std::string_view(key) != "FELD_WR")
             {
                 static constexpr Text kFailed{
@@ -452,40 +454,48 @@ namespace parallax::sa::loading
             Step();
         }
 
-        void Hook(SafetyHookInline& hook, std::uintptr_t address, void* replacement, const char* name)
+        void __fastcall MessageScreen(CMenuManager* menu, void*, const char* key, bool black, bool isDrawing)
         {
-            hook = safetyhook::create_inline(reinterpret_cast<void*>(address), replacement);
-            if (!hook)
+            if (!Current() || Current()->phase != Phase::World)
             {
-                log::Warning("Couldn't hook {} at 0x{:X}: the loading screen moves less", name, address);
+                MessageHook().thiscall<void>(menu, key, black, isDrawing);
+                return;
             }
+            Guarded(kDrawing, [key] { ShowMessage(key); });
         }
     }
 
     void Install()
     {
-        Hook(LoadingChannelHook(), kProcessLoadingChannel, reinterpret_cast<void*>(&ProcessLoadingChannel),
-             "CStreaming::ProcessLoadingChannel");
-        Hook(NewChunkHook(), kNewChunkLoaded, reinterpret_cast<void*>(&NewChunkLoaded), "CLoadingScreen::NewChunkLoaded");
-        Hook(MessageHook(), kMessageScreen, reinterpret_cast<void*>(&MessageScreen), "CMenuManager::MessageScreen");
+        const bool isStepped = hooks::Create(LoadingChannelHook(), kProcessLoadingChannel,
+                                             reinterpret_cast<void*>(&ProcessLoadingChannel),
+                                             "CStreaming::ProcessLoadingChannel");
+        const bool isCounted = hooks::Create(NewChunkHook(), kNewChunkLoaded, reinterpret_cast<void*>(&NewChunkLoaded),
+                                             "CLoadingScreen::NewChunkLoaded");
+        const bool isTold = hooks::Create(MessageHook(), kMessageScreen, reinterpret_cast<void*>(&MessageScreen),
+                                          "CMenuManager::MessageScreen");
+        if (!isStepped || !isCounted || !isTold)
+        {
+            log::Warning("The loading screen moves less than it should");
+        }
 
         // After the world and its post effects, before the HUD and the mod's screens.
-        plugin::Events::renderEffectsEvent += [] { TakePicture(); };
-        plugin::Events::drawAfterFadeEvent += [] { DrawOverGame(); };
+        plugin::Events::renderEffectsEvent += [] { Guarded("taking a picture for the loading screen", &TakePicture); };
+        plugin::Events::drawAfterFadeEvent += [] { Guarded("drawing the loading screen", &DrawOverGame); };
 
-        plugin::Events::initGameEvent.before += [] { OnFirstWorld(); };
+        plugin::Events::initGameEvent.before += [] { Guarded("preparing the loading screen", &OnFirstWorld); };
         plugin::Events::initGameEvent.after += []
         {
             if (!FrontEndMenuManager.m_bWantToLoad) // otherwise the save comes next
             {
-                OnWorldReady();
+                Guarded("ending the loading screen", &OnWorldReady);
             }
         };
-        plugin::Events::reInitGameEvent.before += [] { OnRestart(); };
-        plugin::Events::reInitGameEvent.after += [] { OnWorldReady(); };
+        plugin::Events::reInitGameEvent.before += [] { Guarded("preparing the loading screen", &OnRestart); };
+        plugin::Events::reInitGameEvent.after += [] { Guarded("ending the loading screen", &OnWorldReady); };
 
         // The texture belongs to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit([] { Current().reset(); });
+        game_loop::BeforeExit("freeing the loading screen", [] { Current().reset(); });
     }
 
     void ShowSave(int slot, Arrival arrival)

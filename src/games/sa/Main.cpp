@@ -3,10 +3,14 @@
 #include <plugin.h>
 #include <GameVersion.h>
 
+#include "core/Crash.h"
+#include "core/LoadedFiles.h"
 #include "core/Log.h"
 #include "core/Version.h"
+#include "core/Watch.h"
 #include "games/sa/Brief.h"
 #include "games/sa/Brightness.h"
+#include "games/sa/Diagnostics.h"
 #include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
 #include "games/sa/GameLoop.h"
@@ -41,7 +45,10 @@ namespace
         ParallaxHUD()
         {
             parallax::log::Open("ParallaxHUD.log");
-            parallax::log::Info("ParallaxHUD {} ({} build)", parallax::kVersion, parallax::kBuildConfiguration);
+            parallax::log::Info("ParallaxHUD {} ({}, {}), made on {}", parallax::kVersion, parallax::kBuild,
+                                parallax::kBuildConfiguration, parallax::BuildTimeOf(this));
+            parallax::crash::Install();
+            parallax::sa::diagnostics::WriteBeginning();
             parallax::log::Info("Game: {}", plugin::GetGameVersionName());
 
             // The mod's hooks target the memory addresses of one specific executable. On any other
@@ -53,12 +60,15 @@ namespace
                                        "and stays inactive. A downgrader can convert the game to 1.0 US.");
                 return;
             }
+            isInstalled_ = true;
 
             // Hooks and event handlers are installed from here on, only on a supported executable.
             // The keyboard and the gamepad are read at the start of every frame, before the game reads its own keys, so
             // the game's menus and all the mod's screens see the same presses in the same frame.
+            parallax::watch::Start();
             parallax::sa::game_loop::Install();
-            parallax::sa::game_loop::BeforeFrame(&parallax::sa::menu_keys::Update);
+            parallax::sa::diagnostics::Install();
+            parallax::sa::game_loop::BeforeFrame("reading the keys and the gamepad", &parallax::sa::menu_keys::Update);
             parallax::sa::brightness::Install();
             parallax::sa::effects_fix::Install();
             parallax::sa::fonts::Install();
@@ -88,6 +98,18 @@ namespace
 
             parallax::log::Info("Started");
         }
+
+        // Windows takes the mod away with the game.
+        ~ParallaxHUD()
+        {
+            parallax::crash::OnProgramEnds(!isInstalled_ || parallax::sa::game_loop::HasClosed());
+        }
+
+        ParallaxHUD(const ParallaxHUD&) = delete;
+        ParallaxHUD& operator=(const ParallaxHUD&) = delete;
+
+    private:
+        bool isInstalled_ = false;
     };
 
     ParallaxHUD gParallaxHUD;

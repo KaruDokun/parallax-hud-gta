@@ -17,6 +17,7 @@
 
 #include "core/Log.h"
 #include "games/sa/GameLoop.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/StartupLoad.h"
 
 namespace parallax::sa::panorama
@@ -96,9 +97,7 @@ namespace parallax::sa::panorama
     void Install()
     {
         SafetyHookInline& hook = ProcessScriptsHook();
-        hook = safetyhook::create_inline(reinterpret_cast<void*>(kProcessScripts),
-                                         reinterpret_cast<void*>(&ProcessScripts));
-        if (!hook)
+        if (!hooks::Create(hook, kProcessScripts, reinterpret_cast<void*>(&ProcessScripts), "CTheScripts::Process"))
         {
             log::Error("Couldn't hook CTheScripts::Process at 0x{:X}: the panorama is disabled", kProcessScripts);
             return;
@@ -119,7 +118,7 @@ namespace parallax::sa::panorama
             }
         };
 
-        game_loop::AfterFrame([]
+        game_loop::AfterFrame("holding the world behind the start menu", []
         {
             if (!gActive)
             {

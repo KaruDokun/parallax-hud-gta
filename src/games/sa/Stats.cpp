@@ -10,7 +10,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <string_view>
+#include <system_error>
 #include <utility>
 
 #include "games/sa/Localization.h"
@@ -99,6 +101,14 @@ namespace parallax::sa::stats
             return value;
         }
 
+        // Nothing if it is too large.
+        std::optional<int> ToNumber(std::string_view digits)
+        {
+            int number = 0;
+            const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), number);
+            return error == std::errc{} && end == digits.data() + digits.size() ? std::optional(number) : std::nullopt;
+        }
+
         // Makes the game's value easier to read, and finds out how full its measure is.
         void Improve(Line& line)
         {
@@ -109,10 +119,13 @@ namespace parallax::sa::stats
             if (firstSpace != std::string_view::npos && IsNumber(value.substr(0, firstSpace)) &&
                 IsNumber(value.substr(lastSpace + 1)) && lastSpace > firstSpace)
             {
-                const int part = std::stoi(std::string(value.substr(0, firstSpace)));
-                const int whole = std::stoi(std::string(value.substr(lastSpace + 1)));
-                line.share = whole > 0 ? std::min(1.0f, static_cast<float>(part) / static_cast<float>(whole)) : 0.0f;
-                line.value = std::format("{} / {}", part, whole);
+                const std::optional<int> part = ToNumber(value.substr(0, firstSpace));
+                const std::optional<int> whole = ToNumber(value.substr(lastSpace + 1));
+                if (part && whole) // a mod can count further than an int does
+                {
+                    line.share = *whole > 0 ? std::min(1.0f, static_cast<float>(*part) / static_cast<float>(*whole)) : 0.0f;
+                    line.value = std::format("{} / {}", *part, *whole);
+                }
                 return;
             }
             if (IsNumber(value))

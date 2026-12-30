@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
 #include "core/render/Color.h"
@@ -129,7 +130,7 @@ namespace parallax::sa::save_pictures
     void Install()
     {
         // After the world and its post effects, before the HUD.
-        plugin::Events::renderEffectsEvent += [] { TakePicture(); };
+        plugin::Events::renderEffectsEvent += [] { Guarded("taking a picture for a save", &TakePicture); };
         // Leaves the memory of the graphics card to the game; the textures come back when they are needed.
         plugin::Events::reInitGameEvent.before += []
         {
@@ -137,7 +138,7 @@ namespace parallax::sa::save_pictures
             ReleaseTextures();
         };
         // The textures belong to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit([] { ReleaseTextures(); });
+        game_loop::BeforeExit("freeing the pictures of the saves", [] { ReleaseTextures(); });
     }
 
     void Update(const startup::SaveSlot& save)

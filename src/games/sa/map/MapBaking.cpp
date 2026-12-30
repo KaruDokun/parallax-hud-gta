@@ -17,6 +17,7 @@
 #include <thread>
 #include <utility>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "core/Module.h"
 #include "core/bake/Progress.h"
@@ -241,7 +242,7 @@ namespace parallax::sa::map_baking
     void Install()
     {
         // The game has loaded its world by the first frame, so both don't read the disk at the same time.
-        game_loop::AfterFrame([]
+        game_loop::AfterFrame("starting to make the map", []
         {
             static bool isStarted = false;
             if (isStarted)
@@ -253,7 +254,7 @@ namespace parallax::sa::map_baking
             try
             {
                 state.isReadingFlat = true;
-                state.thread = std::thread([&state] { Run(state); });
+                state.thread = std::thread([&state] { Guarded("making the 3D map", [&state] { Run(state); }); });
             }
             catch (const std::system_error& reason)
             {
@@ -262,7 +263,7 @@ namespace parallax::sa::map_baking
                 state.failure = Failure::Other;
             }
         });
-        game_loop::BeforeExit([] { Stop(); });
+        game_loop::BeforeExit("stopping to make the map", [] { Stop(); });
     }
 
     std::optional<fs::path> SceneFile()

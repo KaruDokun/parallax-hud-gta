@@ -15,6 +15,7 @@
 #include <iterator>
 #include <string>
 
+#include "core/Guard.h"
 #include "core/Input.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
@@ -178,7 +179,7 @@ namespace parallax::sa::scene_tools
 
     void Install()
     {
-        game_loop::AfterFrame([] { HandleInput(); });
-        plugin::Events::drawingEvent += [] { DrawNote(); };
+        game_loop::AfterFrame("reading the keys of the scene tools", [] { HandleInput(); });
+        plugin::Events::drawingEvent += [] { Guarded("drawing the note of the scene tools", &DrawNote); };
     }
 }
