@@ -166,6 +166,10 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
+    <ClCompile Include="..\..\core\render\CrossFade.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
     <ClCompile Include="..\..\core\render\Font.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
@@ -189,6 +193,10 @@
       <SupportJustMyCode Condition="'$(Configuration)'=='Debug'">false</SupportJustMyCode>
     </ClCompile>
     <ClCompile Include="..\..\core\render\PngFile.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\..\core\render\ScreenPicture.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles />
     </ClCompile>
@@ -248,6 +256,7 @@
     <ClCompile Include="map\MapView.cpp" />
     <ClCompile Include="map\ServerZones.cpp" />
     <ClCompile Include="map\Territories.cpp" />
+    <ClCompile Include="PageFade.cpp" />
     <ClCompile Include="Panorama.cpp" />
     <ClCompile Include="PauseBackdrop.cpp" />
     <ClCompile Include="PauseMenu.cpp" />
@@ -292,12 +301,14 @@
     <ClInclude Include="..\..\core\Module.h" />
     <ClInclude Include="..\..\core\render\Canvas.h" />
     <ClInclude Include="..\..\core\render\Color.h" />
+    <ClInclude Include="..\..\core\render\CrossFade.h" />
     <ClInclude Include="..\..\core\render\Font.h" />
     <ClInclude Include="..\..\core\render\Geometry.h" />
     <ClInclude Include="..\..\core\render\Image.h" />
     <ClInclude Include="..\..\core\render\Painter.h" />
     <ClInclude Include="..\..\core\render\Pixels.h" />
     <ClInclude Include="..\..\core\render\PngFile.h" />
+    <ClInclude Include="..\..\core\render\ScreenPicture.h" />
     <ClInclude Include="..\..\core\Version.h" />
     <ClInclude Include="Brief.h" />
     <ClInclude Include="BriefPage.h" />
@@ -349,6 +360,7 @@
     <ClInclude Include="map\Projection.h" />
     <ClInclude Include="map\ServerZones.h" />
     <ClInclude Include="map\Territories.h" />
+    <ClInclude Include="PageFade.h" />
     <ClInclude Include="Panorama.h" />
     <ClInclude Include="PauseBackdrop.h" />
     <ClInclude Include="PauseMenu.h" />

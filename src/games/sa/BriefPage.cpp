@@ -135,15 +135,19 @@ namespace parallax::sa::brief_page
         return true;
     }
 
-    void Draw(Painter& painter, float opacity)
+    int OpenSection()
+    {
+        return Current().section;
+    }
+
+    void Draw(Painter& painter)
     {
         State& state = Current();
-        tabs::DrawList(painter, kSections, state.section, opacity);
+        tabs::DrawList(painter, kSections, state.section);
 
         const Rect area = tabs::PageArea(painter.GetCanvas());
         LayOut(painter, area.Width());
-        const render::Color line = render::colors::kWhite.WithAlpha(76).Faded(opacity);
-        painter.FillRect({area.left, area.top - 2.0f, area.right, area.top}, line);
+        painter.FillRect({area.left, area.top - 2.0f, area.right, area.top}, render::colors::kWhite.WithAlpha(76));
         if (state.paragraphs.empty())
         {
             static constexpr Text kNothing{"Nothing yet. What people say and what missions ask for will be here.",
@@ -156,8 +160,7 @@ namespace parallax::sa::brief_page
                                            "Nada ainda. As falas das pessoas e os objetivos das missões vão "
                                            "aparecer aqui."};
             widgets::DrawParagraph(painter, {area.left, area.top + kFirstGap + 12.0f}, area.Width(), Tr(kNothing),
-                                   {fonts::Text(), kTextSize, render::colors::kWhite.WithAlpha(190).Faded(opacity), 0.0f},
-                                   kLineHeight);
+                                   {fonts::Text(), kTextSize, render::colors::kWhite.WithAlpha(190), 0.0f}, kLineHeight);
             return;
         }
 
@@ -174,11 +177,11 @@ namespace parallax::sa::brief_page
             const float visibility = state.scroller.Visibility(y, y + paragraph.Height());
             if (visibility > 0.0f)
             {
-                paragraph.Draw(painter, {area.left, area.top + y}, opacity * visibility);
+                paragraph.Draw(painter, {area.left, area.top + y}, visibility);
             }
             y += paragraph.Height() + kMessageGap;
         }
-        state.scroller.DrawBar(painter, area, opacity);
+        state.scroller.DrawBar(painter, area);
     }
 
     std::span<const Prompt> Prompts()

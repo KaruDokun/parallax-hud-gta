@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 
@@ -18,6 +19,7 @@ namespace parallax::sa::tabs
 {
     namespace
     {
+        using Clock = std::chrono::steady_clock;
         using localization::Text;
         using localization::Tr;
         using render::Color;
@@ -74,6 +76,15 @@ namespace parallax::sa::tabs
         };
         constinit Drawn gDrawn;
 
+        // The line under the title of the open tab, on its way there from the last one.
+        struct Underline
+        {
+            float left = 0.0f;
+            float right = 0.0f;
+            Clock::time_point drawnAt;
+        };
+        constinit Underline gUnderline;
+
         bool Contains(const Rect& rect, Vec2 point)
         {
             return point.x >= rect.left && point.x < rect.right && point.y >= rect.top && point.y < rect.bottom;
@@ -88,10 +99,17 @@ namespace parallax::sa::tabs
         {
             painter.DrawStringInRect({box.left, 22.0f, box.right, 76.0f}, title,
                                      TitleStyle((open ? kGold : kWhite).Faded(opacity)));
-            if (open)
-            {
-                painter.FillRect({box.left, kUnderlineTop, box.right, kUnderlineTop + 4.0f}, kGold.Faded(opacity));
-            }
+        }
+
+        void DrawUnderline(Painter& painter, const Rect& title, float opacity)
+        {
+            constexpr float kGlideMs = 45.0f;  // most of the way is done in this time
+            constexpr float kPauseMs = 250.0f; // after it the bar has just appeared, and nothing moves
+            const Clock::time_point now = Clock::now();
+            const float passed = std::chrono::duration<float, std::milli>(now - gUnderline.drawnAt).count();
+            const float left = passed > kPauseMs ? 0.0f : std::exp(-passed / kGlideMs);
+            gUnderline = {std::lerp(title.left, gUnderline.left, left), std::lerp(title.right, gUnderline.right, left), now};
+            painter.FillRect({gUnderline.left, kUnderlineTop, gUnderline.right, kUnderlineTop + 4.0f}, kGold.Faded(opacity));
         }
 
         Rect ListRow(int row)
@@ -130,7 +148,9 @@ namespace parallax::sa::tabs
         {
             constexpr auto kMap = static_cast<std::size_t>(Tab::Map);
             const float left = (width - widths[kMap]) * 0.5f;
-            DrawTitle(painter, {left, 0.0f, left + widths[kMap], kBarHeight}, Tr(kTitles[kMap]), true, opacity);
+            const Rect title{left, 0.0f, left + widths[kMap], kBarHeight};
+            DrawTitle(painter, title, Tr(kTitles[kMap]), true, opacity);
+            DrawUnderline(painter, title, opacity);
             return;
         }
 
@@ -152,15 +172,16 @@ namespace parallax::sa::tabs
             DrawTitle(painter, gDrawn.titles[i], Tr(kTitles[i]), i == static_cast<std::size_t>(open), opacity);
             x += widths[i] + kTitleGap;
         }
+        DrawUnderline(painter, gDrawn.titles[static_cast<std::size_t>(open)], opacity);
         widgets::DrawPromptKey(painter, x + nextWidth, kCenterY, kNext, opacity);
         gDrawn.next = {x, 0.0f, x + nextWidth, kBarHeight};
     }
 
-    void DrawBackground(Painter& painter, float opacity)
+    void DrawBackground(Painter& painter)
     {
         const render::Canvas& canvas = painter.GetCanvas();
-        screen_background::Draw(painter, opacity, 0.3f);
-        painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kInk.WithAlpha(105).Faded(opacity));
+        screen_background::Draw(painter, 1.0f, 0.3f);
+        painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kInk.WithAlpha(105));
     }
 
     std::optional<Tab> At(Vec2 point)
@@ -186,7 +207,7 @@ namespace parallax::sa::tabs
         return std::nullopt;
     }
 
-    void DrawList(Painter& painter, std::span<const Text> items, int selected, float opacity)
+    void DrawList(Painter& painter, std::span<const Text> items, int selected)
     {
         for (std::size_t i = 0; i < items.size(); ++i)
         {
@@ -194,15 +215,14 @@ namespace parallax::sa::tabs
             const bool isSelected = static_cast<int>(i) == selected;
             if (isSelected)
             {
-                widgets::DrawHighlight(painter, row, 0.45f, opacity);
+                widgets::DrawHighlight(painter, row, 0.45f, 1.0f);
             }
             else
             {
-                widgets::DrawLine(painter, row.left, row.right, row.bottom - 1.0f, opacity);
+                widgets::DrawLine(painter, row.left, row.right, row.bottom - 1.0f, 1.0f);
             }
             painter.DrawStringInRect({row.left + kRowPadding, row.top, row.right, row.bottom}, Tr(items[i]),
-                                     {fonts::Text(), 29.0f, (isSelected ? kInk : kWhite).Faded(opacity), 0.0f},
-                                     TextAlign::Left);
+                                     {fonts::Text(), 29.0f, isSelected ? kInk : kWhite, 0.0f}, TextAlign::Left);
         }
     }
 
@@ -269,7 +289,7 @@ namespace parallax::sa::tabs
         return std::clamp(std::min(above, below), 0.0f, 1.0f);
     }
 
-    void Scroller::DrawBar(Painter& painter, const Rect& area, float opacity) const
+    void Scroller::DrawBar(Painter& painter, const Rect& area) const
     {
         if (!IsNeeded())
         {
@@ -278,7 +298,7 @@ namespace parallax::sa::tabs
         const float x = area.right + 30.0f;
         const float height = area_ * area_ / content_;
         const float top = area.top + (area_ - height) * (shown_ / (content_ - area_));
-        painter.FillRoundedRect({x, area.top, x + 6.0f, area.bottom}, 3.0f, kWhite.WithAlpha(41).Faded(opacity));
-        painter.FillRoundedRect({x, top, x + 6.0f, top + height}, 3.0f, kWhite.WithAlpha(190).Faded(opacity));
+        painter.FillRoundedRect({x, area.top, x + 6.0f, area.bottom}, 3.0f, kWhite.WithAlpha(41));
+        painter.FillRoundedRect({x, top, x + 6.0f, top + height}, 3.0f, kWhite.WithAlpha(190));
     }
 }

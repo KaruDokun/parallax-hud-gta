@@ -19,7 +19,10 @@ namespace parallax::sa::brief_page
     // selection has changed.
     bool HandleInput(std::optional<render::Vec2> pointed);
 
-    void Draw(render::Painter& painter, float opacity);
+    // The number of the section on the page.
+    int OpenSection();
+
+    void Draw(render::Painter& painter);
 
     std::span<const widgets::Prompt> Prompts();
 }

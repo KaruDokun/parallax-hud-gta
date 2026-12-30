@@ -23,7 +23,7 @@ namespace parallax::sa::cj_page
     // Between the background and Draw(), while no Painter exists.
     void DrawModel();
 
-    void Draw(render::Painter& painter, float opacity);
+    void Draw(render::Painter& painter);
 
     std::span<const widgets::Prompt> Prompts();
 }

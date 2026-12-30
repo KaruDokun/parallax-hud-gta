@@ -33,6 +33,7 @@
 #include "games/sa/Localization.h"
 #include "games/sa/MenuKeys.h"
 #include "games/sa/Multiplayer.h"
+#include "games/sa/PageFade.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseBackdrop.h"
 #include "games/sa/PauseMenuView.h"
@@ -71,7 +72,6 @@ namespace parallax::sa::pause_menu
 
         constexpr float kOpenMs = 180.0f;
         constexpr float kLoadScreenFadeMs = 150.0f;
-        constexpr float kTabFadeMs = 120.0f;
         constexpr float kCloseMs = 140.0f;
         // How fast the white bar catches up with the selected item: it covers most of the way in this time.
         constexpr float kHighlightMs = 45.0f;
@@ -177,7 +177,6 @@ namespace parallax::sa::pause_menu
             Question question = Question::None;
             std::optional<Clock::time_point> loadScreenSince; // the Load Game screen covers the menu
             std::optional<tabs::Tab> tab; // covers the menu too
-            Clock::time_point tabSince;
             Clock::time_point openedAt;
             std::optional<Clock::time_point> closingAt; // the menu is sliding out; then the game goes on
             Clock::time_point drawnAt;
@@ -360,7 +359,6 @@ namespace parallax::sa::pause_menu
                 break;
             }
             gState.tab = tab;
-            gState.tabSince = Clock::now();
         }
 
         // Leaves the tabs for the menu, with the item of the tab selected. CJ has none: his tab is the neighbor of the map.
@@ -731,7 +729,7 @@ namespace parallax::sa::pause_menu
             menu.FrontEndSprites[MENUSPRITE_MOUSE].Draw(CRect(x, y, x + size, y + size), CRGBA(255, 255, 255, 255));
         }
 
-        void DrawTab(CMenuManager& menu)
+        void DrawTab()
         {
             if (gState.tab == tabs::Tab::Map)
             {
@@ -739,75 +737,52 @@ namespace parallax::sa::pause_menu
                 return;
             }
             const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
-            const float opacity = std::min(1.0f, MillisecondsSince(gState.tabSince) / kTabFadeMs);
             {
                 render::Painter painter(canvas);
-                pause_backdrop::Draw(painter, 1.0f);
-                tabs::DrawBackground(painter, opacity);
+                tabs::DrawBackground(painter);
             }
-            if (gState.tab == tabs::Tab::Cj && opacity == 1.0f) // the model can't be half transparent
+            if (gState.tab == tabs::Tab::Cj)
             {
                 cj_page::DrawModel();
             }
+            render::Painter painter(canvas);
+            std::span<const Prompt> prompts;
+            switch (*gState.tab)
             {
-                render::Painter painter(canvas);
-                std::span<const Prompt> prompts;
-                switch (*gState.tab)
-                {
-                case tabs::Tab::Cj:
-                    cj_page::Draw(painter, opacity);
-                    prompts = cj_page::Prompts();
-                    break;
-                case tabs::Tab::Brief:
-                    brief_page::Draw(painter, opacity);
-                    prompts = brief_page::Prompts();
-                    break;
-                case tabs::Tab::Stats:
-                    stats_page::Draw(painter, opacity);
-                    prompts = stats_page::Prompts();
-                    break;
-                case tabs::Tab::Map: // draws its own
-                    break;
-                }
-                tabs::DrawBar(painter, *gState.tab, game_info::Time(), game_info::Money(), 1.0f);
-                widgets::DrawPrompts(painter, prompts, opacity);
+            case tabs::Tab::Cj:
+                cj_page::Draw(painter);
+                prompts = cj_page::Prompts();
+                break;
+            case tabs::Tab::Brief:
+                brief_page::Draw(painter);
+                prompts = brief_page::Prompts();
+                break;
+            case tabs::Tab::Stats:
+                stats_page::Draw(painter);
+                prompts = stats_page::Prompts();
+                break;
+            case tabs::Tab::Map: // draws its own
+                break;
             }
-            if (menu.m_bShowMouse)
-            {
-                DrawMouse(menu);
-            }
+            tabs::DrawBar(painter, *gState.tab, game_info::Time(), game_info::Money(), 1.0f);
+            widgets::DrawPrompts(painter, prompts, 1.0f);
         }
 
-        void DrawMenu(CMenuManager& menu)
+        void DrawLoadScreen()
         {
-            if (settings_screen::IsOpen())
-            {
-                // The settings fade in, so something has to be behind them.
-                const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
-                {
-                    render::Painter painter(canvas);
-                    pause_backdrop::Draw(painter, 1.0f);
-                }
-                settings_screen::Draw();
-                return;
-            }
+            // At a save point there is no page before it, so it fades in over a plain background.
+            const float opacity = gState.page == Page::Save
+                                      ? std::min(1.0f, MillisecondsSince(*gState.loadScreenSince) / kLoadScreenFadeMs)
+                                      : 1.0f;
+            const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
+            render::Painter painter(canvas);
+            pause_backdrop::Draw(painter, 1.0f);
+            load_screen::Draw(painter, opacity);
+        }
 
-            if (gState.tab)
-            {
-                DrawTab(menu);
-                return;
-            }
-
-            if (gState.loadScreenSince)
-            {
-                // It fades in over the picture behind the menu, as the settings do.
-                const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
-                render::Painter painter(canvas);
-                pause_backdrop::Draw(painter, 1.0f);
-                load_screen::Draw(painter, std::min(1.0f, MillisecondsSince(*gState.loadScreenSince) / kLoadScreenFadeMs));
-                return;
-            }
-
+        // The menu itself: the panel on the left, over the picture of the game.
+        void DrawPanel()
+        {
             // The bar covers the same part of the remaining way in the same time, whatever the frame rate.
             const float target = static_cast<float>(gState.row);
             gState.highlight = std::lerp(target, gState.highlight, std::exp(-MillisecondsSince(gState.drawnAt) / kHighlightMs));
@@ -830,13 +805,70 @@ namespace parallax::sa::pause_menu
                 view.heading = kGameHeading;
             }
 
+            const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
+            render::Painter painter(canvas);
+            Draw(painter, view);
+            DrawQuestion(painter);
+        }
+
+        // A number of its own for everything that can fill the screen, so that a change of it is noticed.
+        int PageOnScreen()
+        {
+            constexpr int kLoadScreen = 10;
+            constexpr int kSettings = 100;
+            constexpr int kTabs = 200;
+            constexpr int kNextTab = 100; // leaves room for the sections of every tab
+            if (settings_screen::IsOpen())
             {
-                const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
-                render::Painter painter(canvas);
-                Draw(painter, view);
-                DrawQuestion(painter);
+                return kSettings + settings_screen::OpenTab();
             }
-            if (menu.m_bShowMouse && !gState.closingAt)
+            if (!gState.tab)
+            {
+                return gState.loadScreenSince ? kLoadScreen : static_cast<int>(gState.page);
+            }
+            int section = 0;
+            switch (*gState.tab)
+            {
+            case tabs::Tab::Cj:
+                break;
+            case tabs::Tab::Map:
+                section = map_screen::IsFlat() ? 1 : 0;
+                break;
+            case tabs::Tab::Brief:
+                section = brief_page::OpenSection();
+                break;
+            case tabs::Tab::Stats:
+                section = stats_page::OpenSection();
+                break;
+            }
+            return kTabs + kNextTab * static_cast<int>(*gState.tab) + section;
+        }
+
+        void DrawMenu(CMenuManager& menu)
+        {
+            bool showsMouse = menu.m_bShowMouse && !gState.closingAt;
+            if (settings_screen::IsOpen())
+            {
+                settings_screen::Draw();
+                showsMouse = false;
+            }
+            else if (gState.tab)
+            {
+                DrawTab();
+                showsMouse = showsMouse && gState.tab != tabs::Tab::Map; // it has a pointer of its own
+            }
+            else if (gState.loadScreenSince)
+            {
+                DrawLoadScreen();
+                showsMouse = false;
+            }
+            else
+            {
+                DrawPanel();
+            }
+
+            page_fade::Finish(PageOnScreen());
+            if (showsMouse) // after the fading, so that there is always just one
             {
                 DrawMouse(menu);
             }
@@ -853,6 +885,7 @@ namespace parallax::sa::pause_menu
         void OnOpened(const CMenuManager& menu)
         {
             ShowPage(Page::Main, 0);
+            page_fade::Release();
             gState.loadScreenSince.reset();
             gState.tab.reset();
             gState.openedAt = gState.drawnAt = Clock::now();
@@ -965,6 +998,7 @@ namespace parallax::sa::pause_menu
             if (wasActive && !menu->m_bMenuActive && !menu->m_bGameNotLoaded)
             {
                 pause_backdrop::Release();
+                page_fade::Release();
                 log::Info("Pause menu closed");
             }
         }

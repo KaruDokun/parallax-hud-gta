@@ -25,7 +25,6 @@
 #include "core/map/Renderer.h"
 #include "core/map/Scene.h"
 #include "core/render/Canvas.h"
-#include "core/render/Color.h"
 #include "core/render/Painter.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
@@ -49,11 +48,6 @@ namespace parallax::sa::map_screen
         using localization::Text;
         using gamepad::Button;
         using widgets::Prompt;
-
-        constexpr float kFadeInSeconds = 0.18f;
-
-        // What the map fades in from: the shade of the pause menu.
-        constexpr render::Color kShade = render::Color::FromHex(0x16201A);
 
         // A function-local static, constructed on first use (see Log.cpp for why).
         State& Current()
@@ -145,7 +139,6 @@ namespace parallax::sa::map_screen
             state.names.Read(state.districts.All(), ground, state.fog);
             state.marks.Read(ground);
             state.index.Fill(state.marks.All(), state.districts, player.x, player.y);
-            state.shownAt = Clock::now();
         }
 
         // The flat map is only seen from above. The 3D map comes back to the view that the player has chosen for it.
@@ -572,6 +565,12 @@ namespace parallax::sa::map_screen
         return Current().open;
     }
 
+    bool IsFlat()
+    {
+        const State& state = Current();
+        return state.scene && state.scene->isFlat;
+    }
+
     bool TakesAllKeys()
     {
 #if defined(DEBUG)
@@ -704,9 +703,6 @@ namespace parallax::sa::map_screen
         DrawFrame(painter, view);
         state.index.Draw(painter, state.frameSeconds);
         DrawPointer(painter, view);
-
-        const float fade = 1.0f - SecondsBetween(state.shownAt, now) / kFadeInSeconds;
-        painter.FillRect({0.0f, 0.0f, canvas.Width(), canvas.Height()}, kShade.Faded(fade));
 
 #if defined(DEBUG)
         map_tools::CountFrame(state.motion.Current(), state.renderer,

@@ -29,11 +29,12 @@ namespace parallax::sa::tabs
 
     inline constexpr float kBarHeight = 100.0f;
 
-    // On a server there is only the map, so the bar has just its title then.
+    // The line under the open tab glides to it from the last one. On a server there is only the map, so the bar has just
+    // its title then.
     void DrawBar(render::Painter& painter, Tab open, std::string_view time, std::string_view money, float opacity);
 
     // What the pages lie on: the green of the other screens, darker because there is text everywhere.
-    void DrawBackground(render::Painter& painter, float opacity);
+    void DrawBackground(render::Painter& painter);
 
     // The tab under this point of the canvas, on the bar as it was drawn last. The keys at its ends count as the
     // neighbors of the open tab.
@@ -41,7 +42,7 @@ namespace parallax::sa::tabs
 
     // --- The list on the left --------------------------------------------------------------------------------
 
-    void DrawList(render::Painter& painter, std::span<const localization::Text> items, int selected, float opacity);
+    void DrawList(render::Painter& painter, std::span<const localization::Text> items, int selected);
     // The row under this point of the canvas; nothing if there is none.
     std::optional<int> ListRowAt(render::Vec2 point, int count);
 
@@ -76,7 +77,7 @@ namespace parallax::sa::tabs
         float Visibility(float top, float bottom) const;
 
         // A thin bar at the right of the page. Nothing if everything fits.
-        void DrawBar(render::Painter& painter, const render::Rect& area, float opacity) const;
+        void DrawBar(render::Painter& painter, const render::Rect& area) const;
 
     private:
         float content_ = 0.0f;

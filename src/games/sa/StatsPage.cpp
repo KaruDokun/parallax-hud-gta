@@ -235,7 +235,6 @@ namespace parallax::sa::stats_page
             Painter& painter;
             const Rect& area;
             const tabs::Scroller* scroller; // nullptr while it only measures
-            float opacity;
             float y = 0.0f;
 
             // Takes the next `height` of the page. Returns how visible it is; 0 means that nothing has to be drawn.
@@ -244,7 +243,7 @@ namespace parallax::sa::stats_page
                 const float top = scroller ? y - scroller->Offset() : y;
                 box = {area.left, area.top + top, area.right, area.top + top + height};
                 y += height;
-                return scroller ? scroller->Visibility(top, top + height) * opacity : 0.0f;
+                return scroller ? scroller->Visibility(top, top + height) : 0.0f;
             }
         };
 
@@ -442,18 +441,23 @@ namespace parallax::sa::stats_page
         return true;
     }
 
-    void Draw(Painter& painter, float opacity)
+    int OpenSection()
+    {
+        return Current().section;
+    }
+
+    void Draw(Painter& painter)
     {
         State& state = Current();
-        tabs::DrawList(painter, kSections, state.section, opacity);
+        tabs::DrawList(painter, kSections, state.section);
 
         const Rect area = tabs::PageArea(painter.GetCanvas());
-        Flow measure{painter, area, nullptr, opacity};
+        Flow measure{painter, area, nullptr};
         DrawPage(measure);
         state.scroller.Update(measure.y, area.Height());
-        Flow draw{painter, area, &state.scroller, opacity};
+        Flow draw{painter, area, &state.scroller};
         DrawPage(draw);
-        state.scroller.DrawBar(painter, area, opacity);
+        state.scroller.DrawBar(painter, area);
     }
 
     std::span<const Prompt> Prompts()

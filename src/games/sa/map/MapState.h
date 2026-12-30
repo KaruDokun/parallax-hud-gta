@@ -53,7 +53,6 @@ namespace parallax::sa::map_screen
         MapIndex index;
         std::vector<render::Rect> texts; // around the map, where they were in the frame before
         Clock::time_point openedAt;
-        Clock::time_point shownAt; // the map fades in from here
         Clock::time_point drawnAt;
         float frameSeconds = 0.0f;
         int frames = 0; // since the map opened

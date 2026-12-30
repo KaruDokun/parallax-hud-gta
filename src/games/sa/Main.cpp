@@ -17,6 +17,7 @@
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Loading.h"
 #include "games/sa/MenuKeys.h"
+#include "games/sa/PageFade.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseMenu.h"
 #include "games/sa/RadioPreview.h"
@@ -78,6 +79,7 @@ namespace
             parallax::sa::map_screen::Install();
             parallax::sa::server_zones::Install();
             parallax::sa::brief::Install();
+            parallax::sa::page_fade::Install();
             parallax::sa::pause_menu::Install();
 #if defined(DEBUG)
             parallax::sa::render_test::Install();

@@ -25,6 +25,7 @@ namespace parallax::sa::settings_screen
 
     void Open(Host host);
     bool IsOpen();
+    int OpenTab(); // its number
 
     // Draws the screen if it is open. Over the panorama this happens by itself. The pause menu and the simple start menu
     // call it, because the game doesn't draw its HUD, and the mod's screens with it, while a menu is open.

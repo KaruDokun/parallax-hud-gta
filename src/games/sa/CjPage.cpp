@@ -151,13 +151,13 @@ namespace parallax::sa::cj_page
 
         // --- Drawing ------------------------------------------------------------------------------------
 
-        void DrawLabels(Painter& painter, const Rect& row, const Line& line, float opacity)
+        void DrawLabels(Painter& painter, const Rect& row, const Line& line)
         {
             const std::string value = localization::Upper(line.value);
-            const TextStyle valueStyle{fonts::HeadingBold(), kLabelSize, kWhite.Faded(opacity), 0.02f};
+            const TextStyle valueStyle{fonts::HeadingBold(), kLabelSize, kWhite, 0.02f};
             painter.DrawStringInRect(row, value, valueStyle, TextAlign::Right);
             const std::string label = localization::Upper(line.label);
-            const TextStyle labelStyle{fonts::Heading(), kLabelSize, kWhite.Faded(opacity), 0.026f};
+            const TextStyle labelStyle{fonts::Heading(), kLabelSize, kWhite, 0.026f};
             const float room = row.Width() - painter.MeasureString(value, valueStyle) - 20.0f;
             painter.DrawStringInRect(row, label, widgets::Fitting(painter, label, labelStyle, room), TextAlign::Left);
         }
@@ -208,32 +208,31 @@ namespace parallax::sa::cj_page
         player_model::Draw(canvas, ModelArea(canvas), seconds);
     }
 
-    void Draw(Painter& painter, float opacity)
+    void Draw(Painter& painter)
     {
         static constexpr Text kName{localization::Same("CARL JOHNSON", "КАРЛ ДЖОНСОН", "КАРЛ ДЖОНСОН")};
         const State& state = Current();
         const float right = painter.GetCanvas().Width() - kMargin;
         const float left = right - kListWidth;
         float y = kListTop;
-        painter.DrawStringInRect({left, y, right, y + 40.0f}, Tr(kName),
-                                 {fonts::HeadingBold(), 40.0f, kWhite.Faded(opacity), 0.015f}, TextAlign::Left);
-        widgets::DrawUnderline(painter, left, right, y + 52.0f, opacity);
+        painter.DrawStringInRect({left, y, right, y + 40.0f}, Tr(kName), {fonts::HeadingBold(), 40.0f, kWhite, 0.015f},
+                                 TextAlign::Left);
+        widgets::DrawUnderline(painter, left, right, y + 52.0f, 1.0f);
         y += kTitleHeight;
         for (const Line& line : state.bars)
         {
-            DrawLabels(painter, {left, y, right, y + kLabelHeight}, line, opacity);
+            DrawLabels(painter, {left, y, right, y + kLabelHeight}, line);
             const Rect bar = Rect::FromSize(left, y + kLabelHeight + 3.0f, kListWidth, kBarHeight);
-            painter.FillRect(bar, kGroove.Faded(opacity));
-            painter.FillRect({bar.left, bar.top, bar.left + bar.Width() * line.share.value_or(0.0f), bar.bottom},
-                             kFill.Faded(opacity));
+            painter.FillRect(bar, kGroove);
+            painter.FillRect({bar.left, bar.top, bar.left + bar.Width() * line.share.value_or(0.0f), bar.bottom}, kFill);
             y += kBarPitch;
         }
         y += kRowsTop;
         for (const Line& line : state.rows)
         {
             const Rect row{left, y, right, y + kRowHeight};
-            DrawLabels(painter, row, line, opacity);
-            painter.FillRect({left, row.bottom - 2.0f, right, row.bottom}, kWhite.WithAlpha(51).Faded(opacity));
+            DrawLabels(painter, row, line);
+            painter.FillRect({left, row.bottom - 2.0f, right, row.bottom}, kWhite.WithAlpha(51));
             y += kRowHeight;
         }
     }

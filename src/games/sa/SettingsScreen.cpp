@@ -25,6 +25,7 @@
 #include "games/sa/Localization.h"
 #include "games/sa/MenuKeys.h"
 #include "games/sa/ModsTab.h"
+#include "games/sa/PageFade.h"
 #include "games/sa/RadioPreview.h"
 #include "games/sa/ScreenBackground.h"
 #include "games/sa/StartScreen.h"
@@ -493,6 +494,10 @@ namespace parallax::sa::settings_screen
             radio_preview::Stop();
             game_settings::SaveIfChanged();
             Current().open = false;
+            if (Current().host == Host::StartScreen)
+            {
+                page_fade::Release();
+            }
             input::Consume();
             log::Info("Settings closed");
         }
@@ -674,6 +679,11 @@ namespace parallax::sa::settings_screen
         return Current().open;
     }
 
+    int OpenTab()
+    {
+        return Current().tab;
+    }
+
     void HandleInput()
     {
         HandleKeys();
@@ -686,8 +696,11 @@ namespace parallax::sa::settings_screen
         {
             return;
         }
-        const float opacity = std::min(
-            1.0f, std::chrono::duration<float, std::milli>(Clock::now() - state.openedAt).count() / kFadeInMs);
+        // The settings are one of the pages of the pause menu, which lets them melt into each other (see PageFade.h).
+        const float opacity =
+            state.host == Host::PauseMenu
+                ? 1.0f
+                : std::min(1.0f, std::chrono::duration<float, std::milli>(Clock::now() - state.openedAt).count() / kFadeInMs);
 
         const Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
         Painter painter(canvas);
@@ -722,6 +735,10 @@ namespace parallax::sa::settings_screen
         else
         {
             widgets::DrawPrompts(painter, CurrentPrompts(), opacity);
+        }
+        if (state.host == Host::StartScreen)
+        {
+            page_fade::Finish(state.tab);
         }
     }
 }

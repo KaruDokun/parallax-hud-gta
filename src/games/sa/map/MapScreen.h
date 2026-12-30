@@ -30,6 +30,9 @@ namespace parallax::sa::map_screen
 
     bool IsOpen();
 
+    // True while the flat map is shown because the 3D map isn't ready.
+    bool IsFlat();
+
     // True while the player writes a text on the map: no key means "back" then, not even Backspace.
     bool TakesAllKeys();
 
