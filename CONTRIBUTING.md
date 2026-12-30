@@ -14,6 +14,16 @@ Thanks for your interest in the project. This document describes how changes get
 - Assets taken from GTA 6 or other Rockstar games: icons, fonts, logos, artwork. The project takes concepts, not assets. Screenshots that show ParallaxHUD itself are fine in the documentation, but the mod never uses them.
 - Multiplayer features of our own. On SA-MP servers the menus and the map work, and that is all the mod does there.
 
+## Use of AI
+
+AI tools are welcome, under three conditions:
+
+- **Say so.** Name the tool in the pull request, and add a line such as `Assisted-by: Claude` at the end of the commit message.
+- **Understand it.** You can explain every change you send, and you answer for it as for your own work.
+- **Test it.** You have built it and tried it in the game yourself.
+
+The rules above count for AI too: nothing from game files, and no code from other projects without its license and author.
+
 ## Workflow
 
 `main` is protected: nobody pushes to it directly. Every change arrives through a pull request and is merged with a **merge commit**, so each commit stays visible in the history of `main`.
