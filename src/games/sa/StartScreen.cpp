@@ -19,6 +19,7 @@
 #include "core/render/Canvas.h"
 #include "core/render/Color.h"
 #include "core/render/Painter.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Localization.h"
@@ -492,14 +493,14 @@ namespace parallax::sa::start_screen
                 DrawScreen();
             }
         };
-        plugin::Events::gameProcessEvent += []
+        game_loop::AfterFrame([]
         {
             // A stock menu page on screen gets the keys, not us; so does our settings screen.
             if (panorama::IsActive() && !FrontEndMenuManager.m_bMenuActive && !settings_screen::IsOpen())
             {
                 HandleKeys();
             }
-        };
+        });
 
         ShowFrameHook() = safetyhook::create_inline(reinterpret_cast<void*>(kShowFrame),
                                                     reinterpret_cast<void*>(&ShowFrame));

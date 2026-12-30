@@ -19,6 +19,8 @@
 #include "core/bake/Progress.h"
 #include "core/bake/Workers.h"
 #include "core/map/SceneFormat.h"
+#include "games/sa/GameLoop.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/bake/Baker.h"
 
 namespace parallax::sa::map_baking
@@ -94,8 +96,9 @@ namespace parallax::sa::map_baking
 
             bool AreTooMany() const
             {
-                constexpr int kMost = 3;
-                return count_ >= kMost;
+                // SA-MP ends the game without a word, so there it may also have been the player who left.
+                const int most = multiplayer::IsActive() ? 10 : 3;
+                return count_ >= most;
             }
 
             void Begin() const
@@ -203,7 +206,7 @@ namespace parallax::sa::map_baking
     void Install()
     {
         // The game has loaded its world by the first frame, so both don't read the disk at the same time.
-        plugin::Events::gameProcessEvent += []
+        game_loop::AfterFrame([]
         {
             static bool isStarted = false;
             if (isStarted)
@@ -220,7 +223,7 @@ namespace parallax::sa::map_baking
             {
                 log::Error("Map: the stock map stays, because no thread can be started: {}", reason.what());
             }
-        };
+        });
         plugin::Events::shutdownRwEvent += [] { Stop(); };
     }
 

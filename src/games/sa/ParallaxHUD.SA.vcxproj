@@ -9,6 +9,10 @@
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="SAMP|Win32">
+      <Configuration>SAMP</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{9B7E5C01-0734-D5F6-9028-CFCDFCDCCBFA}</ProjectGuid>
@@ -25,7 +29,7 @@
   <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
     <UseDebugLibraries>true</UseDebugLibraries>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)'!='Debug'" Label="Configuration">
     <UseDebugLibraries>false</UseDebugLibraries>
     <WholeProgramOptimization>true</WholeProgramOptimization>
   </PropertyGroup>
@@ -36,20 +40,30 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- SAMP is the Release build for another copy of the game, the one with SA-MP. The debugger starts SA-MP's launcher,
+       and that starts the game. -->
+  <PropertyGroup Condition="'$(Configuration)'!='SAMP'">
+    <GameDirectory>$(GTA_SA_DIR)</GameDirectory>
+    <GameProgram>gta_sa.exe</GameProgram>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='SAMP'">
+    <GameDirectory>$(GTA_SAMP_DIR)</GameDirectory>
+    <GameProgram>samp.exe</GameProgram>
+  </PropertyGroup>
   <PropertyGroup>
     <TargetName>ParallaxHUD.SA</TargetName>
     <TargetExt>.asi</TargetExt>
     <IgnoreImportLibrary>true</IgnoreImportLibrary>
     <ExternalIncludePath>$(IncludePath);$(PLUGIN_SDK_DIR)\shared\dxsdk;$(ParallaxRoot)third_party;$(ExternalIncludePath)</ExternalIncludePath>
     <LibraryPath>$(LibraryPath);$(PLUGIN_SDK_DIR)\shared\dxsdk</LibraryPath>
-    <LocalDebuggerCommand>$(GTA_SA_DIR)\gta_sa.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(GTA_SA_DIR)</LocalDebuggerWorkingDirectory>
+    <LocalDebuggerCommand>$(GameDirectory)\$(GameProgram)</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(GameDirectory)</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+  <PropertyGroup Condition="'$(Configuration)'!='Debug'">
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup>
@@ -70,11 +84,11 @@
       <AdditionalLibraryDirectories>$(PLUGIN_SDK_DIR)\output\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Message>Copy the ASI and the mod's files to the game folder when GTA_SA_DIR is set</Message>
-      <Command>if defined GTA_SA_DIR (
+      <Message>Copy the ASI and the mod's files to the game folder when GTA_SA_DIR (for SAMP: GTA_SAMP_DIR) is set</Message>
+      <Command>if not "$(GameDirectory)"=="" (
   taskkill /IM gta_sa.exe /F /FI "STATUS eq RUNNING"
-  xcopy /Y "$(TargetPath)" "$(GTA_SA_DIR)\scripts"
-  xcopy /Y /E /I /Q "$(ParallaxRoot)assets" "$(GTA_SA_DIR)\scripts\ParallaxHUD"
+  xcopy /Y "$(TargetPath)" "$(GameDirectory)\scripts"
+  xcopy /Y /E /I /Q "$(ParallaxRoot)assets" "$(GameDirectory)\scripts\ParallaxHUD"
 )</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
@@ -90,7 +104,7 @@
       <AdditionalDependencies>Plugin_d.lib;d3d9.lib;d3dx9.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+  <ItemDefinitionGroup Condition="'$(Configuration)'!='Debug'">
     <ClCompile>
       <Optimization>Full</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
@@ -174,8 +188,10 @@
     </ClCompile>
     <ClCompile Include="Brightness.cpp" />
     <ClCompile Include="ControlsTab.cpp" />
+    <ClCompile Include="EffectsFix.cpp" />
     <ClCompile Include="Fonts.cpp" />
     <ClCompile Include="FrameCapture.cpp" />
+    <ClCompile Include="GameLoop.cpp" />
     <ClCompile Include="GameStart.cpp" />
     <ClCompile Include="InstalledMods.cpp" />
     <ClCompile Include="Letters.cpp" />
@@ -185,6 +201,7 @@
     <ClCompile Include="Missions.cpp" />
     <ClCompile Include="ModSettings.cpp" />
     <ClCompile Include="ModsTab.cpp" />
+    <ClCompile Include="Multiplayer.cpp" />
     <ClCompile Include="GameSettings.cpp" />
     <ClCompile Include="Icons.cpp" />
     <ClCompile Include="LoadScreen.cpp" />
@@ -205,6 +222,7 @@
     <ClCompile Include="map\MapScreen.cpp" />
     <ClCompile Include="map\MapTools.cpp" />
     <ClCompile Include="map\MapView.cpp" />
+    <ClCompile Include="map\ServerZones.cpp" />
     <ClCompile Include="map\Territories.cpp" />
     <ClCompile Include="Panorama.cpp" />
     <ClCompile Include="PauseBackdrop.cpp" />
@@ -251,8 +269,10 @@
     <ClInclude Include="..\..\core\Version.h" />
     <ClInclude Include="Brightness.h" />
     <ClInclude Include="ControlsTab.h" />
+    <ClInclude Include="EffectsFix.h" />
     <ClInclude Include="Fonts.h" />
     <ClInclude Include="FrameCapture.h" />
+    <ClInclude Include="GameLoop.h" />
     <ClInclude Include="GameStart.h" />
     <ClInclude Include="InstalledMods.h" />
     <ClInclude Include="Letters.h" />
@@ -262,6 +282,7 @@
     <ClInclude Include="Missions.h" />
     <ClInclude Include="ModSettings.h" />
     <ClInclude Include="ModsTab.h" />
+    <ClInclude Include="Multiplayer.h" />
     <ClInclude Include="GameSettings.h" />
     <ClInclude Include="Icons.h" />
     <ClInclude Include="LoadScreen.h" />
@@ -284,6 +305,7 @@
     <ClInclude Include="map\MapTools.h" />
     <ClInclude Include="map\MapView.h" />
     <ClInclude Include="map\Projection.h" />
+    <ClInclude Include="map\ServerZones.h" />
     <ClInclude Include="map\Territories.h" />
     <ClInclude Include="Panorama.h" />
     <ClInclude Include="PauseBackdrop.h" />

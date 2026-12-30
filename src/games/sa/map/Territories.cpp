@@ -8,7 +8,10 @@
 #include <cstdint>
 #include <span>
 
+#include "core/Log.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/map/GameZones.h"
+#include "games/sa/map/ServerZones.h"
 
 namespace parallax::sa
 {
@@ -34,10 +37,35 @@ namespace parallax::sa
         {
             return static_cast<RadarMode>(static_cast<std::uint8_t>(info.m_nFlags) >> 5 & 3);
         }
+
+        // The colors are made for the dark radar. On this map they are softer.
+        render::Color Soften(render::Color color)
+        {
+            return render::Mix(color, render::colors::kWhite.WithAlpha(color.a), 0.28f).Faded(0.6f);
+        }
+
+        std::vector<Territory> ReadServerZones()
+        {
+            std::vector<Territory> territories;
+            for (const server_zones::Zone& zone : server_zones::Read())
+            {
+                Territory& territory = territories.emplace_back();
+                territory.area = zone.area;
+                territory.color = Soften(zone.color);
+                territory.frame = render::Mix(zone.color.WithAlpha(224), render::colors::kWhite.WithAlpha(224), 0.15f);
+            }
+            return territories;
+        }
     }
 
     std::vector<Territory> ReadTerritories()
     {
+        if (multiplayer::IsActive())
+        {
+            std::vector<Territory> zones = ReadServerZones();
+            log::Info("Map: {} zones of the server", zones.size());
+            return zones;
+        }
         std::vector<Territory> territories;
         if (!CGangWars::bGangWarsActive)
         {
@@ -55,13 +83,10 @@ namespace parallax::sa
                 continue;
             }
             const std::span<const char> strength(info.m_nGangDensity, kGangCount);
-            // The colors are made for the dark radar. On this map they are softer.
             const CRGBA& stored = info.m_ZoneColor;
-            const render::Color color =
-                render::Mix({stored.r, stored.g, stored.b, stored.a}, render::colors::kWhite.WithAlpha(stored.a), 0.28f);
             territories.push_back({{static_cast<float>(zone.x1), static_cast<float>(zone.y1), static_cast<float>(zone.x2),
                                     static_cast<float>(zone.y2)},
-                                   color.Faded(0.6f),
+                                   Soften({stored.r, stored.g, stored.b, stored.a}),
                                    static_cast<int>(std::ranges::max_element(strength) - strength.begin()),
                                    ModeOf(info) == RadarMode::Flashing});
         }

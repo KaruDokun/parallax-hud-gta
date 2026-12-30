@@ -12,7 +12,7 @@ Thanks for your interest in the project. This document describes how changes get
 
 - Game files or anything made from them (textures, models, maps), and that includes the scene file of the 3D map, `map-scene.bin`. The mod makes it on the player's PC from their own copy of the game.
 - Assets taken from GTA 6 or other Rockstar games: icons, fonts, logos, artwork. The project takes concepts, not assets. Screenshots that show ParallaxHUD itself are fine in the documentation, but the mod never uses them.
-- Multiplayer features. ParallaxHUD is single-player only.
+- Multiplayer features of our own. On SA-MP servers the menus and the map work, and that is all the mod does there.
 
 ## Workflow
 

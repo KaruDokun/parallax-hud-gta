@@ -28,6 +28,7 @@
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Localization.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseBackdrop.h"
 #include "games/sa/PauseMenuView.h"
@@ -112,6 +113,12 @@ namespace parallax::sa::pause_menu
              Action::QuitGame,
              6},
         }};
+        // On a server there is no game to load or to start again, no story to read about, and the server keeps the
+        // progress.
+        constexpr std::array<Item, 3> kMultiplayerItems{kMainItems[0], kMainItems[4], kMainItems[5]};
+        static_assert(kMultiplayerItems[0].action == Action::OpenMap &&
+                      kMultiplayerItems[1].action == Action::OpenSettings &&
+                      kMultiplayerItems[2].action == Action::QuitGame);
 
         constexpr Text kGameHeading{"Game", "Partie", "Spiel", "Partita", "Partida", "Гра", "Игра"};
         // Saves are deleted on the Load Game screen.
@@ -225,6 +232,10 @@ namespace parallax::sa::pause_menu
             {
                 return kGameItems;
             }
+            if (multiplayer::IsActive())
+            {
+                return kMultiplayerItems;
+            }
             return kMainItems;
         }
 
@@ -233,6 +244,14 @@ namespace parallax::sa::pause_menu
             const std::span<const Item> items = Items(page);
             const auto found = std::ranges::find_if(items, matches);
             return found == items.end() ? 0 : static_cast<int>(found - items.begin());
+        }
+
+        // The place of an item of the main page on the stock pause page.
+        int StockEntryOf(Action action)
+        {
+            return Items(Page::Main)[static_cast<std::size_t>(
+                                  FindRow(Page::Main, [action](const Item& item) { return item.action == action; }))]
+                .stockEntry;
         }
 
         void ShowPage(Page page, int row)
@@ -312,8 +331,9 @@ namespace parallax::sa::pause_menu
                 menu.SwitchToNewScreen(MENUPAGE_BRIEFS);
                 break;
             case Action::OpenStats:
-                // The number of this page is 0, which the game takes for "where the current page's first item
-                // leads". On the pause page that is Stats, so it works out.
+                // The number of this page is 0, which the game takes for "where the selected item of the stock page
+                // leads". That is still Brief or Map if one of them was open before, so Stats has to be selected.
+                menu.m_nCurrentMenuEntry = StockEntryOf(Action::OpenStats);
                 menu.SwitchToNewScreen(MENUPAGE_STATS);
                 break;
             case Action::OpenSettings:
@@ -568,16 +588,30 @@ namespace parallax::sa::pause_menu
                 "ВИЙТИ З ГРИ? НЕЗБЕРЕЖЕНИЙ ПРОГРЕС БУДЕ ВТРАЧЕНО.",
                 "ВЫЙТИ ИЗ ИГРЫ? НЕСОХРАНЁННЫЙ ПРОГРЕСС БУДЕТ ПОТЕРЯН."};
 
+            static constexpr Text kLeaveQuestion{
+                "LEAVE THE SERVER AND QUIT TO DESKTOP?",
+                "QUITTER LE SERVEUR ET REVENIR AU BUREAU\u00A0?",
+                "DEN SERVER VERLASSEN UND ZUM DESKTOP BEENDEN?",
+                "LASCIARE IL SERVER E USCIRE AL DESKTOP?",
+                "¿ABANDONAR EL SERVIDOR Y SALIR AL ESCRITORIO?",
+                "ПОКИНУТИ СЕРВЕР І ВИЙТИ З ГРИ?",
+                "ПОКИНУТЬ СЕРВЕР И ВЫЙТИ ИЗ ИГРЫ?"};
+
             static constexpr std::array<Prompt, 2> kMain{{{kSelect, "ENTER"}, {kResume, "ESC"}}};
             static constexpr std::array<Prompt, 2> kPage{{{kSelect, "ENTER"}, {kBack, "BACKSPACE"}}};
             static constexpr std::array<Prompt, 3> kNewGame{{{kNewGameQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
             static constexpr std::array<Prompt, 3> kQuit{{{kQuitQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
+            static constexpr std::array<Prompt, 3> kLeave{{{kLeaveQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
 
             switch (gState.question)
             {
             case Question::NewGame:
                 return kNewGame;
             case Question::QuitGame:
+                if (multiplayer::IsActive())
+                {
+                    return kLeave;
+                }
                 return kQuit;
             case Question::None:
                 break;

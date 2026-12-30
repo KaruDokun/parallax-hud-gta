@@ -110,6 +110,8 @@ So a view far from where the player saved can show missing objects and an empty 
 
 Load Game and New Game use paths the game already uses mid-game.
 
+That path has a fault of its own, which mods for effects bring out: a crash at `0x4AA3A1` while the save loads. `Fx_c::Reset` (`0x49EAE0`) deletes all effects, but the list of effects that belong to objects still points to them. Objects that can be seen from more than 300 meters keep their models over the restart. If a save is being loaded, `CStreaming::RemoveBigBuildings` (`0x4093B0`) then removes these models, and `Fx_c::DestroyEntityFx` (`0x4A1280`) stops effects that are already deleted. The waves of Nextgen Effects are seen from 2000 meters. The mod empties the list first, with the game's own `Fx_c::ExitEntitySystems` (`0x4A12D0`): see `EffectsFix.cpp`.
+
 ## Without a save
 
 On the first launch there is no save to load. The start screen then uses a static background instead of the panorama: the stock menu artwork from the player's own game files. The same screen layout works for both cases.

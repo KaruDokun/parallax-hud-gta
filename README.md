@@ -28,6 +28,7 @@ The whole state in the style of GTA 6: flat from above, tilting into streets and
 - **Names** of cities and districts, in the language of the game
 - **Gang territories**, shown or hidden with one key
 - **Fog** over the places where you have never been
+- **Faster on slow video cards** with a lower **Map Resolution** in Settings, Graphics
 
 <img src="docs/images/map-route.jpg" alt="Los Santos from above, with a route from Jefferson to Mulholland" width="100%">
 
@@ -46,7 +47,7 @@ The pause menu is a side panel over a blurred frame of the game, and Load Game s
 
 Everything is in the game's five languages, English, French, German, Italian and Spanish, and also in Ukrainian and Russian.
 
-Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in the next version: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
+Brief, Stats and the page for saving the game still look as in the original. A new HUD and a minimap come in version 0.3: see the [roadmap](docs/ROADMAP.md). Vice City and GTA III follow San Andreas.
 
 ## Installation
 
@@ -100,7 +101,7 @@ The mouse and the gamepad work in the pause menu and on the map.
 
 - GTA 6 inspires the layout and behavior. Icons, fonts and colors are original — no GTA 6 assets are used.
 - No game files are redistributed. The 3D map is made on the player's PC from their own copy of the game.
-- Single-player only.
+- Made for single-player. The pause menu, the settings and the 3D map also work on SA-MP servers; some servers forbid mods, so read their rules first.
 
 ## Building
 
@@ -117,6 +118,7 @@ The mouse and the gamepad work in the pause menu and on the map.
 |---|---|
 | `PLUGIN_SDK_DIR` | `third_party\plugin-sdk` in the repository, as a full path |
 | `GTA_SA_DIR` | the game folder used for testing |
+| `GTA_SAMP_DIR` | another copy of the game with SA-MP, only for the **SAMP** configuration |
 
 ### Steps
 
@@ -130,6 +132,8 @@ The mouse and the gamepad work in the pause menu and on the map.
    ```
 3. Open `third_party\plugin-sdk\plugin_sa\Plugin_SA.vcxproj` and build it for **Win32** in both the **zDebug** and **Release** configurations. This produces `Plugin_d.lib` and `Plugin.lib` in `output\lib`.
 4. Open `ParallaxHUD.slnx` in the same Visual Studio, select **Debug | x86** and build. The ASI is written to `bin\Debug` and copied to `%GTA_SA_DIR%\scripts`, together with the mod's files from `assets` (into `scripts\ParallaxHUD`); **F5** starts the game with the debugger attached.
+
+The **SAMP** configuration is the Release build for a copy of the game with SA-MP: it is copied to `%GTA_SAMP_DIR%\scripts`, and **F5** starts `samp.exe`.
 
 ## Roadmap
 

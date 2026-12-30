@@ -30,7 +30,7 @@ The project is released in versions. Each version is a GitHub [milestone](https:
 **Principles**
 - From GTA 6 we take concepts (layout, behavior, animation), not assets: own icons, OFL fonts, own colors.
 - No game files are redistributed: the mod makes the 3D map on the player's PC from their own `gta3.img`. It needs no second program and no manual step for that.
-- Single-player only.
+- Made for single-player. On SA-MP servers the pause menu, the settings and the 3D map work too.
 
 ---
 
@@ -128,7 +128,8 @@ The map of San Andreas as one 3D scene in the style of GTA 6: flat from above, t
 **After the release**
 
 - v0.2.1: roads, walls and the coast on the map ✓
-- v0.2.2: the mods of Mod Loader in the settings, and a start menu without the panorama
+- v0.2.2: the mods of Mod Loader in the settings, and a start menu without the panorama ✓
+- v0.2.3: support for SA-MP, fixes for Proper Shaders and mods for effects, and a map that can be drawn faster
 
 ---
 

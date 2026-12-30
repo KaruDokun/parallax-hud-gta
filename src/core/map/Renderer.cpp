@@ -24,6 +24,9 @@ namespace parallax::map
         constexpr float kSlowGpuMilliseconds = 5.0f;
         constexpr float kSlowGpuShare = 0.8f;
         constexpr auto kCheckInterval = std::chrono::seconds(2);
+        // A picture smaller than the screen is there for the speed, so it starts with fewer samples. It can't do
+        // without them: stretched over the screen, every step at an edge gets larger.
+        constexpr int kMostSamplesOfReduced = 4;
 
         D3DMATRIX ToDirect3D(const Matrix& matrix)
         {
@@ -462,8 +465,9 @@ namespace parallax::map
             drawAll();
         }
 
-        // Fills the screen with a picture of the same size, pixel by pixel.
-        void ShowPicture(IDirect3DDevice9* device, IDirect3DTexture9* picture, float width, float height)
+        // Fills the screen with a picture: pixel by pixel if it has the same size, stretched if it is smaller.
+        void ShowPicture(IDirect3DDevice9* device, IDirect3DTexture9* picture, float width, float height,
+                         bool stretched)
         {
             struct Corner
             {
@@ -498,12 +502,13 @@ namespace parallax::map
             {
                 device->SetTextureStageState(0, state, value);
             }
-            constexpr std::pair<D3DSAMPLERSTATETYPE, DWORD> kSamplerStates[] = {
+            const DWORD filter = stretched ? D3DTEXF_LINEAR : D3DTEXF_POINT;
+            const std::pair<D3DSAMPLERSTATETYPE, DWORD> samplerStates[] = {
                 {D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP}, {D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP},
-                {D3DSAMP_MAGFILTER, D3DTEXF_POINT},    {D3DSAMP_MINFILTER, D3DTEXF_POINT},
+                {D3DSAMP_MAGFILTER, filter},           {D3DSAMP_MINFILTER, filter},
                 {D3DSAMP_MIPFILTER, D3DTEXF_NONE},     {D3DSAMP_SRGBTEXTURE, FALSE},
             };
-            for (const auto& [state, value] : kSamplerStates)
+            for (const auto& [state, value] : samplerStates)
             {
                 device->SetSamplerState(0, state, value);
             }
@@ -645,9 +650,24 @@ namespace parallax::map
         buriedTiles_.clear(); // so that the next Draw() makes the cover again
     }
 
+    void Renderer::LimitHeight(int pixels)
+    {
+        const UINT rows = static_cast<UINT>(std::max(pixels, 0));
+        if (mostRows_ != rows)
+        {
+            mostRows_ = rows;
+            mostSamples_ = 8; // what was too much for the old size may be fine for the new one
+            picture_.reset();
+            gpu_ = {};
+        }
+    }
+
     bool Renderer::PreparePicture(IDirect3DDevice9* device, const D3DSURFACE_DESC& screen)
     {
-        if (picture_ && picture_->width == screen.Width && picture_->height == screen.Height)
+        const bool reduced = mostRows_ > 0 && mostRows_ < screen.Height;
+        const UINT height = reduced ? mostRows_ : screen.Height;
+        const UINT width = reduced ? std::max(screen.Width * height / screen.Height, 1u) : screen.Width;
+        if (picture_ && picture_->width == width && picture_->height == height)
         {
             return true;
         }
@@ -656,21 +676,22 @@ namespace parallax::map
         {
             return false;
         }
-        for (int samples = mostSamples_; samples >= 1; samples /= 2)
+        const int most = reduced ? std::min(mostSamples_, kMostSamplesOfReduced) : mostSamples_;
+        for (int samples = most; samples >= 1; samples /= 2)
         {
             Picture picture;
-            picture.width = screen.Width;
-            picture.height = screen.Height;
+            picture.width = width;
+            picture.height = height;
             picture.samples = samples;
             const auto type = samples > 1 ? static_cast<D3DMULTISAMPLE_TYPE>(samples) : D3DMULTISAMPLE_NONE;
-            if (SUCCEEDED(device->CreateRenderTarget(screen.Width, screen.Height, screen.Format, type, 0, FALSE,
-                                                     &picture.color, nullptr)) &&
-                SUCCEEDED(device->CreateDepthStencilSurface(screen.Width, screen.Height, D3DFMT_D24S8, type, 0, TRUE,
-                                                            &picture.depth, nullptr)) &&
-                SUCCEEDED(device->CreateTexture(screen.Width, screen.Height, 1, D3DUSAGE_RENDERTARGET, screen.Format,
-                                                D3DPOOL_DEFAULT, &picture.result, nullptr)))
+            if (SUCCEEDED(device->CreateRenderTarget(width, height, screen.Format, type, 0, FALSE, &picture.color,
+                                                     nullptr)) &&
+                SUCCEEDED(device->CreateDepthStencilSurface(width, height, D3DFMT_D24S8, type, 0, TRUE, &picture.depth,
+                                                            nullptr)) &&
+                SUCCEEDED(device->CreateTexture(width, height, 1, D3DUSAGE_RENDERTARGET, screen.Format, D3DPOOL_DEFAULT,
+                                                &picture.result, nullptr)))
             {
-                log::Info("Map: {} samples for a pixel", samples);
+                log::Info("Map: drawn at {}x{}, {} samples for a pixel", width, height, samples);
                 picture_ = std::move(picture);
                 return true;
             }
@@ -857,7 +878,8 @@ namespace parallax::map
             picture_->content = content;
         }
         ShowPicture(device, picture_->result.Get(), static_cast<float>(description.Width),
-                    static_cast<float>(description.Height));
+                    static_cast<float>(description.Height),
+                    picture_->width != description.Width || picture_->height != description.Height);
         return true;
     }
 

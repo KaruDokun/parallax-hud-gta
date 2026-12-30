@@ -15,6 +15,7 @@
 #include "core/render/Font.h"
 #include "core/render/Painter.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::render_test
 {
@@ -180,6 +181,6 @@ namespace parallax::sa::render_test
     void Install()
     {
         plugin::Events::drawingEvent += [] { Draw(); };
-        plugin::Events::gameProcessEvent += [] { HandleInput(); };
+        game_loop::AfterFrame([] { HandleInput(); });
     }
 }

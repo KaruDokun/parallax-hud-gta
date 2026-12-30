@@ -42,6 +42,11 @@ namespace parallax::sa
             return channel(255, 24) | channel(color.r, 16) | channel(color.g, 8) | channel(color.b, 0);
         }
 
+        std::uint32_t ToLineColor(render::Color color)
+        {
+            return static_cast<std::uint32_t>(color.a) << 24 | color.r << 16 | color.g << 8 | color.b;
+        }
+
         // The parts of a closed line that lie outside of the fog.
         std::vector<map::Line> OutsideOfFog(map::Line line, const Fog& fog)
         {
@@ -122,7 +127,9 @@ namespace parallax::sa
             const float right = territory.area.right - kInset;
             const float top = territory.area.top - kInset;
             const std::vector<map::GroundPoint> corners{{left, bottom}, {right, bottom}, {right, top}, {left, top}};
-            const std::uint32_t color = attacked ? kAttackColor : kGangColors[territory.gang];
+            const std::uint32_t color = attacked          ? kAttackColor
+                                        : territory.frame ? ToLineColor(*territory.frame)
+                                                          : kGangColors[territory.gang];
             map::Line frame{map::LayOnGround(corners, true, *ground_), true, color, attacked ? 4.0f : 2.0f, 0.0f};
             std::ranges::move(OutsideOfFog(std::move(frame), *fog_), std::back_inserter(lines));
         }

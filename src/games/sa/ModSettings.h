@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <array>
+
 namespace parallax::sa::mod_settings
 {
     // The language of the mod's own texts. The game's own setting doesn't know Ukrainian and Russian.
@@ -27,4 +29,9 @@ namespace parallax::sa::mod_settings
     // The map shows the territories of the gangs.
     bool MapTerritories();
     void SetMapTerritories(bool on);
+
+    // How many rows of pixels the 3D map is drawn with, from few to many. Zero is as many as the screen has.
+    inline constexpr std::array kMapHeights{540, 720, 900, 0};
+    int MapHeight();
+    void SetMapHeight(int pixels); // one of these
 }

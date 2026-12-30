@@ -20,6 +20,7 @@
 #include "core/render/Painter.h"
 #include "games/sa/ControlsTab.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/GameSettings.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModsTab.h"
@@ -646,7 +647,7 @@ namespace parallax::sa::settings_screen
     void Install()
     {
         plugin::Events::drawingEvent += [] { Draw(); };
-        plugin::Events::gameProcessEvent += [] { HandleInput(); };
+        game_loop::AfterFrame([] { HandleInput(); });
     }
 
     void Open(Host host)

@@ -27,6 +27,7 @@
 #include "core/render/Painter.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/Widgets.h"
 #include "games/sa/map/BugReport.h"
 #include "games/sa/map/GameInfo.h"
@@ -291,6 +292,10 @@ namespace parallax::sa::map_screen
         // Other mods have limiters of their own for the menus. Windowed Mode 2.0 waits after every frame while the
         // menu is open, for 30 frames per second unless its settings say something else. So while the frame with the
         // map goes to the screen, the game says that no menu is open.
+        //
+        // The game's own limiter has to be back at that moment. The game also takes this setting for VSync, and in full
+        // screen it restarts Direct3D as soon as it changes. That takes time, and Proper Shaders doesn't survive it: the
+        // game crashes or its picture stays black. Only the wait of the game's main loop should see the limiter off.
         auto& ShowFrameEvent()
         {
             // The call of RsCameraShowRaster in Idle. A local static for the same reason as in Current().
@@ -300,19 +305,28 @@ namespace parallax::sa::map_screen
             return event;
         }
 
-        void HideMenuFromLimiters()
+        void BeforeShowFrame()
         {
             State& state = Current();
-            if (state.open && FrontEndMenuManager.m_bMenuActive)
+            if (state.savedLimiter)
+            {
+                FrontEndMenuManager.m_bPrefsVsync = *state.savedLimiter;
+            }
+            // SA-MP would show its chat over the map as soon as no menu is open.
+            if (state.open && FrontEndMenuManager.m_bMenuActive && !multiplayer::IsActive())
             {
                 state.menuHidden = true;
                 FrontEndMenuManager.m_bMenuActive = false;
             }
         }
 
-        void ShowMenuAgain()
+        void AfterShowFrame()
         {
             State& state = Current();
+            if (state.savedLimiter)
+            {
+                FrontEndMenuManager.m_bPrefsVsync = false;
+            }
             if (state.menuHidden)
             {
                 state.menuHidden = false;
@@ -324,17 +338,25 @@ namespace parallax::sa::map_screen
         void LogClosed(const State& state)
         {
             const float seconds = SecondsBetween(state.openedAt, Clock::now());
-            log::Info("Map closed after {:.0f} s, {:.0f} frames per second", seconds,
-                      static_cast<float>(state.frames) / std::max(seconds, 0.001f));
+            log::Info("Map closed after {:.0f} s, {:.0f} frames per second, {:.1f} ms on the video card", seconds,
+                      static_cast<float>(state.frames) / std::max(seconds, 0.001f), state.renderer.GpuMilliseconds());
         }
     }
 
     void Install()
     {
         map_icons::Install();
-        ShowFrameEvent().before += [] { HideMenuFromLimiters(); };
-        ShowFrameEvent().after += [] { ShowMenuAgain(); };
-        plugin::Events::d3dLostEvent += [] { Current().renderer.ReleaseVideoMemory(); };
+        ShowFrameEvent().before += [] { BeforeShowFrame(); };
+        ShowFrameEvent().after += [] { AfterShowFrame(); };
+        plugin::Events::d3dLostEvent += []
+        {
+            State& state = Current();
+            if (state.open)
+            {
+                log::Info("Map: Direct3D restarts while the map is open");
+            }
+            state.renderer.ReleaseVideoMemory();
+        };
         plugin::Events::shutdownRwEvent += []
         {
             State& state = Current();
@@ -362,6 +384,7 @@ namespace parallax::sa::map_screen
         {
             state.motion.JumpTo(player.x, player.y, kOpeningDistance, state.scene->heights);
         }
+        state.renderer.LimitHeight(mod_settings::MapHeight());
         state.open = true;
         state.mouseX = std::clamp(FrontEndMenuManager.m_nMouseTempPosX, 0, static_cast<int>(SCREEN_WIDTH));
         state.mouseY = std::clamp(FrontEndMenuManager.m_nMouseTempPosY, 0, static_cast<int>(SCREEN_HEIGHT));
@@ -374,7 +397,7 @@ namespace parallax::sa::map_screen
         state.texts.clear();
         const map::HeightGrid& ground = state.scene->heights.surface;
         state.districts.Read(ground);
-        if (mod_settings::MapFog())
+        if (mod_settings::MapFog() && !multiplayer::IsActive())
         {
             state.fog.Read(game_info::MarksHidden() ? std::nullopt : std::optional(map::GroundPoint{player.x, player.y}));
         }
@@ -408,8 +431,8 @@ namespace parallax::sa::map_screen
         bug_report::Cancel();
 #endif
         RestoreFrameLimiter(state);
+        LogClosed(state); // before the renderer forgets what it has measured
         state.renderer.ReleaseVideoMemory();
-        LogClosed(state);
     }
 
     bool IsOpen()

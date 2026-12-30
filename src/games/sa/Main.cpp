@@ -7,7 +7,9 @@
 #include "core/Log.h"
 #include "core/Version.h"
 #include "games/sa/Brightness.h"
+#include "games/sa/EffectsFix.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Icons.h"
 #include "games/sa/KeyBindings.h"
 #include "games/sa/KeyboardPicture.h"
@@ -24,6 +26,7 @@
 #include "games/sa/StartupLoad.h"
 #include "games/sa/map/MapBaking.h"
 #include "games/sa/map/MapScreen.h"
+#include "games/sa/map/ServerZones.h"
 
 namespace
 {
@@ -50,8 +53,10 @@ namespace
             // Hooks and event handlers are installed from here on, only on a supported executable.
             // The keyboard is read at the start of every frame, before the game reads its own, so the game's
             // menus and all the mod's screens see the same key presses in the same frame.
-            plugin::Events::gameProcessEvent.before += [] { parallax::input::Update(); };
+            parallax::sa::game_loop::Install();
+            parallax::sa::game_loop::BeforeFrame(&parallax::input::Update);
             parallax::sa::brightness::Install();
+            parallax::sa::effects_fix::Install();
             parallax::sa::fonts::Install();
             parallax::sa::icons::Install();
             parallax::sa::scenes::Install();
@@ -66,6 +71,7 @@ namespace
             parallax::sa::settings_screen::Install();
             parallax::sa::map_baking::Install();
             parallax::sa::map_screen::Install();
+            parallax::sa::server_zones::Install();
             parallax::sa::pause_menu::Install();
 #if defined(DEBUG)
             parallax::sa::render_test::Install();

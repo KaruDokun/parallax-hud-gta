@@ -37,6 +37,14 @@ namespace parallax::sa::blips
         map_icons::Shape shape = map_icons::Shape::Square;
         render::Color color;
         std::string name; // as the game calls such a mark, in its language
+        // Of the icon. The players and vehicles of a server are many and stand close together: they are small, take no
+        // room from other marks and aren't in the index.
+        float size = 1.0f;
+
+        bool IsSmall() const
+        {
+            return size < 1.0f;
+        }
     };
 
     // Everything that the stock map would show now, except the player and the waypoint. The most important marks

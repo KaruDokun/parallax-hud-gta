@@ -120,7 +120,7 @@ namespace parallax::sa
             Chapter chapter{heading.section, {}};
             for (const Blip& blip : blips)
             {
-                if (blip.section != heading.section)
+                if (blip.section != heading.section || blip.IsSmall())
                 {
                     continue;
                 }

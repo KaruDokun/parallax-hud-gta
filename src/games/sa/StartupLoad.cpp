@@ -22,8 +22,10 @@
 #include <vector>
 
 #include "core/Log.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseMenu.h"
 #include "games/sa/SaveInfo.h"
@@ -177,6 +179,12 @@ namespace parallax::sa::startup
                 return gDecision;
             }
 
+            // SA-MP loads a world itself and connects it to the server.
+            if (multiplayer::IsActive())
+            {
+                return gDecision = Decision::StockMenu;
+            }
+
             // Holding Ctrl at startup keeps the stock start menu, for testing and as an escape hatch.
             if (GetAsyncKeyState(VK_CONTROL) & 0x8000)
             {
@@ -305,7 +313,7 @@ namespace parallax::sa::startup
             }
         };
 
-        plugin::Events::gameProcessEvent += []
+        game_loop::AfterFrame([]
         {
             static bool reported = false;
             if (gLoadRequested && !reported)
@@ -315,7 +323,7 @@ namespace parallax::sa::startup
                 gHoldTitleScreen = false;
                 panorama::OnWorldReady();
             }
-        };
+        });
     }
 
     bool UsesSimpleMenu()

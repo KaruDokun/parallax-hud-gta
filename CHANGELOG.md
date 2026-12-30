@@ -2,6 +2,37 @@
 
 Every released version of ParallaxHUD. Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## 0.2.3
+
+The mod now works on SA-MP servers, two crashes are repaired, and the 3D map can be faster on slow video cards. Thanks to everyone who sent a report after 0.2.2.
+
+### Installation
+
+You need GTA San Andreas **1.0 US**. With any other version the mod stays off and says so in `ParallaxHUD.log`.
+
+- **With [Mod Loader](https://github.com/thelink2012/modloader):** unpack the archive into the game folder.
+- **With an ASI loader only:** copy the contents of `modloader/ParallaxHUD` from the archive into the game's `scripts` folder.
+
+**To update,** unpack the archive over the old version. Your keys and settings are kept, and after 0.2.1 or 0.2.2 the 3D map is not made again.
+
+### Added
+
+- **SA-MP:** the pause menu, the settings and the 3D map work on servers. The menu has only Map, Settings and Quit Game there. The map shows the icons and the territories of the server, players and vehicles nearby, and has no fog. The game starts as SA-MP does it, without the start screen. ([#122](https://github.com/anc1eeent/parallax-hud-gta/issues/122))
+- **Map Resolution** in Settings, Graphics: 540p, 720p, 900p or Same as Screen. With a lower one the video card has less work with the 3D map. The map gets softer, while names and icons stay sharp. The idea comes from [ninesixworm](https://github.com/ninesixworm/parallax-hud-gta) and their fork of this mod. Thank you!
+
+### Fixed
+
+- **Proper Shaders:** opening the 3D map in full screen with the Frame Limiter on ended in a black screen or a crash at `0x7F9A3C`. The map no longer restarts Direct3D. ([#117](https://github.com/anc1eeent/parallax-hud-gta/issues/117))
+- **Nextgen Effects** and other mods that add effects to the map: loading a save could crash the game at `0x4AA3A1`. This is a fault of the game itself, and the mod now repairs it. ([#118](https://github.com/anc1eeent/parallax-hud-gta/issues/118))
+- **Stats** in the pause menu opened Brief or the original map if one of them was open before. ([#119](https://github.com/anc1eeent/parallax-hud-gta/issues/119))
+
+### Known issues
+
+- Support for SA-MP is new and was tried with one version of its client. Some servers forbid mods, so read their rules first.
+- With Proper Shaders in full screen, the picture can stay black after you switch to another window. The authors of Proper Shaders recommend the Windowed Mode mod.
+- In one modpack the game closes before the start menu. The cause isn't known yet: [#120](https://github.com/anc1eeent/parallax-hud-gta/issues/120).
+- The [known issues of 0.2.2](https://github.com/anc1eeent/parallax-hud-gta/releases/tag/v0.2.2) are still open.
+
 ## 0.2.2
 
 Your mods in the settings, a start menu for those who like it plain, and a map that gets along with Proper Shaders.
