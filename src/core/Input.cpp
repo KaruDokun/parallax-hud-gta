@@ -3,9 +3,12 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <string>
+
+#include "core/Gamepad.h"
 
 namespace parallax::input
 {
@@ -210,6 +213,12 @@ namespace parallax::input
         keys.released.fill(false);
         keys.wheel = 0.0f;
         keys.typed.clear();
+        gamepad::Consume();
+    }
+
+    bool AnythingDown()
+    {
+        return std::ranges::any_of(Keys().down, [](bool down) { return down; });
     }
 
     bool WindowFocused()

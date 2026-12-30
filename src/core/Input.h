@@ -42,8 +42,11 @@ namespace parallax::input
     void CollectText(bool on);
     std::string_view TypedText();
 
-    // Forgets this frame's presses, the typed text and the wheel. A screen that opens or closes another screen
-    // calls it, so the key that did it doesn't act again on the next screen in the same frame.
+    // True while any key or mouse button is held down.
+    bool AnythingDown();
+
+    // Forgets this frame's presses, also those of the gamepad, the typed text and the wheel. A screen that opens or
+    // closes another screen calls it, so the key that did it doesn't act again on the next screen in the same frame.
     void Consume();
 
     // True when the game's window is the one in front.
