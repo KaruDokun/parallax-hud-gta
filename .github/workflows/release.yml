@@ -51,10 +51,12 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "candidate=${candidate:+true}" >> "$GITHUB_OUTPUT"
 
-      # The notes are the part of CHANGELOG.md between the heading of this version and the next one.
+      # The notes are the part of CHANGELOG.md between the heading of this version and the next one. A final version can
+      # have a page of its own instead, docs/releases/v0.1.0.md, with a banner and more words.
       - name: Read the release notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          CANDIDATE: ${{ steps.version.outputs.candidate }}
         run: |
           awk -v version="$VERSION" '
             /^## / { inside = ($2 == version); next }
@@ -63,6 +65,10 @@ jobs:
           if ! grep -q '[^[:space:]]' notes.md; then
             echo "::error file=CHANGELOG.md::CHANGELOG.md has no notes under \"## $VERSION\"."
             exit 1
+          fi
+          page="docs/releases/v$VERSION.md"
+          if [[ -z "$CANDIDATE" && -f "$page" ]]; then
+            cp "$page" notes.md
           fi
           cat notes.md
 
