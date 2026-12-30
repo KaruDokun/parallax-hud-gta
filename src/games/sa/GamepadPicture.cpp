@@ -153,17 +153,16 @@ namespace parallax::sa::gamepad_picture
         All().xbox = render::Image::Load(folder / "gamepad-xbox.png");
         All().playStation = render::Image::Load(folder / "gamepad-playstation.png");
         // The textures belong to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit(
-            []
+        game_loop::BeforeExit("freeing the picture of the gamepad", []
+        {
+            for (const render::Image* image : {All().xbox.get(), All().playStation.get()})
             {
-                for (const render::Image* image : {All().xbox.get(), All().playStation.get()})
+                if (image)
                 {
-                    if (image)
-                    {
-                        image->ReleaseTexture();
-                    }
+                    image->ReleaseTexture();
                 }
-            });
+            }
+        });
     }
 
     void Draw(Painter& painter, const Rect& area, const Situation& situation, float scale, float opacity)

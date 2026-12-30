@@ -12,7 +12,9 @@
 #include <cstdint>
 #include <utility>
 
+#include "core/Guard.h"
 #include "core/Log.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/Multiplayer.h"
 
 namespace parallax::sa::brief
@@ -71,14 +73,18 @@ namespace parallax::sa::brief
         void __cdecl AddToPreviousBriefs(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* name)
         {
             const auto caller = reinterpret_cast<std::uintptr_t>(_ReturnAddress());
-            if (text)
+            Guarded("remembering a message for the Brief tab", [&]
             {
+                if (!text)
+                {
+                    return;
+                }
                 std::string message = Complete(text, {n1, n2, n3, n4, n5, n6}, name);
                 const Kind kind = caller == kAfterCallForHelp     ? Kind::Help
                                   : message.starts_with("~z~") ? Kind::Dialogue
                                                                   : Kind::Objective;
                 Remember(kind, std::move(message));
-            }
+            });
             AddHook().ccall<void>(text, n1, n2, n3, n4, n5, n6, name);
         }
     }
@@ -89,9 +95,8 @@ namespace parallax::sa::brief
         {
             return; // no missions there, and no Brief tab
         }
-        AddHook() = safetyhook::create_inline(reinterpret_cast<void*>(kAddToPreviousBriefs),
-                                              reinterpret_cast<void*>(&AddToPreviousBriefs));
-        if (!AddHook())
+        if (!hooks::Create(AddHook(), kAddToPreviousBriefs, reinterpret_cast<void*>(&AddToPreviousBriefs),
+                           "CMessages::AddToPreviousBriefArray"))
         {
             log::Error("Couldn't hook CMessages::AddToPreviousBriefArray: the Brief tab stays empty");
         }

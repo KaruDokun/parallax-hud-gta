@@ -2,6 +2,7 @@
 //
 //     ParallaxHUD.Tests.exe                          runs all tests
 //     ParallaxHUD.Tests.exe --bake <game> <file>     makes the map from a real game folder and tells how long it took
+//     ParallaxHUD.Tests.exe --crash <kind>           crashes; the tests start it to see what the log says
 
 #define DOCTEST_CONFIG_IMPLEMENT
 #include "doctest/doctest.h"
@@ -13,6 +14,7 @@
 #include <fstream>
 #include <string_view>
 
+#include "CrashTests.h"
 #include "core/Log.h"
 #include "core/bake/Progress.h"
 #include "core/bake/Workers.h"
@@ -54,6 +56,10 @@ int main(int count, char** arguments)
     if (count == 4 && std::string_view(arguments[1]) == "--bake")
     {
         return Bake(arguments[2], arguments[3]);
+    }
+    if (count == 3 && std::string_view(arguments[1]) == "--crash")
+    {
+        return EndBadly(arguments[2]);
     }
     return doctest::Context(count, arguments).run();
 }

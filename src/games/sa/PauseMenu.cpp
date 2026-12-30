@@ -21,14 +21,17 @@
 #include <span>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Input.h"
 #include "core/Log.h"
+#include "core/Watch.h"
 #include "core/render/Canvas.h"
 #include "core/render/Painter.h"
 #include "games/sa/BriefPage.h"
 #include "games/sa/CjPage.h"
 #include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Loading.h"
 #include "games/sa/Localization.h"
@@ -342,20 +345,29 @@ namespace parallax::sa::pause_menu
             switch (tab)
             {
             case tabs::Tab::Cj:
+                log::Info("Menu: CJ");
                 cj_page::Open();
                 break;
             case tabs::Tab::Map:
+            {
                 // If the files of the game can't be read, there is still the stock map.
-                if (!map_screen::Open())
+                bool isOpen = false;
+                Guarded("opening the map", [&isOpen] { isOpen = map_screen::Open(); });
+                if (!isOpen)
                 {
+                    log::Warning("Menu: the stock map opens");
+                    map_screen::Close();
                     menu.SwitchToNewScreen(MENUPAGE_MAP);
                     return;
                 }
                 break;
+            }
             case tabs::Tab::Brief:
+                log::Info("Menu: Brief");
                 brief_page::Open();
                 break;
             case tabs::Tab::Stats:
+                log::Info("Menu: Stats");
                 stats_page::Open();
                 break;
             }
@@ -394,6 +406,7 @@ namespace parallax::sa::pause_menu
                 settings_screen::Open(settings_screen::Host::PauseMenu);
                 break;
             case Action::LoadGame:
+                log::Info("Menu: Load Game");
                 load_screen::Open(load_screen::Host::PauseMenu);
                 gState.loadScreenSince = Clock::now();
                 break;
@@ -893,7 +906,7 @@ namespace parallax::sa::pause_menu
             gState.closingAt.reset();
             gState.mouseX = menu.m_nMouseTempPosX;
             gState.mouseY = menu.m_nMouseTempPosY;
-            log::Info("Pause menu opened");
+            log::Info("Pause menu opened{}", menu_keys::ByGamepad() ? " with the gamepad" : "");
         }
 
         // Opens the menu now that the picture behind it has been taken. The game decides for itself whether it
@@ -939,6 +952,7 @@ namespace parallax::sa::pause_menu
             menu.m_nCurrentMenuPage = MENUPAGE_CHOOSE_SAVE_SLOT; // without the stock page that warns about cheats
             OnOpened(menu);
             ShowPage(Page::Save, 0);
+            log::Info("Menu: Save Game");
             load_screen::Open(load_screen::Host::SavePoint);
             gState.loadScreenSince = Clock::now();
             input::Consume();
@@ -981,19 +995,20 @@ namespace parallax::sa::pause_menu
                     gState.opening = menu->m_bStartUpFrontEndRequested ? Opening::ByRequest : Opening::ByEsc;
                     gState.framesWaited = 0;
                     menu->m_bStartUpFrontEndRequested = false;
-                    pause_backdrop::Request();
+                    Guarded("taking the picture behind the menu", &pause_backdrop::Request);
                     return;
                 }
             }
 
-            CloseTab(); // closing the menu saves the settings, and the map has changed one of them
+            // Closing the menu saves the settings, and the map has changed one of them.
+            Guarded("closing a tab", &CloseTab);
             const bool opensForSaving = menu->m_bSaveMenuActive;
             gState.hideFrames = opensForSaving;
             MenuClosingHook().thiscall<void>(menu);
             gState.hideFrames = false;
             if (opensForSaving && menu->m_bMenuActive && ReplacedPage(*menu) == Page::Save)
             {
-                OnOpenedForSaving(*menu);
+                Guarded("opening the saves", [menu] { OnOpenedForSaving(*menu); });
                 return;
             }
             if (wasActive && !menu->m_bMenuActive && !menu->m_bGameNotLoaded)
@@ -1004,12 +1019,16 @@ namespace parallax::sa::pause_menu
             }
         }
 
+        constexpr const char* kReading = "reading the keys of the menu";
+        constexpr const char* kDrawing = "drawing the menu";
+
         // Replaces CMenuManager::UserInput.
         void __fastcall UserInput(CMenuManager* menu, void*)
         {
+            watch::Beat(); // the start menu has no world yet, and so no frames of CGame::Process
             if (start_screen::IsSimple())
             {
-                start_screen::HandleInput();
+                Guarded(kReading, &start_screen::HandleInput);
                 return;
             }
             const std::optional<Page> page = ReplacedPage(*menu);
@@ -1018,8 +1037,11 @@ namespace parallax::sa::pause_menu
                 UserInputHook().thiscall<void>(menu);
                 return;
             }
-            FollowStockPage(*menu, *page);
-            HandleInput(*menu);
+            Guarded(kReading, [&]
+            {
+                FollowStockPage(*menu, *page);
+                HandleInput(*menu);
+            });
         }
 
         // Replaces CMenuManager::DrawBackground.
@@ -1027,7 +1049,7 @@ namespace parallax::sa::pause_menu
         {
             if (start_screen::IsSimple())
             {
-                start_screen::Draw();
+                Guarded(kDrawing, &start_screen::Draw);
                 return;
             }
             const std::optional<Page> page = ReplacedPage(*menu);
@@ -1036,8 +1058,11 @@ namespace parallax::sa::pause_menu
                 DrawBackgroundHook().thiscall<void>(menu);
                 return;
             }
-            FollowStockPage(*menu, *page);
-            DrawMenu(*menu);
+            Guarded(kDrawing, [&]
+            {
+                FollowStockPage(*menu, *page);
+                DrawMenu(*menu);
+            });
         }
 
         // Replaces DoRWStuffEndOfFrame.
@@ -1050,31 +1075,20 @@ namespace parallax::sa::pause_menu
             }
             EndOfFrameHook().ccall<void>();
         }
-
-        bool Hook(SafetyHookInline& hook, std::uintptr_t address, void* replacement, const char* name)
-        {
-            hook = safetyhook::create_inline(reinterpret_cast<void*>(address), replacement);
-            if (!hook)
-            {
-                log::Error("Couldn't hook {} at 0x{:X}", name, address);
-                return false;
-            }
-            return true;
-        }
     }
 
     void Install()
     {
         pause_backdrop::Install();
         // A model of the open CJ tab belongs to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit([] { cj_page::Close(); });
+        game_loop::BeforeExit("freeing the model of CJ", [] { cj_page::Close(); });
 
         // Drawing and input only work together. If either can't be replaced, the stock pause menu stays.
-        if (!Hook(DrawBackgroundHook(), kDrawBackground, reinterpret_cast<void*>(&DrawBackground),
-                  "CMenuManager::DrawBackground") ||
-            !Hook(UserInputHook(), kUserInput, reinterpret_cast<void*>(&UserInput), "CMenuManager::UserInput") ||
-            !Hook(MenuClosingHook(), kCheckForMenuClosing, reinterpret_cast<void*>(&CheckForMenuClosing),
-                  "CMenuManager::CheckForMenuClosing"))
+        if (!hooks::Create(DrawBackgroundHook(), kDrawBackground, reinterpret_cast<void*>(&DrawBackground),
+                           "CMenuManager::DrawBackground") ||
+            !hooks::Create(UserInputHook(), kUserInput, reinterpret_cast<void*>(&UserInput), "CMenuManager::UserInput") ||
+            !hooks::Create(MenuClosingHook(), kCheckForMenuClosing, reinterpret_cast<void*>(&CheckForMenuClosing),
+                           "CMenuManager::CheckForMenuClosing"))
         {
             DrawBackgroundHook() = {};
             UserInputHook() = {};
@@ -1082,7 +1096,7 @@ namespace parallax::sa::pause_menu
             return;
         }
 
-        if (!Hook(EndOfFrameHook(), kEndOfFrame, reinterpret_cast<void*>(&EndOfFrame), "DoRWStuffEndOfFrame"))
+        if (!hooks::Create(EndOfFrameHook(), kEndOfFrame, reinterpret_cast<void*>(&EndOfFrame), "DoRWStuffEndOfFrame"))
         {
             log::Warning("The screen will flash black when the pause menu opens");
         }

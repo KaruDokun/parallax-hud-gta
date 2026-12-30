@@ -22,11 +22,13 @@
 #include <system_error>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
 #include "core/render/Painter.h"
 #include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/LoadingView.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/Multiplayer.h"
@@ -278,7 +280,8 @@ namespace parallax::sa::startup
         // it becomes the loading screen, and the stock start menu is never drawn.
         void __cdecl TitleFadeOut()
         {
-            const Decision decision = Decide();
+            Decision decision = Decision::StockMenu;
+            Guarded("looking for the start menu", [&decision] { decision = Decide(); });
             if (decision == Decision::SimpleMenu)
             {
                 FadeTitleOut();
@@ -301,23 +304,20 @@ namespace parallax::sa::startup
 
     void Install()
     {
-        TitleFadeOutHook() = safetyhook::create_inline(reinterpret_cast<void*>(kTitleFadeOut),
-                                                       reinterpret_cast<void*>(&TitleFadeOut));
-        if (!TitleFadeOutHook())
+        if (!hooks::Create(TitleFadeOutHook(), kTitleFadeOut, reinterpret_cast<void*>(&TitleFadeOut),
+                           "CLoadingScreen::DoPCTitleFadeOut"))
         {
             log::Warning("Couldn't hook the title screen: the stock start menu will flash before the panorama");
         }
 
-        LoadingScreenChangeHook() = safetyhook::create_inline(reinterpret_cast<void*>(kLoadingScreenChange),
-                                                              reinterpret_cast<void*>(&LoadingScreenChange));
-        if (!LoadingScreenChangeHook())
+        if (!hooks::Create(LoadingScreenChangeHook(), kLoadingScreenChange, reinterpret_cast<void*>(&LoadingScreenChange),
+                           "CLoadingScreen::DoPCScreenChange"))
         {
             log::Warning("Couldn't hook the loading screen: it will switch pictures as usual");
         }
 
-        RenderSplashHook() = safetyhook::create_inline(reinterpret_cast<void*>(kRenderSplash),
-                                                       reinterpret_cast<void*>(&RenderSplash));
-        if (!RenderSplashHook())
+        if (!hooks::Create(RenderSplashHook(), kRenderSplash, reinterpret_cast<void*>(&RenderSplash),
+                           "CLoadingScreen::RenderSplash"))
         {
             log::Warning("Couldn't hook the picture of the loading screen: it won't show how far it is");
         }
@@ -354,7 +354,7 @@ namespace parallax::sa::startup
             }
         };
 
-        game_loop::AfterFrame([]
+        game_loop::AfterFrame("starting the world behind the start menu", []
         {
             static bool reported = false;
             if (gLoadRequested && !reported)

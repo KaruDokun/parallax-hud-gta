@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Input.h"
 #include "core/Log.h"
 #include "core/Module.h"
@@ -99,7 +100,9 @@ namespace parallax::sa::map_screen
             }
             if (const std::optional<std::filesystem::path> file = map_baking::SceneFile(); file && !state.failed)
             {
-                if (std::optional<map::Scene> scene = map::LoadScene(device, *file))
+                std::optional<map::Scene> scene;
+                Guarded("reading the 3D map", [&] { scene = map::LoadScene(device, *file); });
+                if (scene)
                 {
                     state.scene = std::move(scene);
                     LogVideoCard(device);
@@ -111,7 +114,7 @@ namespace parallax::sa::map_screen
             {
                 if (const std::unique_ptr<map::FlatPicture> flat = map_baking::TakeFlatMap())
                 {
-                    state.scene = map::MakeFlatScene(device, *flat);
+                    Guarded("making the flat map", [&] { state.scene = map::MakeFlatScene(device, *flat); });
                 }
                 log::Info("Map: the 3D map isn't ready, so {}", state.scene ? "a flat one opens" : "the stock map opens");
             }
@@ -488,8 +491,8 @@ namespace parallax::sa::map_screen
     void Install()
     {
         map_icons::Install();
-        ShowFrameEvent().before += [] { BeforeShowFrame(); };
-        ShowFrameEvent().after += [] { AfterShowFrame(); };
+        ShowFrameEvent().before += [] { Guarded("drawing the map", &BeforeShowFrame); };
+        ShowFrameEvent().after += [] { Guarded("drawing the map", &AfterShowFrame); };
         plugin::Events::d3dLostEvent += []
         {
             State& state = Current();
@@ -499,14 +502,13 @@ namespace parallax::sa::map_screen
             }
             state.renderer.ReleaseVideoMemory();
         };
-        game_loop::BeforeExit(
-            []
-            {
-                State& state = Current();
-                state.open = false;
-                state.renderer.ReleaseVideoMemory();
-                state.scene.reset();
-            });
+        game_loop::BeforeExit("freeing the map", []
+        {
+            State& state = Current();
+            state.open = false;
+            state.renderer.ReleaseVideoMemory();
+            state.scene.reset();
+        });
     }
 
     bool Open()

@@ -10,6 +10,13 @@ namespace parallax
     // "-dev" marks builds made between releases.
     inline constexpr std::string_view kVersion = "0.2.4";
 
+    // What exactly was built, for the log: "v0.2.4-rc.3 1a2b3c4". GitHub Actions knows it; a build from Visual Studio has none.
+#ifdef PARALLAX_BUILD
+    inline constexpr std::string_view kBuild = PARALLAX_BUILD;
+#else
+    inline constexpr std::string_view kBuild = "own build";
+#endif
+
 #ifdef _DEBUG
     inline constexpr std::string_view kBuildConfiguration = "Debug";
 #else

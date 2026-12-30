@@ -75,15 +75,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="CrashTests.h" />
     <ClInclude Include="GameFiles.h" />
     <ClInclude Include="SceneReader.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\core\Crash.cpp" />
+    <ClCompile Include="..\src\core\Guard.cpp" />
     <ClCompile Include="..\src\core\Log.cpp" />
     <ClCompile Include="..\src\core\ModLoaderSettings.cpp" />
     <ClCompile Include="..\src\core\Module.cpp" />
+    <ClCompile Include="..\src\core\SafeFile.cpp" />
     <ClCompile Include="..\src\games\sa\Letters.cpp" />
     <ClCompile Include="BakerTests.cpp" />
+    <ClCompile Include="CrashTests.cpp" />
     <ClCompile Include="FilesTests.cpp" />
     <ClCompile Include="GameFiles.cpp" />
     <ClCompile Include="LettersTests.cpp" />

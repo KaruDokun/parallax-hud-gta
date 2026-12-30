@@ -43,20 +43,19 @@ namespace parallax::sa::icons
         }
 
         // The textures belong to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit(
-            []
+        game_loop::BeforeExit("freeing the icons", []
+        {
+            for (const Pictures& pictures : All())
             {
-                for (const Pictures& pictures : All())
+                for (const render::Image* image : {pictures.outlined.get(), pictures.filled.get()})
                 {
-                    for (const render::Image* image : {pictures.outlined.get(), pictures.filled.get()})
+                    if (image)
                     {
-                        if (image)
-                        {
-                            image->ReleaseTexture();
-                        }
+                        image->ReleaseTexture();
                     }
                 }
-            });
+            }
+        });
     }
 
     void Draw(render::Painter& painter, const render::Rect& rect, Icon icon, bool filled, render::Color color)

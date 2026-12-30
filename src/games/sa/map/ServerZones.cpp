@@ -12,8 +12,10 @@
 #include <cstdint>
 #include <vector>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "games/sa/GameLoop.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/Multiplayer.h"
 
 namespace parallax::sa::server_zones
@@ -58,7 +60,7 @@ namespace parallax::sa::server_zones
             const bool isGame = caller >= kGameBegin && caller < kGameEnd;
             if (!inMenu && !isGame)
             {
-                Remember(area, color);
+                Guarded("remembering a zone of the server", [&] { Remember(area, color); });
             }
             DrawAreaHook().ccall<void>(&area, &color, inMenu);
         }
@@ -76,9 +78,8 @@ namespace parallax::sa::server_zones
             if (!isInstalled)
             {
                 isInstalled = true;
-                DrawAreaHook() = safetyhook::create_inline(reinterpret_cast<void*>(kDrawArea),
-                                                           reinterpret_cast<void*>(&DrawArea));
-                if (!DrawAreaHook())
+                if (!hooks::Create(DrawAreaHook(), kDrawArea, reinterpret_cast<void*>(&DrawArea),
+                                   "CRadar::DrawAreaOnRadar"))
                 {
                     log::Warning("Couldn't hook CRadar::DrawAreaOnRadar: the map won't show the zones of the server");
                 }
@@ -88,7 +89,7 @@ namespace parallax::sa::server_zones
 
     void Install()
     {
-        game_loop::AfterFrame(&BeginFrame);
+        game_loop::AfterFrame("beginning with the zones of the server", &BeginFrame);
     }
 
     std::span<const Zone> Read()

@@ -14,6 +14,7 @@
 #include <optional>
 #include <span>
 
+#include "core/Guard.h"
 #include "core/Input.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
@@ -21,6 +22,7 @@
 #include "core/render/Painter.h"
 #include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
+#include "games/sa/Hooks.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Loading.h"
 #include "games/sa/Localization.h"
@@ -510,10 +512,10 @@ namespace parallax::sa::start_screen
         {
             if (panorama::IsActive())
             {
-                DrawScreen();
+                Guarded("drawing the start menu", &DrawScreen);
             }
         };
-        game_loop::AfterFrame([]
+        game_loop::AfterFrame("reading the keys of the start menu", []
         {
             // A stock menu page on screen gets the keys, not us; so does our settings screen.
             if (panorama::IsActive() && !FrontEndMenuManager.m_bMenuActive && !settings_screen::IsOpen())
@@ -522,9 +524,7 @@ namespace parallax::sa::start_screen
             }
         });
 
-        ShowFrameHook() = safetyhook::create_inline(reinterpret_cast<void*>(kShowFrame),
-                                                    reinterpret_cast<void*>(&ShowFrame));
-        if (!ShowFrameHook())
+        if (!hooks::Create(ShowFrameHook(), kShowFrame, reinterpret_cast<void*>(&ShowFrame), "RsCameraShowRaster"))
         {
             log::Warning("Couldn't hook RsCameraShowRaster: other mods may slow the simple start menu down");
         }

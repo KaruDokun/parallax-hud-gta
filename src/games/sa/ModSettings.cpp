@@ -134,6 +134,11 @@ namespace parallax::sa::mod_settings
         }
     }
 
+    std::string Describe()
+    {
+        return ToJson(Current()).dump();
+    }
+
     Menus MenuLanguage()
     {
         return Current().menuLanguage;

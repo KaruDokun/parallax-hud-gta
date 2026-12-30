@@ -8,6 +8,7 @@
 #include <optional>
 #include <utility>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "core/render/Color.h"
 #include "core/render/Image.h"
@@ -92,9 +93,9 @@ namespace parallax::sa::pause_backdrop
     void Install()
     {
         // After the world and its post effects, before the HUD.
-        plugin::Events::renderEffectsEvent += [] { TakeFrame(); };
+        plugin::Events::renderEffectsEvent += [] { Guarded("taking the picture behind the menu", &TakeFrame); };
         // The textures belong to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit([] { Release(); });
+        game_loop::BeforeExit("freeing the picture behind the menu", [] { Release(); });
     }
 
     void Request()

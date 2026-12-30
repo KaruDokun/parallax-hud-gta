@@ -10,9 +10,11 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "core/Guard.h"
 #include "core/Log.h"
 #include "core/render/Canvas.h"
 #include "core/render/Painter.h"
+#include "games/sa/Hooks.h"
 
 namespace parallax::sa::brightness
 {
@@ -57,11 +59,12 @@ namespace parallax::sa::brightness
             // The game has already finished drawing with this camera, so drawing is opened once more.
             if (factor != 1.0f && RwCameraBeginUpdate(camera))
             {
+                Guarded("changing the brightness", [factor]
                 {
                     const render::Canvas canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
                     render::Painter painter(canvas);
                     painter.ScaleColors({0.0f, 0.0f, canvas.Width(), canvas.Height()}, factor);
-                }
+                });
                 RwCameraEndUpdate(camera);
             }
             return ShowFrameHook().ccall<RwCamera*>(camera);
@@ -77,18 +80,14 @@ namespace parallax::sa::brightness
 
     void Install()
     {
-        ShowFrameHook() = safetyhook::create_inline(reinterpret_cast<void*>(kShowFrame),
-                                                    reinterpret_cast<void*>(&ShowFrame));
-        if (!ShowFrameHook())
+        if (!hooks::Create(ShowFrameHook(), kShowFrame, reinterpret_cast<void*>(&ShowFrame), "RsCameraShowRaster"))
         {
             // The game's own gamma is left alone, so the setting still works where gamma does.
             log::Warning("Couldn't hook RsCameraShowRaster: brightness changes only the monitor's gamma");
             return;
         }
 
-        SetGammaHook() = safetyhook::create_inline(reinterpret_cast<void*>(kSetGamma),
-                                                   reinterpret_cast<void*>(&SetGamma));
-        if (!SetGammaHook())
+        if (!hooks::Create(SetGammaHook(), kSetGamma, reinterpret_cast<void*>(&SetGamma), "CGamma::SetGamma"))
         {
             log::Warning("Couldn't hook CGamma::SetGamma: brightness may change twice in full screen");
         }

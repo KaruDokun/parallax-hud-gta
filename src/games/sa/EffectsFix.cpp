@@ -7,6 +7,7 @@
 #include <cstdint>
 
 #include "core/Log.h"
+#include "games/sa/Hooks.h"
 
 namespace parallax::sa::effects_fix
 {
@@ -33,8 +34,7 @@ namespace parallax::sa::effects_fix
 
     void Install()
     {
-        ResetHook() = safetyhook::create_inline(reinterpret_cast<void*>(kReset), reinterpret_cast<void*>(&Reset));
-        if (!ResetHook())
+        if (!hooks::Create(ResetHook(), kReset, reinterpret_cast<void*>(&Reset), "Fx_c::Reset"))
         {
             log::Warning("Couldn't hook Fx_c::Reset: with mods for effects, loading a save can crash the game");
         }

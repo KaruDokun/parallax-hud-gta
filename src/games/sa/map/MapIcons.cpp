@@ -148,7 +148,7 @@ namespace parallax::sa::map_icons
     void Install()
     {
         // The texture belongs to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit([] { Current() = {}; });
+        game_loop::BeforeExit("freeing the icons of the map", [] { Current() = {}; });
     }
 
     void Draw(Painter& painter, std::span<const Icon> icons, bool still)

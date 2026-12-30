@@ -38,14 +38,13 @@ namespace parallax::sa::screen_background
         Silhouettes() = render::Image::Load(AssetDirectory() / "ui" / "settings-silhouettes.png");
 
         // The texture belongs to RenderWare and must be freed before it shuts down.
-        game_loop::BeforeExit(
-            []
+        game_loop::BeforeExit("freeing the background of the screens", []
+        {
+            if (Silhouettes())
             {
-                if (Silhouettes())
-                {
-                    Silhouettes()->ReleaseTexture();
-                }
-            });
+                Silhouettes()->ReleaseTexture();
+            }
+        });
     }
 
     void Draw(render::Painter& painter, float opacity, float silhouettes)

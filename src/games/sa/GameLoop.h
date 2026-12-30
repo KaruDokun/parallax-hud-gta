@@ -16,12 +16,18 @@ namespace parallax::sa::game_loop
     // Call once, after the game version check. Handlers can be added before and after it.
     void Install();
 
+    // Every handler has a name for the log, a literal that says what it does: "reading the keys". An error in one stops only
+    // this one (see core/Guard.h).
+
     // Runs before the game reads its keys.
-    void BeforeFrame(Handler handler);
+    void BeforeFrame(const char* name, Handler handler);
     // Runs when the world has moved on, and before it is drawn.
-    void AfterFrame(Handler handler);
+    void AfterFrame(const char* name, Handler handler);
 
     // Runs once when the game closes, while RenderWare and Direct3D are still there. Everything on the video card has to
     // be freed now.
-    void BeforeExit(Handler handler);
+    void BeforeExit(const char* name, Handler handler);
+
+    // True from then on.
+    bool HasClosed();
 }
