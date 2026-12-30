@@ -387,9 +387,11 @@ namespace parallax::sa::settings_screen
             y = widgets::DrawParagraph(painter, {left, underline + 28.0f}, width, Tr(option.description),
                                        {fonts::Text(), kDescriptionSize, kWhite.Faded(opacity), 0.0f},
                                        kDescriptionLineHeight);
-            if (!option.note.english.empty())
+            const bool explains = !game_settings::IsAvailable(option) && !option.unavailable.english.empty();
+            const Text& note = explains ? option.unavailable : option.note;
+            if (!note.english.empty())
             {
-                widgets::DrawParagraph(painter, {left, y + 16.0f}, width, Tr(option.note),
+                widgets::DrawParagraph(painter, {left, y + 16.0f}, width, Tr(note),
                                        {fonts::TextMedium(), kDescriptionSize, kNote.Faded(opacity), 0.0f},
                                        kDescriptionLineHeight);
             }

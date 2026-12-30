@@ -45,6 +45,8 @@ namespace parallax::sa::game_settings
         Text note{};
         // When it returns false the option is shown dimmed and can't be changed. nullptr: always available.
         bool (*available)() = nullptr;
+        // Why it isn't, in place of the note. Empty: the note stays.
+        Text unavailable{};
 
         // For choices known only while the game runs, such as the screen's resolutions: how many there
         // are and what each is called. They replace `choices`.

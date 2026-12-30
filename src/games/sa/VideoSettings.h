@@ -10,6 +10,10 @@
 
 namespace parallax::sa::video_settings
 {
+    // The mod Windowed Mode decides how large the picture is. If the game changes its video mode then, the window gets
+    // larger than the screen, or so small that it can't be seen any more.
+    bool IsWindowSetByMod();
+
     // The resolutions the game offers, from small to large.
     int ResolutionCount();
     std::string ResolutionLabel(int index); // "1920 × 1080"
