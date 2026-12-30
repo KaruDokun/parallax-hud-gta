@@ -42,7 +42,7 @@ You need GTA San Andreas **1.0 US**. With any other version the mod stays off an
 
 ### Known issues
 
-- Gamepads are new, and the author has none. If you have one, please tell how it went: [#137](https://github.com/anc1eeent/parallax-hud-gta/issues/137).
+- Of all gamepads only a DualSense was tested. If you have an Xbox gamepad or use GInput, please tell how it went: [#137](https://github.com/anc1eeent/parallax-hud-gta/issues/137).
 - On SA-MP servers the pause menu has only the map, without the other tabs.
 - Icons of More Radar Icons and similar mods don't show on the 3D map yet.
 - With the mod Windowed Mode the resolution can't be changed in the settings: that mod sets the size of the window.
