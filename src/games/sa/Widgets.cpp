@@ -7,6 +7,7 @@
 
 #include "core/render/Color.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/Multiplayer.h"
 
 namespace parallax::sa::widgets
 {
@@ -106,8 +107,10 @@ namespace parallax::sa::widgets
         constexpr float kBottomSize = 120.0f;
         constexpr float kBottomOffset = 52.0f;
         const float scale = height / (kBottomOffset + bottom->CapHeight(kBottomSize));
-        painter.DrawString(topLeft, "GRAND THEFT AUTO", {top, kTopSize * scale, kWhite.Faded(opacity), 0.12f});
-        painter.DrawString({topLeft.x, topLeft.y + kBottomOffset * scale}, "SAN ANDREAS",
+        const bool online = multiplayer::IsActive();
+        painter.DrawString(topLeft, online ? "SAN ANDREAS" : "GRAND THEFT AUTO",
+                           {top, kTopSize * scale, kWhite.Faded(opacity), 0.12f});
+        painter.DrawString({topLeft.x, topLeft.y + kBottomOffset * scale}, online ? "MULTIPLAYER" : "SAN ANDREAS",
                            {bottom, kBottomSize * scale, kWhite.Faded(opacity), 0.02f});
     }
 

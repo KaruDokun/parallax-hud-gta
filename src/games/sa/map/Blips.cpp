@@ -14,7 +14,7 @@
 #include <cstdint>
 #include <format>
 #include <optional>
-#include <utility>
+#include <tuple>
 
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
@@ -146,6 +146,26 @@ namespace parallax::sa::blips
             return localization::GameName(std::format("LG_{:02}", number));
         }
 
+        // SA-MP marks everyone and every vehicle nearby in the same way as a mission marks its targets. In a mission
+        // they would be friends and threats.
+        void DescribeOnline(const tRadarTrace& trace, Blip& blip)
+        {
+            static constexpr localization::Text kPlayer{"Player", "Joueur", "Spieler", "Giocatore", "Jugador",
+                                                        "Гравець", "Игрок"};
+            static constexpr localization::Text kVehicle{"Vehicle", "Véhicule", "Fahrzeug", "Veicolo", "Vehículo",
+                                                         "Транспорт", "Транспорт"};
+            if (trace.m_nBlipType == BLIP_CHAR)
+            {
+                blip.name = localization::Tr(kPlayer);
+                blip.size = 0.62f;
+            }
+            else if (trace.m_nBlipType == BLIP_CAR)
+            {
+                blip.name = localization::Tr(kVehicle);
+                blip.size = 0.42f;
+            }
+        }
+
         // The game gives its colors as 0xRRGGBBAA. They are made for a small radar, and a little darker than this map.
         Color MarkColor(const tRadarTrace& trace)
         {
@@ -268,10 +288,15 @@ namespace parallax::sa::blips
                 blip.shape = Shape::Diamond;
                 blip.color = MarkColor(trace);
                 blip.name = LegendText(NameOfColoredMark(trace));
+                if (multiplayer::IsActive())
+                {
+                    DescribeOnline(trace, blip);
+                }
             }
         }
-        // What a mission wants comes before everything else.
-        std::ranges::stable_sort(blips, {}, [](const Blip& blip) { return std::pair(blip.sprite != 0, blip.section); });
+        // What a mission wants comes before everything else, and the small marks come last.
+        std::ranges::stable_sort(blips, {}, [](const Blip& blip)
+                                 { return std::tuple(blip.IsSmall(), blip.sprite != 0, blip.section); });
         return blips;
     }
 }

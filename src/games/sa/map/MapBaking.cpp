@@ -20,6 +20,7 @@
 #include "core/bake/Workers.h"
 #include "core/map/SceneFormat.h"
 #include "games/sa/GameLoop.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/bake/Baker.h"
 
 namespace parallax::sa::map_baking
@@ -95,8 +96,9 @@ namespace parallax::sa::map_baking
 
             bool AreTooMany() const
             {
-                constexpr int kMost = 3;
-                return count_ >= kMost;
+                // SA-MP ends the game without a word, so there it may also have been the player who left.
+                const int most = multiplayer::IsActive() ? 10 : 3;
+                return count_ >= most;
             }
 
             void Begin() const

@@ -91,6 +91,10 @@ namespace parallax::sa
             Mark& mark = marks_[i];
             mark.apart = std::numeric_limits<float>::max();
             mark.aside = 0;
+            if (blips_[i].IsSmall()) // stays where it is, whatever else is there
+            {
+                continue;
+            }
             for (std::size_t j = 0; j < i; ++j)
             {
                 if (!marks_[j].shown)
@@ -112,10 +116,10 @@ namespace parallax::sa
 
     render::Rect MapMarks::AreaOf(const Placed& placed) const
     {
-        constexpr float kHalf = map_icons::kWidth * 0.5f;
+        const float half = map_icons::kWidth * 0.5f * blips_[placed.index].size;
         const bool tip = HasTip(blips_[placed.index]);
-        return {placed.place.x - kHalf, placed.place.y - (tip ? map_icons::kHeight : kHalf), placed.place.x + kHalf,
-                placed.place.y + (tip ? 0.0f : kHalf)};
+        return {placed.place.x - half, placed.place.y - (tip ? map_icons::kHeight : half), placed.place.x + half,
+                placed.place.y + (tip ? 0.0f : half)};
     }
 
     void MapMarks::Update(const Projection& projection, std::optional<Vec2> cursor, std::span<const render::Rect> texts,
@@ -178,7 +182,7 @@ namespace parallax::sa
             const Mark& mark = marks_[placed.index];
             const float height = HasTip(blips_[placed.index]) ? map_icons::kSignHeight * mark.grown : 0.0f;
             const float distance = std::hypot(cursor.x - placed.place.x, cursor.y - (placed.place.y - height));
-            const float reach = std::lerp(kSquareReach, kIconReach, mark.grown);
+            const float reach = std::lerp(kSquareReach, kIconReach, mark.grown) * blips_[placed.index].size;
             if (mark.shown && mark.opacity > 0.5f && distance < reach && distance < nearest)
             {
                 nearest = distance;
@@ -219,7 +223,7 @@ namespace parallax::sa
         for (const Placed& placed : placed_)
         {
             const Mark& mark = marks_[placed.index];
-            if (mark.shown && mark.icon)
+            if (mark.shown && mark.icon && !blips_[placed.index].IsSmall()) // names may cover the small ones
             {
                 areas.push_back(AreaOf(placed));
             }
@@ -241,7 +245,8 @@ namespace parallax::sa
             }
             if (mark.grown > 0.0f)
             {
-                icons.push_back({placed.place, blip.shape, blip.color, blip.sprite, std::lerp(0.4f, 1.0f, mark.grown),
+                icons.push_back({placed.place, blip.shape, blip.color, blip.sprite,
+                                 std::lerp(0.4f, 1.0f, mark.grown) * blip.size,
                                  std::min(mark.grown * 2.0f, 1.0f) * mark.opacity});
             }
         }
@@ -250,7 +255,7 @@ namespace parallax::sa
             // Pointing at a small square shows what it is.
             const Placed& placed = placed_[*pointed_];
             const Blip& blip = blips_[placed.index];
-            icons.push_back({placed.place, blip.shape, blip.color, blip.sprite, kPointedSize});
+            icons.push_back({placed.place, blip.shape, blip.color, blip.sprite, kPointedSize * blip.size});
         }
         map_icons::Draw(painter, icons, still);
     }

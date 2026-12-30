@@ -588,16 +588,30 @@ namespace parallax::sa::pause_menu
                 "ВИЙТИ З ГРИ? НЕЗБЕРЕЖЕНИЙ ПРОГРЕС БУДЕ ВТРАЧЕНО.",
                 "ВЫЙТИ ИЗ ИГРЫ? НЕСОХРАНЁННЫЙ ПРОГРЕСС БУДЕТ ПОТЕРЯН."};
 
+            static constexpr Text kLeaveQuestion{
+                "LEAVE THE SERVER AND QUIT TO DESKTOP?",
+                "QUITTER LE SERVEUR ET REVENIR AU BUREAU\u00A0?",
+                "DEN SERVER VERLASSEN UND ZUM DESKTOP BEENDEN?",
+                "LASCIARE IL SERVER E USCIRE AL DESKTOP?",
+                "¿ABANDONAR EL SERVIDOR Y SALIR AL ESCRITORIO?",
+                "ПОКИНУТИ СЕРВЕР І ВИЙТИ З ГРИ?",
+                "ПОКИНУТЬ СЕРВЕР И ВЫЙТИ ИЗ ИГРЫ?"};
+
             static constexpr std::array<Prompt, 2> kMain{{{kSelect, "ENTER"}, {kResume, "ESC"}}};
             static constexpr std::array<Prompt, 2> kPage{{{kSelect, "ENTER"}, {kBack, "BACKSPACE"}}};
             static constexpr std::array<Prompt, 3> kNewGame{{{kNewGameQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
             static constexpr std::array<Prompt, 3> kQuit{{{kQuitQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
+            static constexpr std::array<Prompt, 3> kLeave{{{kLeaveQuestion}, {kYes, "ENTER"}, {kNo, "BACKSPACE"}}};
 
             switch (gState.question)
             {
             case Question::NewGame:
                 return kNewGame;
             case Question::QuitGame:
+                if (multiplayer::IsActive())
+                {
+                    return kLeave;
+                }
                 return kQuit;
             case Question::None:
                 break;

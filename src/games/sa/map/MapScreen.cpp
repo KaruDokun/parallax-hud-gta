@@ -312,7 +312,8 @@ namespace parallax::sa::map_screen
             {
                 FrontEndMenuManager.m_bPrefsVsync = *state.savedLimiter;
             }
-            if (state.open && FrontEndMenuManager.m_bMenuActive)
+            // SA-MP would show its chat over the map as soon as no menu is open.
+            if (state.open && FrontEndMenuManager.m_bMenuActive && !multiplayer::IsActive())
             {
                 state.menuHidden = true;
                 FrontEndMenuManager.m_bMenuActive = false;
