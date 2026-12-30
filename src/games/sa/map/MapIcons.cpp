@@ -14,6 +14,7 @@
 #include "core/Module.h"
 #include "core/render/Image.h"
 #include "core/render/Pixels.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::map_icons
 {
@@ -147,7 +148,7 @@ namespace parallax::sa::map_icons
     void Install()
     {
         // The texture belongs to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += [] { Current() = {}; };
+        game_loop::BeforeExit([] { Current() = {}; });
     }
 
     void Draw(Painter& painter, std::span<const Icon> icons, bool still)

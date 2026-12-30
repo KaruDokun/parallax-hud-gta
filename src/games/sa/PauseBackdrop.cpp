@@ -13,6 +13,7 @@
 #include "core/render/Image.h"
 #include "core/render/Pixels.h"
 #include "games/sa/FrameCapture.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::pause_backdrop
 {
@@ -93,7 +94,7 @@ namespace parallax::sa::pause_backdrop
         // After the world and its post effects, before the HUD.
         plugin::Events::renderEffectsEvent += [] { TakeFrame(); };
         // The textures belong to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += [] { Release(); };
+        game_loop::BeforeExit([] { Release(); });
     }
 
     void Request()

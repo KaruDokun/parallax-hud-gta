@@ -26,6 +26,7 @@
 #include "core/map/Scene.h"
 #include "core/render/Canvas.h"
 #include "core/render/Painter.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/Multiplayer.h"
@@ -498,13 +499,14 @@ namespace parallax::sa::map_screen
             }
             state.renderer.ReleaseVideoMemory();
         };
-        plugin::Events::shutdownRwEvent += []
-        {
-            State& state = Current();
-            state.open = false;
-            state.renderer.ReleaseVideoMemory();
-            state.scene.reset();
-        };
+        game_loop::BeforeExit(
+            []
+            {
+                State& state = Current();
+                state.open = false;
+                state.renderer.ReleaseVideoMemory();
+                state.scene.reset();
+            });
     }
 
     bool Open()

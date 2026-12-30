@@ -16,6 +16,7 @@
 #include "core/render/Image.h"
 #include "games/sa/ButtonPicture.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/GamepadActions.h"
 #include "games/sa/Localization.h"
 #include "games/sa/MenuKeys.h"
@@ -152,16 +153,17 @@ namespace parallax::sa::gamepad_picture
         All().xbox = render::Image::Load(folder / "gamepad-xbox.png");
         All().playStation = render::Image::Load(folder / "gamepad-playstation.png");
         // The textures belong to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += []
-        {
-            for (const render::Image* image : {All().xbox.get(), All().playStation.get()})
+        game_loop::BeforeExit(
+            []
             {
-                if (image)
+                for (const render::Image* image : {All().xbox.get(), All().playStation.get()})
                 {
-                    image->ReleaseTexture();
+                    if (image)
+                    {
+                        image->ReleaseTexture();
+                    }
                 }
-            }
-        };
+            });
     }
 
     void Draw(Painter& painter, const Rect& area, const Situation& situation, float scale, float opacity)

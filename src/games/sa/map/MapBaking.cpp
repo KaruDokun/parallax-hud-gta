@@ -262,7 +262,7 @@ namespace parallax::sa::map_baking
                 state.failure = Failure::Other;
             }
         });
-        plugin::Events::shutdownRwEvent += [] { Stop(); };
+        game_loop::BeforeExit([] { Stop(); });
     }
 
     std::optional<fs::path> SceneFile()

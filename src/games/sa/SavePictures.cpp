@@ -18,6 +18,7 @@
 #include "core/render/Image.h"
 #include "core/render/Pixels.h"
 #include "games/sa/FrameCapture.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/SaveInfo.h"
 #include "games/sa/Scenes.h"
@@ -136,7 +137,7 @@ namespace parallax::sa::save_pictures
             ReleaseTextures();
         };
         // The textures belong to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += [] { ReleaseTextures(); };
+        game_loop::BeforeExit([] { ReleaseTextures(); });
     }
 
     void Update(const startup::SaveSlot& save)

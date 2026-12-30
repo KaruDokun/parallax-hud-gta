@@ -8,6 +8,7 @@
 #include <RenderWare.h>
 
 #include "core/render/CrossFade.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::page_fade
 {
@@ -24,7 +25,7 @@ namespace parallax::sa::page_fade
     void Install()
     {
         plugin::Events::d3dLostEvent += [] { Release(); };
-        plugin::Events::shutdownRwEvent += [] { Release(); };
+        game_loop::BeforeExit([] { Release(); });
     }
 
     void Finish(int page)

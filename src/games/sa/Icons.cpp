@@ -9,6 +9,7 @@
 
 #include "core/Module.h"
 #include "core/render/Image.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::icons
 {
@@ -42,19 +43,20 @@ namespace parallax::sa::icons
         }
 
         // The textures belong to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += []
-        {
-            for (const Pictures& pictures : All())
+        game_loop::BeforeExit(
+            []
             {
-                for (const render::Image* image : {pictures.outlined.get(), pictures.filled.get()})
+                for (const Pictures& pictures : All())
                 {
-                    if (image)
+                    for (const render::Image* image : {pictures.outlined.get(), pictures.filled.get()})
                     {
-                        image->ReleaseTexture();
+                        if (image)
+                        {
+                            image->ReleaseTexture();
+                        }
                     }
                 }
-            }
-        };
+            });
     }
 
     void Draw(render::Painter& painter, const render::Rect& rect, Icon icon, bool filled, render::Color color)

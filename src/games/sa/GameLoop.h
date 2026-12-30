@@ -3,6 +3,9 @@
 //
 // The event of plugin-sdk for this changes the one call of that function. SA-MP writes its own call over it, and the mod
 // then never hears of a frame again. So the function itself is hooked here, and it doesn't matter who calls it.
+//
+// The end of the game is here too, for a similar reason: under SA-MP the game never comes to the point where it shuts
+// RenderWare down.
 
 #pragma once
 
@@ -17,4 +20,8 @@ namespace parallax::sa::game_loop
     void BeforeFrame(Handler handler);
     // Runs when the world has moved on, and before it is drawn.
     void AfterFrame(Handler handler);
+
+    // Runs once when the game closes, while RenderWare and Direct3D are still there. Everything on the video card has to
+    // be freed now.
+    void BeforeExit(Handler handler);
 }

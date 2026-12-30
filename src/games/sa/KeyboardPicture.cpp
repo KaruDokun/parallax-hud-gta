@@ -12,6 +12,7 @@
 #include "core/Module.h"
 #include "core/render/Image.h"
 #include "games/sa/Fonts.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::keyboard_picture
 {
@@ -283,22 +284,23 @@ namespace parallax::sa::keyboard_picture
         All().sides[rsMOUSERIGHTBUTTON - 1] = render::Image::Load(folder / "mouse-right-side.png");
 
         // The textures belong to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += []
-        {
-            const auto release = [](const std::unique_ptr<render::Image>& image)
+        game_loop::BeforeExit(
+            []
             {
-                if (image)
+                const auto release = [](const std::unique_ptr<render::Image>& image)
                 {
-                    image->ReleaseTexture();
-                }
-            };
-            release(All().mouse);
-            release(All().body);
-            release(All().side);
-            std::ranges::for_each(All().buttons, release);
-            std::ranges::for_each(All().sides, release);
-            std::ranges::for_each(All().icons, release);
-        };
+                    if (image)
+                    {
+                        image->ReleaseTexture();
+                    }
+                };
+                release(All().mouse);
+                release(All().body);
+                release(All().side);
+                std::ranges::for_each(All().buttons, release);
+                std::ranges::for_each(All().sides, release);
+                std::ranges::for_each(All().icons, release);
+            });
     }
 
     float KeyboardHeight(float width)

@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "core/Module.h"
+#include "games/sa/GameLoop.h"
 
 namespace parallax::sa::fonts
 {
@@ -76,7 +77,7 @@ namespace parallax::sa::fonts
 
         // Atlas textures belong to RenderWare and must be freed before it shuts down; the fonts
         // themselves live until the mod is unloaded.
-        plugin::Events::shutdownRwEvent += [] { ReleaseAtlases(); };
+        game_loop::BeforeExit([] { ReleaseAtlases(); });
     }
 
     void ReleaseAtlases()

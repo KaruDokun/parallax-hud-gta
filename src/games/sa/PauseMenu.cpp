@@ -27,6 +27,7 @@
 #include "core/render/Painter.h"
 #include "games/sa/BriefPage.h"
 #include "games/sa/CjPage.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Loading.h"
@@ -1066,7 +1067,7 @@ namespace parallax::sa::pause_menu
     {
         pause_backdrop::Install();
         // A model of the open CJ tab belongs to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += [] { cj_page::Close(); };
+        game_loop::BeforeExit([] { cj_page::Close(); });
 
         // Drawing and input only work together. If either can't be replaced, the stock pause menu stays.
         if (!Hook(DrawBackgroundHook(), kDrawBackground, reinterpret_cast<void*>(&DrawBackground),

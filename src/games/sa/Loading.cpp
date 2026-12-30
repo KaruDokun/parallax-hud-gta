@@ -27,6 +27,7 @@
 #include "core/render/Image.h"
 #include "core/render/Pixels.h"
 #include "games/sa/FrameCapture.h"
+#include "games/sa/GameLoop.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/LoadingView.h"
 #include "games/sa/Localization.h"
@@ -484,7 +485,7 @@ namespace parallax::sa::loading
         plugin::Events::reInitGameEvent.after += [] { OnWorldReady(); };
 
         // The texture belongs to RenderWare and must be freed before it shuts down.
-        plugin::Events::shutdownRwEvent += [] { Current().reset(); };
+        game_loop::BeforeExit([] { Current().reset(); });
     }
 
     void ShowSave(int slot, Arrival arrival)
