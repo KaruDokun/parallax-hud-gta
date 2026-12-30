@@ -607,15 +607,25 @@ namespace parallax::sa::controls_tab
                 "Если какие-то кнопки в игре не работают, поставьте бесплатный мод GInput: сама игра почти не знает геймпадов.",
                 "Se algum botão não funcionar no jogo, use o mod gratuito GInput: o jogo em si quase não conhece "
                 "controles."};
+            static constexpr Text kNotConnected{
+                "No gamepad is connected. The menus show its buttons as soon as you press one.",
+                "Aucune manette n'est connectée. Les menus affichent ses boutons dès que vous en pressez un.",
+                "Kein Gamepad ist angeschlossen. Die Menüs zeigen seine Tasten, sobald du eine drückst.",
+                "Nessun controller è collegato. I menu mostrano i suoi pulsanti appena ne premi uno.",
+                "No hay ningún mando conectado. Los menús muestran sus botones en cuanto pulsas uno.",
+                "Геймпад не підключено. Меню покажуть його кнопки, щойно ви натиснете одну з них.",
+                "Геймпад не подключён. Меню покажут его кнопки, как только вы нажмёте одну из них.",
+                "Nenhum controle está conectado. Os menus mostram os botões dele assim que você apertar um."};
             const float right = painter.GetCanvas().Width() - 40.0f;
             const Rect area{frame.left - 50.0f * frame.scale, frame.Y(kTitleTop + 60.0f), right, frame.Y(900.0f)};
             const float center = (area.left + area.right) * 0.5f;
             const float pictureTop = (area.top + area.bottom) * 0.5f - 215.0f * frame.scale;
             DrawSituationName(painter, frame, center, pictureTop, opacity);
             gamepad_picture::Draw(painter, area, CurrentSituation(), frame.scale, opacity);
-            if (menu_keys::GamepadKind() != menu_keys::Kind::GInput)
+            const menu_keys::Kind kind = menu_keys::GamepadKind();
+            if (kind != menu_keys::Kind::GInput)
             {
-                painter.DrawString({center, area.bottom + 6.0f}, Tr(kHint),
+                painter.DrawString({center, area.bottom + 6.0f}, Tr(kind == menu_keys::Kind::None ? kNotConnected : kHint),
                                    {fonts::Text(), 22.0f * frame.scale, kWhite.WithAlpha(200).Faded(opacity), 0.0f},
                                    TextAlign::Center);
             }

@@ -120,6 +120,10 @@ Everything that makes the 3D map has unit tests: `src/core/files`, `src/core/bak
   The Release build of it is several times faster than the Debug one, and a Debug build of the mod uses the finished file. This saves waiting for the first start of a Debug build.
 - A Debug build has a form for writing down flaws. Point the ring at the flaw and press **M**, choose the kind and the priority with the arrow keys, type what is wrong, and press **Enter**. Every report is a picture with the text above it, `ParallaxHUD\bugs\bug-001.png` next to the ASI, and a line in `bugs.jsonl` with the exact view of the camera. **F11** shows the speed and the place that the camera looks at.
 
+## Trying a gamepad without one
+
+In a Debug build **F4** turns the keyboard into a gamepad, and F4 again turns it back. The arrows are the D-pad, W A S D and I J K L the sticks, Enter is A, Backspace B, Del X, R Y, Q and E are LB and RB, 1 and 2 the triggers, and P is Start. The menus show the buttons of a gamepad then; the setting **Button Icons** chooses between Xbox and PlayStation. It doesn't replace a test with a real gamepad: nothing goes through Windows or the game here.
+
 ## Code style
 
 - [`.editorconfig`](.editorconfig) sets encoding, line endings and indentation. Visual Studio supports it out of the box; VS Code needs the *EditorConfig for VS Code* extension.

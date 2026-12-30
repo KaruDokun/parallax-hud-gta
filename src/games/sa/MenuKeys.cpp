@@ -20,6 +20,7 @@
 #include "core/Log.h"
 #include "core/Module.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/TestGamepad.h"
 
 namespace parallax::sa::menu_keys
 {
@@ -133,6 +134,14 @@ namespace parallax::sa::menu_keys
         std::optional<Reading> Read()
         {
             State& state = Current();
+#if defined(DEBUG)
+            if (std::optional<Reading> reading = test_gamepad::Read())
+            {
+                state.kind = Kind::XInput;
+                state.byGamepad = true; // the prompts change at once, without a press
+                return reading;
+            }
+#endif
             const bool hasGInput = !GInputDirectory().empty();
             if (std::optional<Reading> reading = gamepad::ReadXInput())
             {

@@ -255,6 +255,7 @@
     <ClCompile Include="Stats.cpp" />
     <ClCompile Include="StatsPage.cpp" />
     <ClCompile Include="Tabs.cpp" />
+    <ClCompile Include="TestGamepad.cpp" />
     <ClCompile Include="Translations.cpp" />
     <ClCompile Include="VideoSettings.cpp" />
     <ClCompile Include="Widgets.cpp" />
@@ -347,6 +348,7 @@
     <ClInclude Include="Stats.h" />
     <ClInclude Include="StatsPage.h" />
     <ClInclude Include="Tabs.h" />
+    <ClInclude Include="TestGamepad.h" />
     <ClInclude Include="Translations.h" />
     <ClInclude Include="VideoSettings.h" />
     <ClInclude Include="Widgets.h" />

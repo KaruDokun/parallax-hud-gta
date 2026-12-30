@@ -45,6 +45,10 @@ namespace parallax::input
     // True while any key or mouse button is held down.
     bool AnythingDown();
 
+    // As if this key weren't there in this frame. For tests that use a key for something else (see TestGamepad.h of San
+    // Andreas).
+    void Hide(int key);
+
     // Forgets this frame's presses, also those of the gamepad, the typed text and the wheel. A screen that opens or
     // closes another screen calls it, so the key that did it doesn't act again on the next screen in the same frame.
     void Consume();

@@ -205,6 +205,15 @@ namespace parallax::input
         return Keys().typed;
     }
 
+    void Hide(int key)
+    {
+        if (IsValid(key))
+        {
+            State& keys = Keys();
+            keys.down[key] = keys.pressed[key] = keys.repeated[key] = keys.released[key] = false;
+        }
+    }
+
     void Consume()
     {
         State& keys = Keys();
