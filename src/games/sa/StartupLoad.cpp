@@ -24,6 +24,7 @@
 #include "core/Log.h"
 #include "games/sa/GameStart.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseMenu.h"
 #include "games/sa/SaveInfo.h"
@@ -175,6 +176,12 @@ namespace parallax::sa::startup
             if (gDecision != Decision::Pending)
             {
                 return gDecision;
+            }
+
+            // SA-MP loads a world itself and connects it to the server.
+            if (multiplayer::IsActive())
+            {
+                return gDecision = Decision::StockMenu;
             }
 
             // Holding Ctrl at startup keeps the stock start menu, for testing and as an escape hatch.

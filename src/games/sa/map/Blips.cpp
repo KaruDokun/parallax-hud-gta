@@ -18,6 +18,7 @@
 
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/Multiplayer.h"
 
 namespace parallax::sa::blips
 {
@@ -219,7 +220,7 @@ namespace parallax::sa::blips
         bool IsDiscovered(const tRadarTrace& trace, const CVector& place)
         {
             constexpr int kMostOfTheState = 80; // of 100 squares
-            return !trace.m_bShortRange || !mod_settings::MapFog() ||
+            return !trace.m_bShortRange || !mod_settings::MapFog() || multiplayer::IsActive() ||
                    CTheZones::TotalNumberExploredTerritories > kMostOfTheState ||
                    CTheZones::GetCurrentZoneLockedOrUnlocked(place.x, place.y);
         }

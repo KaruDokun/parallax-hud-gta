@@ -27,6 +27,7 @@
 #include "core/render/Painter.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/Widgets.h"
 #include "games/sa/map/BugReport.h"
 #include "games/sa/map/GameInfo.h"
@@ -153,7 +154,7 @@ namespace parallax::sa::map_screen
             {
                 prompts.push_back({kTurn, "Q / E"});
             }
-            if (state.overlay.HasTerritories())
+            if (state.overlay.HasTerritories() && !multiplayer::IsActive())
             {
                 prompts.push_back({mod_settings::MapTerritories() ? kHideTerritories : kShowTerritories, "G"});
             }
@@ -395,7 +396,8 @@ namespace parallax::sa::map_screen
         state.texts.clear();
         const map::HeightGrid& ground = state.scene->heights.surface;
         state.districts.Read(ground);
-        if (mod_settings::MapFog())
+        const bool online = multiplayer::IsActive();
+        if (mod_settings::MapFog() && !online)
         {
             state.fog.Read(game_info::MarksHidden() ? std::nullopt : std::optional(map::GroundPoint{player.x, player.y}));
         }
@@ -403,7 +405,7 @@ namespace parallax::sa::map_screen
         {
             state.fog.Clear();
         }
-        state.overlay.Read(state.districts, ground, state.fog, mod_settings::MapTerritories());
+        state.overlay.Read(state.districts, ground, state.fog, mod_settings::MapTerritories() && !online);
         state.names.Read(state.districts.All(), ground, state.fog);
         state.marks.Read(ground);
         state.index.Fill(state.marks.All(), state.districts, player.x, player.y);

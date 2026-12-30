@@ -28,6 +28,7 @@
 #include "games/sa/GameStart.h"
 #include "games/sa/LoadScreen.h"
 #include "games/sa/Localization.h"
+#include "games/sa/Multiplayer.h"
 #include "games/sa/Panorama.h"
 #include "games/sa/PauseBackdrop.h"
 #include "games/sa/PauseMenuView.h"
@@ -112,6 +113,10 @@ namespace parallax::sa::pause_menu
              Action::QuitGame,
              6},
         }};
+        // On a server there is no game to load and none to start again.
+        constexpr std::array<Item, 5> kMultiplayerItems{kMainItems[0], kMainItems[2], kMainItems[3], kMainItems[4],
+                                                        kMainItems[5]};
+        static_assert(kMainItems[1].action == Action::OpenGame);
 
         constexpr Text kGameHeading{"Game", "Partie", "Spiel", "Partita", "Partida", "Гра", "Игра"};
         // Saves are deleted on the Load Game screen.
@@ -225,6 +230,10 @@ namespace parallax::sa::pause_menu
             {
                 return kGameItems;
             }
+            if (multiplayer::IsActive())
+            {
+                return kMultiplayerItems;
+            }
             return kMainItems;
         }
 
@@ -238,7 +247,7 @@ namespace parallax::sa::pause_menu
         // The place of an item of the main page on the stock pause page.
         int StockEntryOf(Action action)
         {
-            return kMainItems[static_cast<std::size_t>(
+            return Items(Page::Main)[static_cast<std::size_t>(
                                   FindRow(Page::Main, [action](const Item& item) { return item.action == action; }))]
                 .stockEntry;
         }
