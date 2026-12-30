@@ -26,6 +26,7 @@
 #include "games/sa/StartupLoad.h"
 #include "games/sa/map/MapBaking.h"
 #include "games/sa/map/MapScreen.h"
+#include "games/sa/map/ServerZones.h"
 
 namespace
 {
@@ -70,6 +71,7 @@ namespace
             parallax::sa::settings_screen::Install();
             parallax::sa::map_baking::Install();
             parallax::sa::map_screen::Install();
+            parallax::sa::server_zones::Install();
             parallax::sa::pause_menu::Install();
 #if defined(DEBUG)
             parallax::sa::render_test::Install();

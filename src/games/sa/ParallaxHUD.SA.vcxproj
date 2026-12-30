@@ -222,6 +222,7 @@
     <ClCompile Include="map\MapScreen.cpp" />
     <ClCompile Include="map\MapTools.cpp" />
     <ClCompile Include="map\MapView.cpp" />
+    <ClCompile Include="map\ServerZones.cpp" />
     <ClCompile Include="map\Territories.cpp" />
     <ClCompile Include="Panorama.cpp" />
     <ClCompile Include="PauseBackdrop.cpp" />
@@ -304,6 +305,7 @@
     <ClInclude Include="map\MapTools.h" />
     <ClInclude Include="map\MapView.h" />
     <ClInclude Include="map\Projection.h" />
+    <ClInclude Include="map\ServerZones.h" />
     <ClInclude Include="map\Territories.h" />
     <ClInclude Include="Panorama.h" />
     <ClInclude Include="PauseBackdrop.h" />

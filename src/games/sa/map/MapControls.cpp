@@ -19,7 +19,6 @@
 #include "core/Input.h"
 #include "core/render/Canvas.h"
 #include "games/sa/ModSettings.h"
-#include "games/sa/Multiplayer.h"
 #include "games/sa/map/GameInfo.h"
 #include "games/sa/map/MapState.h"
 #include "games/sa/map/MapTools.h"
@@ -75,7 +74,7 @@ namespace parallax::sa::map_screen
 
         void ToggleTerritories(State& state)
         {
-            if (state.overlay.HasTerritories() && !multiplayer::IsActive())
+            if (state.overlay.HasTerritories())
             {
                 const bool show = !mod_settings::MapTerritories();
                 mod_settings::SetMapTerritories(show);
