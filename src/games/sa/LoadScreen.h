@@ -1,8 +1,9 @@
-// The Load Game screen: all save slots on the left; the selected save's town, mission and time on the right.
+// The Load Game screen: all save slots on the left; the selected save's town, mission and time on the right. In a
+// safehouse the same screen is the Save Game screen.
 //
-// The screen shows the saves, moves the selection and deletes saves. Its host (StartScreen.cpp or PauseMenu.cpp) decides when it is
-// drawn and does the loading. While it is open over the start screen, the panorama behind it moves between towns to take the
-// saves' pictures (see SavePictures.h).
+// The screen shows the saves, moves the selection, asks the questions and deletes saves. Its host (StartScreen.cpp or
+// PauseMenu.cpp) decides when it is drawn and does the loading and saving. While it is open over the start screen, the
+// panorama behind it moves between towns to take the saves' pictures (see SavePictures.h).
 
 #pragma once
 
@@ -16,11 +17,12 @@ namespace parallax::sa::load_screen
     void Install();
 
     // What the screen was opened from. In the pause menu there is progress to lose, so it asks before loading.
-    // Before deleting it always asks.
+    // Before deleting and overwriting it always asks. At a save point the screen saves instead of loading.
     enum class Host
     {
         StartScreen,
         PauseMenu,
+        SavePoint,
     };
 
     // Looks for the saves again and starts from the top of the list, where the most recent one is.
@@ -29,16 +31,21 @@ namespace parallax::sa::load_screen
     // Shows on the save in this slot that the game couldn't load it.
     void MarkDamaged(int slot);
 
+    // What became of a Save. A new save is at the top of the list then, and only Continue is left to do; after a
+    // failure the player can try another slot.
+    void ShowSaved(bool saved);
+
     struct Action
     {
         enum class Kind
         {
             Back,
             Load,
+            Save,
         };
 
         Kind kind = Kind::Back;
-        int slot = 0; // 1-8, for Load
+        int slot = 0; // 1-8, for Load and Save
     };
 
     // What was pressed in this frame, on the keyboard or on the gamepad.
