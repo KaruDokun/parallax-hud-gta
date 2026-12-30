@@ -149,6 +149,12 @@ See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ParallaxHUD is made by **Ivan Fedorchuk**: [GitHub](https://github.com/anc1eeent) · [LibertyCity](https://libertycity.net/user/Ivan+Fedorchuk/)
 
+## Use of AI
+
+Most of the code and documentation is written with [Claude](https://claude.com), an AI assistant. Ivan Fedorchuk decides what the mod does and how it looks, tests it in the game, and is responsible for every release.
+
+If you use AI for a contribution, see [CONTRIBUTING.md](CONTRIBUTING.md#use-of-ai).
+
 ## License
 
 [MIT](LICENSE). plugin-sdk is licensed under zlib.
