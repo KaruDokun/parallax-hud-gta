@@ -128,7 +128,8 @@ The map of San Andreas as one 3D scene in the style of GTA 6: flat from above, t
 **After the release**
 
 - v0.2.1: roads, walls and the coast on the map ✓
-- v0.2.2: the mods of Mod Loader in the settings, and a start menu without the panorama
+- v0.2.2: the mods of Mod Loader in the settings, and a start menu without the panorama ✓
+- v0.2.3: fixes for Proper Shaders and mods for effects, and a map that can be drawn faster
 
 ---
 

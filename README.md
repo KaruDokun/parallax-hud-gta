@@ -28,6 +28,7 @@ The whole state in the style of GTA 6: flat from above, tilting into streets and
 - **Names** of cities and districts, in the language of the game
 - **Gang territories**, shown or hidden with one key
 - **Fog** over the places where you have never been
+- **Faster on slow video cards** with a lower **Map Resolution** in Settings, Graphics
 
 <img src="docs/images/map-route.jpg" alt="Los Santos from above, with a route from Jefferson to Mulholland" width="100%">
 
