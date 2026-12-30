@@ -65,8 +65,11 @@ jobs:
       - name: Check the library
         run: dir third_party\plugin-sdk\output\lib\${{ matrix.sdk_library }}
 
+      # The mod writes the tag and the commit into the first line of its log.
       - name: Build ParallaxHUD
-        run: msbuild src\games\sa\ParallaxHUD.SA.vcxproj -p:Configuration=${{ matrix.configuration }} -p:Platform=Win32 -m
+        run: |
+          $build = "$env:GITHUB_REF_NAME $($env:GITHUB_SHA.Substring(0, 7))"
+          msbuild src\games\sa\ParallaxHUD.SA.vcxproj -p:Configuration=${{ matrix.configuration }} -p:Platform=Win32 "-p:ParallaxBuild=$build" -m
 
       - name: Check the ParallaxHUD build
         run: dir bin\${{ matrix.configuration }}\ParallaxHUD.SA.asi
@@ -85,5 +88,13 @@ jobs:
           path: |
             bin\${{ matrix.configuration }}\ParallaxHUD.SA.asi
             assets\
+          if-no-files-found: 'error'
+
+      # They turn the places in the report of a crash into lines of the code. They only fit this one build.
+      - name: Upload the debug symbols
+        uses: actions/upload-artifact@v7
+        with:
+          name: ParallaxHUD-${{ matrix.configuration }}-symbols
+          path: bin\${{ matrix.configuration }}\ParallaxHUD.SA.pdb
           if-no-files-found: 'error'
 

@@ -92,6 +92,7 @@ jobs:
       contents: write
     env:
       ARCHIVE: ParallaxHUD-${{ github.ref_name }}.zip
+      SYMBOLS: ParallaxHUD-${{ github.ref_name }}-debug-symbols.zip
     steps:
       # The submodule is needed for the licenses of the libraries inside the ASI.
       - name: Check out the repository
@@ -104,6 +105,12 @@ jobs:
         with:
           name: ParallaxHUD-Release
           path: build
+
+      - name: Download the debug symbols
+        uses: actions/download-artifact@v8
+        with:
+          name: ParallaxHUD-Release-symbols
+          path: symbols
 
       - name: Download the release notes
         uses: actions/download-artifact@v8
@@ -134,17 +141,17 @@ jobs:
             $sdk/safetyhook/Zydis.c > "$licenses/Zydis.txt"
           grep -q "Permission is hereby granted" "$licenses/Zydis.txt"
 
-      - name: Make the archive
+      - name: Make the archives
         run: |
-          cd package
-          zip -r "../$ARCHIVE" modloader
+          (cd package && zip -r "../$ARCHIVE" modloader)
+          zip -j "$SYMBOLS" symbols/ParallaxHUD.SA.pdb
 
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE: ${{ needs.check.outputs.candidate }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$ARCHIVE" \
+          gh release create "$GITHUB_REF_NAME" "$ARCHIVE" "$SYMBOLS" \
             --verify-tag \
             --title "ParallaxHUD $GITHUB_REF_NAME" \
             --notes-file notes.md \
