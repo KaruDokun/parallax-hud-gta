@@ -374,6 +374,23 @@ namespace parallax::sa::blips
         {
             return blips;
         }
+        // Every mark the game holds, shown or not, to find where other mods put their places.
+        static bool listed = false;
+        if (!listed)
+        {
+            listed = true;
+            for (unsigned int i = 0; i < MAX_RADAR_TRACES; ++i)
+            {
+                const tRadarTrace& trace = CRadar::ms_RadarTrace[i];
+                if (trace.m_bInUse)
+                {
+                    log::Info("Radar mark {}: sprite {}, type {}, display {}, colour {}, at {:.3f} {:.3f} {:.3f}", i,
+                              static_cast<int>(trace.m_nRadarSprite), static_cast<int>(trace.m_nBlipType),
+                              static_cast<int>(trace.m_nBlipDisplay), static_cast<unsigned int>(trace.m_nColour),
+                              trace.m_vecPos.x, trace.m_vecPos.y, trace.m_vecPos.z);
+                }
+            }
+        }
         for (unsigned int i = 0; i < MAX_RADAR_TRACES; ++i)
         {
             const tRadarTrace& trace = CRadar::ms_RadarTrace[i];
