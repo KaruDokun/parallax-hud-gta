@@ -40,6 +40,8 @@ namespace parallax::sa::blips
         // Of the icon. The players and vehicles of a server are many and stand close together: they are small, take no
         // room from other marks and aren't in the index.
         float size = 1.0f;
+        // A place from places.cfg. Like a shop, it leaves the picture when the map is seen from far away.
+        bool isPlace = false;
 
         bool IsSmall() const
         {

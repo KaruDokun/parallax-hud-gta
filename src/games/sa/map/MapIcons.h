@@ -35,6 +35,12 @@ namespace parallax::sa::map_icons
         kChevron,
         kPin,
         kBackChevron,
+        // Signs of the extra places (tools/art/extra_signs).
+        kBasket,
+        kDonut,
+        kTrain,
+        kHorse,
+        kHeel,
     };
 
     // The size of the shapes with a tip, without their outline.

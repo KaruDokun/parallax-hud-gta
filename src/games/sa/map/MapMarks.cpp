@@ -134,7 +134,7 @@ namespace parallax::sa
         {
             const Blip& blip = blips_[i];
             Mark& mark = marks_[i];
-            const bool shop = blip.section >= Section::AmmuNation && !filtered_;
+            const bool shop = (blip.section >= Section::AmmuNation || blip.isPlace) && !filtered_;
             mark.icon = !HasTip(blip) || (mark.apart * unitsPerMeter > (mark.icon ? kRoomToStay : kRoomToAppear) &&
                                           (!shop || projection.Distance() < (mark.icon ? kShopsStay : kShopsAppear)));
             mark.grown = std::clamp(mark.grown + (mark.icon ? step : -step), 0.0f, 1.0f);

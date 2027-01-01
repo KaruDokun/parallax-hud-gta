@@ -166,3 +166,11 @@ namespace parallax::sa::radio_preview
         PlaySound(AE_FRONTEND_RADIO_RETUNE_STOP);
     }
 }
+
+// For ParallaxMenuMusic: 1 while a station is heard on the Audio tab.
+extern "C" __declspec(dllexport) int ParallaxRadioPlaying()
+{
+    using namespace parallax::sa::radio_preview;
+    const State& state = Current();
+    return state.playing && state.station != RADIO_NONE;
+}

@@ -891,6 +891,12 @@ def main():
     area = (0, top * SCALE, *size)
     picture.paste(straight(surface).crop(area), area)
 
+    # Signs that come as pictures, named after their number.
+    for path in sorted((ROOT / "tools" / "art" / "extra_signs").glob("*.png")):
+        number = int(path.stem)
+        side = SIGN * SCALE
+        picture.paste(Image.open(path).convert("RGBA"), (number % SIGNS_IN_ROW * side, number // SIGNS_IN_ROW * side))
+
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     picture.save(OUTPUT)
     print(f"{len(SIGNS)} signs and {len(SHAPES)} shapes in {OUTPUT}, {size[0]}x{size[1]}")

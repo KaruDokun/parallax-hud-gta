@@ -109,7 +109,7 @@ namespace parallax::map
         // For every tile: the cover hides it, so its details don't have to be drawn.
         std::vector<bool> buriedTiles_;
         std::vector<bool> buriedBars_;
-        int mostSamples_ = 8; // to try; a slow video card gets fewer
+        int mostSamples_ = 2; // to try; a slow video card gets fewer
         UINT mostRows_ = 0;   // of the picture; zero for as many as the screen has
         Clock::time_point nextCheck_; // of the video card's speed
         Clock::time_point lastDraw_;

@@ -560,3 +560,9 @@ namespace parallax::sa::start_screen
         }
     }
 }
+
+// For ParallaxMenuMusic.
+extern "C" __declspec(dllexport) int ParallaxStartScreenOpen()
+{
+    return parallax::sa::start_screen::IsActive();
+}

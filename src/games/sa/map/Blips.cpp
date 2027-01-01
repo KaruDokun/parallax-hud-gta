@@ -10,12 +10,18 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <fstream>
+#include <sstream>
+#include <string_view>
 #include <optional>
 #include <tuple>
 
+#include "core/Log.h"
+#include "core/Module.h"
 #include "games/sa/Localization.h"
 #include "games/sa/ModSettings.h"
 #include "games/sa/Multiplayer.h"
@@ -226,6 +232,121 @@ namespace parallax::sa::blips
             }
         }
 
+        // --- Places that the game doesn't mark ------------------------------------------------------
+
+        // The places of the More Radar Icons mod, which draws them itself instead of putting them on the game's radar.
+        struct PlaceKind
+        {
+            std::string_view header; // the comment above its list in places.cfg
+            const char* name;
+            int sign;
+            Section section;
+            Shape shape;
+            std::uint32_t color;
+        };
+
+        constexpr std::array<PlaceKind, 11> kPlaceKinds{{
+            {"Store", "Convenience Store", map_icons::kBasket, Section::Food, Shape::Square, kPaleBlue},
+            {"Donuts", "Donut Store", map_icons::kDonut, Section::Food, Shape::Square, kPaleBlue},
+            {"Rest", "Restaurant", RADAR_SPRITE_DATEFOOD, Section::Food, Shape::Square, kPaleBlue},
+            {"Diner", "Diner", RADAR_SPRITE_DINER, Section::Food, Shape::Square, kPaleBlue},
+            {"Hosp", "Hospital", RADAR_SPRITE_HOSTPITAL, Section::Services, Shape::Square, kWhite},
+            {"Police", "Police Station", RADAR_SPRITE_POLICE, Section::Services, Shape::Square, kWhite},
+            {"Train", "Train Station", map_icons::kTrain, Section::Services, Shape::Square, kWhite},
+            {"Gym", "Gym", RADAR_SPRITE_GYM, Section::Activities, Shape::Crest, kPeriwinkle},
+            {"InTrack", "Inside Track", map_icons::kHorse, Section::Activities, Shape::Crest, kPeriwinkle},
+            {"Bar", "Bar", RADAR_SPRITE_DATEDRINK, Section::Activities, Shape::Crest, kPeriwinkle},
+            {"Club", "Night Club", RADAR_SPRITE_DATEDISCO, Section::Activities, Shape::Crest, kPeriwinkle},
+        }};
+        constexpr PlaceKind kStripClub{"Strip", "Strip Club", map_icons::kHeel, Section::Activities, Shape::Crest,
+                                       kPeriwinkle};
+
+        struct ExtraPlace
+        {
+            const PlaceKind* kind;
+            float x;
+            float y;
+        };
+
+        const PlaceKind* KindOfHeader(std::string_view header)
+        {
+            if (header == kStripClub.header)
+            {
+                return &kStripClub;
+            }
+            const auto found = std::ranges::find(kPlaceKinds, header, &PlaceKind::header);
+            return found != kPlaceKinds.end() ? &*found : nullptr;
+        }
+
+        // The file has the form of "More Radar Icons.cfg": "# Name", then "coords x y" lines, then "end".
+        std::vector<ExtraPlace> LoadPlaces()
+        {
+            std::vector<ExtraPlace> places;
+            std::ifstream file(AssetDirectory() / "places.cfg");
+            const PlaceKind* kind = nullptr;
+            for (std::string line; std::getline(file, line);)
+            {
+                std::istringstream words(line);
+                std::string word;
+                words >> word;
+                if (word == "#")
+                {
+                    std::string header;
+                    words >> header;
+                    kind = KindOfHeader(header);
+                }
+                else if (word == "end")
+                {
+                    kind = nullptr;
+                }
+                else if (word == "coords" && kind)
+                {
+                    float x = 0.0f;
+                    float y = 0.0f;
+                    if (words >> x >> y)
+                    {
+                        places.push_back({kind, x, y});
+                    }
+                }
+            }
+            log::Info("Map: {} extra places from places.cfg", places.size());
+            return places;
+        }
+
+        void AddPlaces(std::vector<Blip>& blips)
+        {
+            static const std::vector<ExtraPlace> places = LoadPlaces();
+            const std::size_t marked = blips.size(); // by the game
+            for (const ExtraPlace& place : places)
+            {
+                const PlaceKind& kind = *place.kind;
+                const bool known = mod_settings::MapFog() == false ||
+                                   CTheZones::TotalNumberExploredTerritories > 80 ||
+                                   CTheZones::GetCurrentZoneLockedOrUnlocked(place.x, place.y);
+                // The game marks some of these itself.
+                const bool twice = std::any_of(blips.begin(), blips.begin() + static_cast<std::ptrdiff_t>(marked),
+                                               [&](const Blip& blip)
+                                               {
+                                                   return blip.sprite == kind.sign &&
+                                                          std::hypot(blip.x - place.x, blip.y - place.y) < 60.0f;
+                                               });
+                if (!known || twice)
+                {
+                    continue;
+                }
+                Blip& blip = blips.emplace_back();
+                blip.x = place.x;
+                blip.y = place.y;
+                blip.z = -1000.0f; // on the ground
+                blip.sprite = kind.sign;
+                blip.section = kind.section;
+                blip.shape = kind.shape;
+                blip.color = Color::FromHex(kind.color);
+                blip.name = localization::Tr(localization::Same(kind.name));
+                blip.isPlace = true;
+            }
+        }
+
         // The rules of the stock map.
         bool IsShown(const tRadarTrace& trace)
         {
@@ -293,6 +414,10 @@ namespace parallax::sa::blips
                     DescribeOnline(trace, blip);
                 }
             }
+        }
+        if (!multiplayer::IsActive())
+        {
+            AddPlaces(blips);
         }
         // What a mission wants comes before everything else, and the small marks come last.
         std::ranges::stable_sort(blips, {}, [](const Blip& blip)

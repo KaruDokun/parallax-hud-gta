@@ -601,7 +601,7 @@ namespace parallax::map
         if (mostRows_ != rows)
         {
             mostRows_ = rows;
-            mostSamples_ = 8; // what was too much for the old size may be fine for the new one
+            mostSamples_ = 2; // what was too much for the old size may be fine for the new one
             picture_.reset();
             gpu_ = {};
         }
