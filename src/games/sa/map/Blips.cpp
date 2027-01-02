@@ -245,7 +245,7 @@ namespace parallax::sa::blips
             std::uint32_t color;
         };
 
-        constexpr std::array<PlaceKind, 11> kPlaceKinds{{
+        constexpr std::array<PlaceKind, 12> kPlaceKinds{{
             {"Store", "Convenience Store", map_icons::kBasket, Section::Food, Shape::Square, kPaleBlue},
             {"Donuts", "Donut Store", map_icons::kDonut, Section::Food, Shape::Square, kPaleBlue},
             {"Rest", "Restaurant", RADAR_SPRITE_DATEFOOD, Section::Food, Shape::Square, kPaleBlue},
@@ -257,6 +257,7 @@ namespace parallax::sa::blips
             {"InTrack", "Inside Track", map_icons::kHorse, Section::Activities, Shape::Crest, kPeriwinkle},
             {"Bar", "Bar", RADAR_SPRITE_DATEDRINK, Section::Activities, Shape::Crest, kPeriwinkle},
             {"Club", "Night Club", RADAR_SPRITE_DATEDISCO, Section::Activities, Shape::Crest, kPeriwinkle},
+            {"Boatyard", "Boatyard", RADAR_SPRITE_BOATYARD, Section::Vehicles, Shape::Square, kPeach},
         }};
         constexpr PlaceKind kStripClub{"Strip", "Strip Club", map_icons::kHeel, Section::Activities, Shape::Crest,
                                        kPeriwinkle};
@@ -373,23 +374,6 @@ namespace parallax::sa::blips
         if (CTheScripts::HideAllFrontEndMapBlips || CTheScripts::bPlayerIsOffTheMap)
         {
             return blips;
-        }
-        // Every mark the game holds, shown or not, to find where other mods put their places.
-        static bool listed = false;
-        if (!listed)
-        {
-            listed = true;
-            for (unsigned int i = 0; i < MAX_RADAR_TRACES; ++i)
-            {
-                const tRadarTrace& trace = CRadar::ms_RadarTrace[i];
-                if (trace.m_bInUse)
-                {
-                    log::Info("Radar mark {}: sprite {}, type {}, display {}, colour {}, at {:.3f} {:.3f} {:.3f}", i,
-                              static_cast<int>(trace.m_nRadarSprite), static_cast<int>(trace.m_nBlipType),
-                              static_cast<int>(trace.m_nBlipDisplay), static_cast<unsigned int>(trace.m_nColour),
-                              trace.m_vecPos.x, trace.m_vecPos.y, trace.m_vecPos.z);
-                }
-            }
         }
         for (unsigned int i = 0; i < MAX_RADAR_TRACES; ++i)
         {
